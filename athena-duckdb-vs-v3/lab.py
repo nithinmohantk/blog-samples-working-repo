@@ -85,7 +85,7 @@ def setup() -> None:
     versions = [v["SelectedEngineVersion"] for v in athena.list_engine_versions()["EngineVersions"]]
     print("engine versions offered here:", versions)
     duck = next((v for v in versions if "duck" in v.lower()), None)
-    v3 = next((v for v in versions if v.strip().endswith("version 3")), None)
+    v3 = next((v for v in versions if v == "Athena engine version 3"), None)
     if not duck or not v3:
         sys.exit("this Region does not offer both engines")
 
@@ -100,10 +100,13 @@ def setup() -> None:
             athena.create_work_group(Name=name, Configuration={
                 "ResultConfiguration": {"OutputLocation": f"s3://{bucket}/results/{name}/"},
                 "EngineVersion": {"SelectedEngineVersion": engine},
+                "EnforceWorkGroupConfiguration": False,
                 "PublishCloudWatchMetricsEnabled": False})
             print("created workgroup", name, "on", engine)
         except athena.exceptions.InvalidRequestException as error:
-            print("workgroup", name, ":", str(error)[-80:])
+            print("workgroup", name, ":", str(error)[-30:])
+        # A workgroup that enforces its own output location refuses CTAS with external_location.
+        athena.update_work_group(WorkGroup=name, ConfigurationUpdates={"EnforceWorkGroupConfiguration": False})
     save({"v3": "duck-lab-v3", "duck": "duck-lab-duckdb", "engines": {"v3": v3, "duck": duck}})
     try:
         glue.create_database(DatabaseInput={"Name": DB})
