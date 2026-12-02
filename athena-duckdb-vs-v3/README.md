@@ -1,6 +1,6 @@
 # Athena engine version 3 beside Athena powered by DuckDB
 
-Sample for the article [Athena Powered by DuckDB Beside Engine Version 3: Same Queries, Two Engines](https://www.dataa.dev/2026/12/02/athena-duckdb-vs-engine-version-3-same-queries-two-engines/).
+Sample for the article [Athena Powered by DuckDB Beside Engine Version 3: Same Queries, Two Engines](https://www.dataa.dev/2026/12/01/athena-duckdb-vs-engine-version-3-same-queries-two-engines/).
 
 One script, `lab.py`, run from AWS CloudShell in a Region where the DuckDB engine is in preview (Ireland was used).
 
