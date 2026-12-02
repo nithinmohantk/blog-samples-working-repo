@@ -1,0 +1,14 @@
+(()=>{const K=window.svgKit;const {head,foot,text}=K;
+let a=head('S3 Tables ','PutRows',', tested','What a producer gets back, how fresh the rows are and what a burst looks like. eu-west-1, 2 December 2026.');
+const card=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#16243A" stroke="#2A3E5C" stroke-width="1.5"/>';
+a+=card(48,126,640,520)+text(72,164,'What the service did with a row',{size:21,bold:true,fill:'#FFFFFF'});
+const rows=[['Valid rows','accepted','#3FB950','#0C1727'],['Long sent as the string "42"','accepted','#3FB950','#0C1727'],['Wrong type in one row of three','all rejected','#F85149','#0C1727'],['Required column missing or null','rejected','#F85149','#0C1727'],['Column the table does not have','rejected','#F85149','#0C1727'],['Column name in another case','rejected','#F85149','#0C1727'],['Decimal with too many places','rejected','#F85149','#0C1727'],['100,001 rows, or over 50 MiB','rejected','#F85149','#0C1727']];
+rows.forEach((r,i)=>{const y=208+i*46;a+=text(72,y+6,r[0],{size:17,fill:'#E6EDF5'})+'<rect x="524" y="'+(y-16)+'" width="140" height="32" rx="6" fill="'+r[2]+'"/>'+text(594,y+7,r[1],{size:16,bold:true,fill:r[3],anchor:'middle'})});
+a+=text(72,592,'The error gives the position of the first bad row,',{size:16,fill:'#FFE2A8'})+text(72,615,'not the column, and not the value.',{size:16,fill:'#FFE2A8'});
+a+=card(728,126,600,520)+text(752,164,'Timing and load',{size:21,bold:true,fill:'#FFFFFF'});
+const big=[['28 s','from an accepted request to a committed snapshot'],['55 ms','per request, from 1 row to 10,000 rows'],['750k to 900k','rows a second from one CloudShell session, none refused'],['46,096,306','rows accepted, and 46,096,306 in the table']];
+big.forEach((b,i)=>{const y=222+i*84;a+=text(752,y,b[0],{size:34,bold:true,fill:'#FF9900'})+text(752,y+28,b[1],{size:16,fill:'#DCE6F2'})});
+a+=text(752,556,'At-least-once: the same row sent twice is stored twice.',{size:16,fill:'#FFE2A8'});
+a+=text(752,590,'$0.01 per GB ingested in Ireland. Limits: 100,000 rows and',{size:15,fill:'#C7D3E3'})+text(752,612,'50 MiB per request, 1,000 requests a second per account.',{size:15,fill:'#C7D3E3'});
+a+=foot('One table, synthetic events, two runs. The load figures are the limit of the client, not of the service.');
+window.SVG_A=a;window.SVG_B=a;})();
