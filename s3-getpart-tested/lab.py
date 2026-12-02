@@ -310,7 +310,8 @@ def find_part(record: dict):
     walk(record)
     upload = next((v for k, v in flat.items() if k.replace("-", "").replace("_", "").endswith("uploadid")), None)
     number = next((v for k, v in flat.items() if k.replace("-", "").replace("_", "").endswith("partnumber")), None)
-    return (upload, int(number)) if upload and number is not None else None
+    etag = next((v for k, v in flat.items() if k.replace("-", "").replace("_", "").endswith("partetag")), "")
+    return (upload, int(number), str(etag).strip('"')) if upload and number is not None else None
 
 
 def drain(queues: dict, seconds: int) -> dict:
@@ -348,15 +349,14 @@ def report_events(drained: dict) -> None:
         for at, e in bridge:
             found = find_part(e)
             if found and "part" in str(e.get("detail-type", "")).lower():
-                etag = str(e.get("detail", {}).get("object", {}).get("etag", "")).strip('"')
-                sent = UPLOADED.get((found[0], found[1], etag))
+                sent = UPLOADED.get(found)
                 if sent:
                     delays.append(at - sent)
         if delays:
             delays.sort()
             say(f"EventBridge to SQS, time from UploadPart returning to the message being read here: median {delays[len(delays) // 2]:.0f} ms, slowest {delays[-1]:.0f} ms, {len(delays)} events matched to a part by ETag")
-    keys = [(find_part(r) or ("", 0)) for r in part_direct]
-    say(f"duplicate deliveries among the S3 notifications (same upload, part and ETag seen twice): {len(part_direct) - len({(k, r.get('s3', {}).get('object', {}).get('eTag')) for k, r in zip(keys, part_direct)})}")
+    keys = [find_part(r) for r in part_direct]
+    say(f"duplicate deliveries among the S3 notifications (same upload, part and ETag seen twice): {len(keys) - len(set(keys))}")
 
 
 def teardown() -> None:
