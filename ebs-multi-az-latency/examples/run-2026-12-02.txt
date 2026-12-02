@@ -1,0 +1,59 @@
+Output of `python3 lab.py run` in AWS CloudShell, eu-west-1, 2 December 2026, about 11:43 to 12:00 UTC.
+Volume IDs are masked. The volume status lines, which read the same every time (io-enabled passed,
+io-performance normal, ReplicationDataState in-sync, FailoverReadiness ready), are shortened, and the
+once-a-second "writer-stalled" lines between the two failovers are cut to the first and the last.
+Times such as 1796212548884 are milliseconds since the Unix epoch.
+
+no default VPC here: creating one for the lab
+active zone euw1-az1, standby zone euw1-az2
+standby zone is passed as: {"AvailabilityZoneId": "<zone id>"} | structure members: ['AvailabilityZone', 'AvailabilityZoneId']
+CreateVolume answered: {"AvailabilityZoneId": "<active>", "Iops": 3000, "Throughput": 125, "MultiAvailabilityZoneConfiguration": {"ConfigurationType": "multi-az-1", "StandbyAvailabilityZones": [{"AvailabilityZone": "<standby>", "AvailabilityZoneId": "<standby>"}]}, "State": "creating"}
+standby instance: c7i.large
+active instance: c7i.large
+the multi-AZ volume is attached to both instances
+waiting for the benchmark on the active instance (about 14 minutes) ...
+   active boot 1796211713084 6.18.62-127.181.amzn2023.x86_64
+   active fio fio-3.32
+   active ping rtt min/avg/max/mdev = 0.615/0.757/3.372/0.265 ms
+   bench gp3-single write-4k-qd1 iops=1030 p50_us=963 p99_us=1122 mean_us=961
+   bench gp3-single write-16k-qd1 iops=926 p50_us=1073 p99_us=1221 mean_us=1070
+   bench gp3-single read-4k-qd1 iops=1639 p50_us=594 p99_us=791 mean_us=606
+   bench gp3-single write-4k-qd16 iops=3000 p50_us=5341 p99_us=5603 mean_us=5329
+   bench gp3-multi write-4k-qd1 iops=680 p50_us=1466 p99_us=1696 mean_us=1460
+   bench gp3-multi write-16k-qd1 iops=632 p50_us=1581 p99_us=1778 mean_us=1570
+   bench gp3-multi read-4k-qd1 iops=1646 p50_us=586 p99_us=831 mean_us=603
+   bench gp3-multi write-4k-qd16 iops=3000 p50_us=5341 p99_us=5669 mean_us=5327
+   bench io2-single write-4k-qd1 iops=3000 p50_us=330 p99_us=465 mean_us=330
+   bench io2-single write-16k-qd1 iops=3024 p50_us=309 p99_us=469 mean_us=327
+   bench io2-single read-4k-qd1 iops=2740 p50_us=354 p99_us=594 mean_us=360
+   bench io2-single write-4k-qd16 iops=3000 p50_us=5341 p99_us=5472 mean_us=5330
+   bench io2-multi write-4k-qd1 iops=911 p50_us=1073 p99_us=1368 mean_us=1088
+   bench io2-multi write-16k-qd1 iops=860 p50_us=1139 p99_us=1417 mean_us=1153
+   bench io2-multi read-4k-qd1 iops=2130 p50_us=436 p99_us=799 mean_us=466
+   bench io2-multi write-4k-qd16 iops=3000 p50_us=5341 p99_us=5669 mean_us=5328
+   bench-done 1796212478335
+   writer-started 1796212478336
+   [before] standby: standby boot 1796211697440 6.18.62-127.181.amzn2023.x86_64
+   [before] standby: standby-not-readable at=1796211724653 error: ... Remote I/O error
+failover 1: before: active euw1-az1, standby eu-west-1b (euw1-az2), in-sync, ready
+failover 1: FailoverVolumes called at 1796212548884, returned after 414 ms: source active euw1-az1, target active eu-west-1b
+failover 1: DescribeVolumes showed the new active zone after 826 ms
+failover 1: 5 s later, 20 s later, 40 s later: in-sync, ready
+   [after failover 1] active: writer-error errno=121 seq=27624 last_acked=27623 at=1796212549442
+   [after failover 1] active: writer-stalled last_acked=27623 last_ack_at=1796212549337 quiet_ms=1078
+   [after failover 1] standby: standby-readable at=1796212551059
+   [after failover 1] standby: standby-last-record seq=27623 written_at=1796212549336 found_at=1796212551103
+failover 2 (back): before: active euw1-az2, standby eu-west-1a (euw1-az1), in-sync, ready
+failover 2 (back): FailoverVolumes called at 1796212591172, returned after 451 ms: source active euw1-az2, target active eu-west-1a
+failover 2 (back): DescribeVolumes showed the new active zone after 813 ms
+failover 2 (back): 5 s later, 20 s later, 40 s later: in-sync, ready
+   [after failover 2] active: writer-stalled last_acked=27623 last_ack_at=1796212549337 quiet_ms=43125
+   [after failover 2] active: writer-resumed seq=27624 at=1796212593331 this_write_ms=1501 since_last_ack_ms=43994
+   last steady writer lines: writer acked=38194 per_s=389 worst_ms=1.8 || writer acked=38584 per_s=390 worst_ms=1.7 || writer acked=38974 per_s=390 worst_ms=1.7
+what the standby instance saw:
+   standby boot 1796211697440 6.18.62-127.181.amzn2023.x86_64
+   standby-not-readable at=1796211724653 error: ... Remote I/O error
+   standby-readable at=1796212551059
+   standby-last-record seq=27623 written_at=1796212549336 found_at=1796212551103
+   standby-not-readable at=1796212591696 error: ... Remote I/O error
+teardown done: 0 lab volumes, 0 lab instances and 0 lab VPCs remain
