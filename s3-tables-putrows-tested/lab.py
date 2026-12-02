@@ -4,6 +4,7 @@ Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
     python3 lab.py run        # about 7 minutes; removes what it created when it ends
+    python3 lab.py producer   # about a minute: producer.py against a new table, with two bad rows in the batch
     python3 lab.py teardown   # only needed if a run was interrupted
 
 It creates one table bucket named putrows-lab-..., one namespace and one Iceberg table, and deletes them at the
@@ -263,6 +264,30 @@ def run() -> None:
     say(f"the same single-row payload sent twice: table grew by {total_records() - base} rows")
 
 
+def producer_demo() -> None:
+    """Runs producer.py against a new table: a batch with two bad rows in it, then a check of what was committed."""
+    global BUCKET, BUCKET_ARN, TABLE_ARN
+    import producer
+    BUCKET = f"putrows-lab-{uuid.uuid4().hex[:12]}"
+    BUCKET_ARN = tables.create_table_bucket(name=BUCKET)["arn"]
+    save({"bucket_arn": BUCKET_ARN})
+    tables.create_namespace(tableBucketARN=BUCKET_ARN, namespace=["lab"])
+    schema = {"fields": [{"name": "event_id", "type": "string", "required": True}, {"name": "event_time", "type": "timestamptz", "required": True},
+                         {"name": "user_id", "type": "long", "required": True}, {"name": "amount", "type": "decimal(10,2)", "required": False},
+                         {"name": "event_type", "type": "string", "required": False}, {"name": "note", "type": "string", "required": False}]}
+    TABLE_ARN = tables.create_table(tableBucketARN=BUCKET_ARN, namespace="lab", name="events", format="ICEBERG", metadata={"iceberg": {"schema": schema}})["tableARN"]
+    rows = [row(i, "p") for i in range(5000)]
+    rows[17] = dict(rows[17], user_id="seventeen")             # wrong type
+    del rows[4321]["event_time"]                               # required column missing
+    started = time.perf_counter()
+    result = producer.send(tables, TABLE_ARN, rows)
+    say(f"producer.send with 5,000 rows, two of them bad: accepted {result.accepted}, requests {result.requests}, retries {result.retries}, {(time.perf_counter() - started) * 1000:.0f} ms")
+    for bad, reason in result.dead_letters:
+        say(f"  set aside: event_id {bad.get('event_id')}: {reason}")
+    seen, snap, count = wait_committed(result.accepted)
+    say(f"rows in the table: {total_records():,}, committed {seen:.0f} s after polling began" if seen is not None else "not committed within five minutes")
+
+
 def teardown() -> None:
     st = json.loads(STATE.read_text()) if STATE.exists() else {}
     arn = st.get("bucket_arn")
@@ -290,6 +315,13 @@ def teardown() -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "teardown":
         teardown()
+    elif sys.argv[1] == "producer":
+        try:
+            producer_demo()
+        except Exception as error:
+            print("producer demo stopped:", type(error).__name__, str(error)[:300].replace(ACCOUNT, "111122223333"))
+        finally:
+            teardown()
     else:
         try:
             run()
