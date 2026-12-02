@@ -1,0 +1,171 @@
+Output of `python3 lab.py run`, AWS CloudShell, eu-west-1, 2 December 2026, 12:31 UTC (third run of the day).
+Upload IDs are shortened and the notification configuration ID is masked by hand; everything else is as printed.
+Long lines are wrapped here.
+
+boto3 1.44.17 | GetPart request parameters: ['Bucket', 'ChecksumMode', 'ExpectedBucketOwner', 'Key', 'PartNumber', 'Range', 'RequestPayer', 'UploadId']
+operations with Part in the name: ['GetPart', 'ListParts', 'UploadPart', 'UploadPartCopy']
+notification configuration accepted with event name s3:MultipartUpload:PartUploaded
+
+## A. One upload, read while it is in progress
+part 1 uploaded: 5 MiB, sha256 d69931a3323d, ETag "36d11a550c358c063fa93194fc1fc700"
+GetPart 1, straight after UploadPart returned: HTTP 200 in 33 ms
+  {"content-length": "5242880", "etag": "\"36d11a550c358c063fa93194fc1fc700\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "T8A6bBkYEYE=", "x-amz-server-side-encryption": "AES256"} sha256 d69931a3323d
+GetPart 1, bytes 0-1023: HTTP 206 in 28 ms
+  {"content-length": "1024", "content-range": "bytes 0-1023/5242880", "etag": "\"36d11a550c358c063fa93194fc1fc700\"",
+   "x-amz-multipart-upload-status": "IN_PROGRESS", "x-amz-server-side-encryption": "AES256"} sha256 a49b9e292ce5
+GetPart 1, two ranges: HTTP 400 InvalidArgument: The requested range is not valid.
+GetPart 2, which has not been uploaded: HTTP 404 NoSuchPart: The specified part does not exist.
+GetPart 1 with a made-up upload ID: HTTP 404 NoSuchUpload: The specified upload does not exist. The upload ID may be invalid,
+  or the upload may have been aborted or deleted.
+GetObject on the key, upload still open: HTTP 404 NoSuchKey: The specified key does not exist.
+GetPart 3, uploaded before part 2 exists (sha256 8b9bcd2ce48d): HTTP 200 in 27 ms
+  {"content-length": "5242880", "etag": "\"2ab719f20f57e0d38ad0da43d5b7991f\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "vMnSDP1opLk=", "x-amz-server-side-encryption": "AES256"} sha256 8b9bcd2ce48d
+part 1 uploaded again with different bytes: sha256 3cc0945070de, ETag "c0df0450a710cbd876f16fe0a884d2b5"
+GetPart 1 after the replacement: HTTP 200 in 29 ms
+  {"content-length": "5242880", "etag": "\"c0df0450a710cbd876f16fe0a884d2b5\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "u3fXzzAKa38=", "x-amz-server-side-encryption": "AES256"} sha256 3cc0945070de
+GetPart has no If-Match parameter in this SDK
+ListParts: [(1, '"c0df0450a710cbd876f16fe0a884d2b5"', 5242880), (3, '"2ab719f20f57e0d38ad0da43d5b7991f"', 5242880)]
+GetPart 1, in progress, with s3:GetIncompleteUpload denied by bucket policy: HTTP 403 AccessDenied:
+  User: arn:aws:iam::111122223333:root is not authorized to perform: s3:GetIncompleteUpload on resource:
+  "arn:aws:s3:::amzn-s3-demo-bucket/demo/in-... (message cut by the script at 150 characters)
+completed with parts 1 and 3 only, so the part numbers are not consecutive
+GetPart 1, completed, policy still denying s3:GetIncompleteUpload: HTTP 405 UnsupportedOperation: GetPart is not supported for
+  this object because its multipart upload was completed with non-consecutive part numbers. Use GetObject instead.
+GetPart 1 after completion with non-consecutive numbers: HTTP 405 UnsupportedOperation: (same message)
+GetPart 3 after completion with non-consecutive numbers: HTTP 405 UnsupportedOperation: (same message)
+GetObject with partNumber=2 on that object: HTTP 206 in 25 ms
+  {"content-length": "5242880", "content-range": "bytes 5242880-10485759/10485760",
+   "etag": "\"c834cdea753797e3e6b3c8c344039f32-2\"", "x-amz-server-side-encryption": "AES256", "x-amz-mp-parts-count": "2"}
+  sha256 8b9bcd2ce48d
+
+## B. Consecutive parts, completed, then deleted
+GetPart 2 before completion (sha256 cc6b078cf8ae): HTTP 200 in 30 ms
+  {"content-length": "5242880", "etag": "\"78f363489e03c9c17f55779047e90adb\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "qG9UlsZE4wM=", "x-amz-server-side-encryption": "AES256"} sha256 cc6b078cf8ae
+GetPart 2 after completion: HTTP 200 in 32 ms
+  {"content-length": "5242880", "etag": "\"78f363489e03c9c17f55779047e90adb\"", "x-amz-multipart-upload-status": "COMPLETED",
+   "x-amz-server-side-encryption": "AES256"} sha256 cc6b078cf8ae
+GetPart 3 after completion, the 1 MiB last part: HTTP 200 in 31 ms
+  {"content-length": "1048576", "etag": "\"96c1f34227589e91082f40d946fe9fba\"", "x-amz-multipart-upload-status": "COMPLETED",
+   "x-amz-server-side-encryption": "AES256"} sha256 37a4d3c222f2
+GetObject with partNumber=2, for comparison: HTTP 206 in 20 ms
+  {"content-length": "5242880", "content-range": "bytes 5242880-10485759/11534336",
+   "etag": "\"fb5f36ef20c43d3a4f7443971443c42e-3\"", "x-amz-server-side-encryption": "AES256", "x-amz-mp-parts-count": "3"}
+  sha256 cc6b078cf8ae
+UploadPart 2 again after completion: HTTP 404 NoSuchUpload: The specified upload does not exist. The upload ID may be invalid,
+  or the upload may have been aborted or completed.
+GetPart 2 after the object was deleted: HTTP 404 NoSuchUpload: The specified upload does not exist. The upload ID may be
+  invalid, or the upload may have been aborted or deleted.
+
+## C. An upload that is aborted
+GetPart 1 before the abort: HTTP 200 in 27 ms
+  {"content-length": "5242880", "etag": "\"ddb5aa4785935d211e5f782ae3c90344\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "pi15KemYrWg=", "x-amz-server-side-encryption": "AES256"} sha256 9773d23dbac1
+GetPart 1 straight after the abort: HTTP 404 NoSuchUpload: The specified upload does not exist. The upload ID may be invalid,
+  or the upload may have been aborted or deleted.
+
+## D. Encryption and access points
+GetPart on an SSE-KMS upload (AWS managed key), no extra headers: HTTP 200 in 40 ms
+  {"content-length": "5242880", "etag": "\"a291d0a416ee4f5901e9a5f13d4fd4f3\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "x2kasLnhLX0=", "x-amz-server-side-encryption": "aws:kms"} sha256 69f65c72e8b7
+SSE-C upload could not be started: AccessDenied User: arn:aws:iam::111122223333:root is not authorized to perform:
+  s3:PutObject on resource: "arn:aws:s3:::amzn-s3-demo-bucket/... (message cut by the script at 150 characters)
+GetPart through an access point: HTTP 400 InvalidRequest: Access points are not supported for this operation.
+the same part through the bucket name: HTTP 200 in 26 ms
+  {"content-length": "5242880", "etag": "\"17692c5e1d555eb265cdbd019057356d\"", "x-amz-multipart-upload-status": "IN_PROGRESS",
+   "x-amz-checksum-crc64nvme": "Z6An/+cTn4I=", "x-amz-server-side-encryption": "AES256"} sha256 1706e3fa0c3f
+
+## E. A reader that follows an upload by its events
+part 1: upload returned at 0.08 s, read by the event-driven reader at 1.03 s, content matches: True
+part 2: upload returned at 2.15 s, read by the event-driven reader at 2.68 s, content matches: True
+part 3: upload returned at 4.22 s, read by the event-driven reader at 5.28 s, content matches: True
+part 4: upload returned at 6.30 s, read by the event-driven reader at 6.83 s, content matches: True
+part 5: upload returned at 8.37 s, read by the event-driven reader at 9.47 s, content matches: True
+part 6: upload returned at 10.52 s, read by the event-driven reader at 11.14 s, content matches: True
+S3 event notification, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the
+  nearest tenth of a second): fastest 422 ms, median 830 ms, slowest 953 ms, 6 events
+6 PartUploaded events for 6 parts; every ETag the reader saw equals ListParts at the end: True
+upload finished at 10.52 s; the reader had part 1 at 1.03 s; completed object equals the six pieces: True
+
+## F. The events
+S3 event notifications received in sections A to D and after E: {'ObjectCreated:CompleteMultipartUpload': 3, 'MultipartUpload:PartUploaded': 9}
+EventBridge events received for the whole run: {'Object Created': 3, 'Object Multipart Upload Part Created': 15, 'Object Deleted': 1, 'Object Multipart Upload Aborted': 3}
+UploadPart calls made through the bucket name: 14
+one S3 event notification record for a part, masked:
+{
+ "eventVersion": "2.7",
+ "eventSource": "aws:s3",
+ "awsRegion": "eu-west-1",
+ "eventTime": "2026-12-02T12:31:46.807Z",
+ "eventName": "MultipartUpload:PartUploaded",
+ "userIdentity": {
+  "principalId": "<masked>"
+ },
+ "requestParameters": {
+  "sourceIPAddress": "<masked>"
+ },
+ "responseElements": {
+  "x-amz-request-id": "<masked>",
+  "x-amz-id-2": "<masked>"
+ },
+ "s3": {
+  "s3SchemaVersion": "1.0",
+  "configurationId": "<masked>",
+  "bucket": {
+   "name": "amzn-s3-demo-bucket",
+   "ownerIdentity": "<masked>",
+   "arn": "arn:aws:s3:::amzn-s3-demo-bucket"
+  },
+  "object": {
+   "key": "demo/completed.bin",
+   "sequencer": "<masked>"
+  }
+ },
+ "multipartUploadEventData": {
+  "uploadId": "X__4s6K4...(shortened)...Zgn9Q--",
+  "partNumber": 1,
+  "partSize": 5242880,
+  "partETag": "66abd0645d10747a9dbc81b6a87edd21"
+ }
+}
+one EventBridge event for a part, masked:
+{
+ "version": "0",
+ "id": "5e1a2553-931e-2411-c6d9-c101c1deee41",
+ "detail-type": "Object Multipart Upload Part Created",
+ "source": "aws.s3",
+ "account": "<masked>",
+ "time": "2026-12-02T12:31:47Z",
+ "region": "eu-west-1",
+ "resources": [
+  "arn:aws:s3:::amzn-s3-demo-bucket"
+ ],
+ "detail": {
+  "version": "0",
+  "event-version": "1.3",
+  "bucket": {
+   "name": "amzn-s3-demo-bucket"
+  },
+  "object": {
+   "key": "demo/kms.bin",
+   "sequencer": "<masked>"
+  },
+  "multipart-upload-event-data": {
+   "upload-id": "n3RWCho1...(shortened)...9hAHg--",
+   "part-number": 1,
+   "part-size": 5242880,
+   "part-etag": "a291d0a416ee4f5901e9a5f13d4fd4f3"
+  },
+  "request-id": "<masked>",
+  "requester": "<masked>",
+  "source-ip-address": "<masked>",
+  "reason": "UploadPart"
+ }
+}
+EventBridge, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the nearest tenth
+  of a second): fastest 529 ms, median 891 ms, slowest 1180 ms, 14 events matched to a part by ETag
+duplicate deliveries among the S3 notifications (same upload, part and ETag seen twice): 0
+teardown done: 0 lab buckets remain
