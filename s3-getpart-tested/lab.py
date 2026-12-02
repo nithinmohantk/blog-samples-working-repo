@@ -3,7 +3,7 @@
 Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
-    python3 lab.py run        # about four minutes; removes what it created when it ends
+    python3 lab.py run        # about two minutes; removes what it created when it ends
     python3 lab.py teardown   # only needed if a run was interrupted
 
 It creates one private bucket, two SQS queues, one EventBridge rule and one S3 access point, all named
@@ -20,6 +20,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import unquote_plus
 
 import boto3
 from botocore.exceptions import ClientError
@@ -260,6 +261,8 @@ def run() -> None:
 
     def uploader() -> None:
         for number, data in enumerate(pieces, start=1):
+            if number == 2:
+                put_part(key, upload, number, blob(5))      # a first attempt at part 2, replaced at once, as a retry would
             put_part(key, upload, number, data)
             finished[number] = time.time() - began
             time.sleep(2)
@@ -269,6 +272,7 @@ def run() -> None:
     got: dict = {}
     seen_events = 0
     queue_delays: list = []
+    outcomes: dict = {}
     deadline = time.time() + 60
     while len(got) < len(pieces) and time.time() < deadline:
         for message in sqs.receive_message(QueueUrl=queues["direct"][0], MaxNumberOfMessages=10, WaitTimeSeconds=1, AttributeNames=["SentTimestamp"]).get("Messages", []):
@@ -280,8 +284,10 @@ def run() -> None:
                     number = found[1]
                     if found in UPLOADED:
                         queue_delays.append(float(message["Attributes"]["SentTimestamp"]) - UPLOADED[found])
-                    response = s3.get_part(Bucket=BUCKET, Key=key, UploadId=upload, PartNumber=number)
-                    got[number] = (response["ETag"], sha(response["Body"].read()), time.time() - began)
+                    outcome, etag, body, _ = read_part_for_event(record)
+                    outcomes[outcome] = outcomes.get(outcome, 0) + 1
+                    if outcome == "ok":
+                        got[number] = (f'"{etag}"', sha(body), time.time() - began)
     thread.join()
     for number in sorted(got):
         say(f"part {number}: upload returned at {finished[number]:.2f} s, read by the event-driven reader at {got[number][2]:.2f} s, content matches: {got[number][1] == sha(pieces[number - 1])}")
@@ -289,7 +295,7 @@ def run() -> None:
         queue_delays.sort()
         say(f"S3 event notification, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the nearest tenth of a second): fastest {queue_delays[0]:.0f} ms, median {queue_delays[len(queue_delays) // 2]:.0f} ms, slowest {queue_delays[-1]:.0f} ms, {len(queue_delays)} events")
     listed = s3.list_parts(Bucket=BUCKET, Key=key, UploadId=upload)["Parts"]
-    say(f"{seen_events} PartUploaded events for {len(pieces)} parts; every ETag the reader saw equals ListParts at the end: {all(got.get(p['PartNumber'], ('',))[0] == p['ETag'] for p in listed)}")
+    say(f"{seen_events} PartUploaded events for {len(pieces)} parts, part 2 having been uploaded twice; what the reader did with them: {outcomes}; every ETag the reader saw equals ListParts at the end: {all(got.get(p['PartNumber'], ('',))[0] == p['ETag'] for p in listed)}")
     s3.complete_multipart_upload(Bucket=BUCKET, Key=key, UploadId=upload, MultipartUpload={"Parts": [{"PartNumber": p["PartNumber"], "ETag": p["ETag"]} for p in listed]})
     whole = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
     say(f"upload finished at {max(finished.values()):.2f} s; the reader had part 1 at {got.get(1, ('', '', -1))[2]:.2f} s; completed object equals the six pieces: {whole == b''.join(pieces)}")
@@ -300,6 +306,33 @@ def run() -> None:
     for name in queues:
         drained[name].extend(later[name])
     report_events(drained)
+
+
+def read_part_for_event(record: dict):
+    """Reads the part that one s3:MultipartUpload:PartUploaded record announces.
+
+    Returns ("ok", etag, bytes, upload status), or ("stale", ...) when the part has been uploaded again since the
+    event was sent, or ("gone", ...) when the upload was aborted or the part is not there. A stale event needs no
+    retry: the later upload of the same part number sends its own event.
+    """
+    info = record["multipartUploadEventData"]
+    try:
+        response = s3.get_part(
+            Bucket=record["s3"]["bucket"]["name"],
+            Key=unquote_plus(record["s3"]["object"]["key"]),
+            UploadId=info["uploadId"],
+            PartNumber=info["partNumber"],
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] in ("NoSuchUpload", "NoSuchPart"):
+            return "gone", None, b"", None
+        raise
+    etag = response["ETag"].strip('"')
+    if etag != info["partETag"].strip('"'):
+        response["Body"].close()
+        return "stale", etag, b"", None
+    status = response["ResponseMetadata"]["HTTPHeaders"].get("x-amz-multipart-upload-status")
+    return "ok", etag, response["Body"].read(), status
 
 
 def find_part(record: dict):
