@@ -268,20 +268,26 @@ def run() -> None:
     thread.start()
     got: dict = {}
     seen_events = 0
+    queue_delays: list = []
     deadline = time.time() + 60
     while len(got) < len(pieces) and time.time() < deadline:
-        for message in sqs.receive_message(QueueUrl=queues["direct"][0], MaxNumberOfMessages=10, WaitTimeSeconds=1).get("Messages", []):
+        for message in sqs.receive_message(QueueUrl=queues["direct"][0], MaxNumberOfMessages=10, WaitTimeSeconds=1, AttributeNames=["SentTimestamp"]).get("Messages", []):
             sqs.delete_message(QueueUrl=queues["direct"][0], ReceiptHandle=message["ReceiptHandle"])
             for record in json.loads(message["Body"]).get("Records", []):
                 found = find_part(record)
                 if record.get("eventName", "").endswith("PartUploaded") and found and found[0] == upload:
                     seen_events += 1
                     number = found[1]
+                    if found in UPLOADED:
+                        queue_delays.append(float(message["Attributes"]["SentTimestamp"]) - UPLOADED[found])
                     response = s3.get_part(Bucket=BUCKET, Key=key, UploadId=upload, PartNumber=number)
                     got[number] = (response["ETag"], sha(response["Body"].read()), time.time() - began)
     thread.join()
     for number in sorted(got):
         say(f"part {number}: upload returned at {finished[number]:.2f} s, read by the event-driven reader at {got[number][2]:.2f} s, content matches: {got[number][1] == sha(pieces[number - 1])}")
+    if queue_delays:
+        queue_delays.sort()
+        say(f"S3 event notification, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the nearest tenth of a second): fastest {queue_delays[0]:.0f} ms, median {queue_delays[len(queue_delays) // 2]:.0f} ms, slowest {queue_delays[-1]:.0f} ms, {len(queue_delays)} events")
     listed = s3.list_parts(Bucket=BUCKET, Key=key, UploadId=upload)["Parts"]
     say(f"{seen_events} PartUploaded events for {len(pieces)} parts; every ETag the reader saw equals ListParts at the end: {all(got.get(p['PartNumber'], ('',))[0] == p['ETag'] for p in listed)}")
     s3.complete_multipart_upload(Bucket=BUCKET, Key=key, UploadId=upload, MultipartUpload={"Parts": [{"PartNumber": p["PartNumber"], "ETag": p["ETag"]} for p in listed]})
@@ -319,9 +325,10 @@ def drain(queues: dict, seconds: int) -> dict:
     deadline = time.time() + seconds
     while time.time() < deadline:
         for name, (url, _) in queues.items():
-            for message in sqs.receive_message(QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=2).get("Messages", []):
+            for message in sqs.receive_message(QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=2, AttributeNames=["SentTimestamp"]).get("Messages", []):
                 sqs.delete_message(QueueUrl=url, ReceiptHandle=message["ReceiptHandle"])
-                out[name].append((time.time() * 1000, json.loads(message["Body"])))
+                # SentTimestamp is when SQS accepted the message, so the figure does not depend on when this script got round to reading it
+                out[name].append((float(message["Attributes"]["SentTimestamp"]), json.loads(message["Body"])))
     return out
 
 
@@ -354,7 +361,7 @@ def report_events(drained: dict) -> None:
                     delays.append(at - sent)
         if delays:
             delays.sort()
-            say(f"EventBridge to SQS, time from UploadPart returning to the message being read here: median {delays[len(delays) // 2]:.0f} ms, slowest {delays[-1]:.0f} ms, {len(delays)} events matched to a part by ETag")
+            say(f"EventBridge, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the nearest tenth of a second): fastest {delays[0]:.0f} ms, median {delays[len(delays) // 2]:.0f} ms, slowest {delays[-1]:.0f} ms, {len(delays)} events matched to a part by ETag")
     keys = [find_part(r) for r in part_direct]
     say(f"duplicate deliveries among the S3 notifications (same upload, part and ETag seen twice): {len(keys) - len(set(keys))}")
 
