@@ -1,0 +1,46 @@
+Output of firehose_lab.py, AWS CloudShell, eu-west-1, 2 December 2026 (19:35 UTC), boto3 1.44.18.
+Copied from the terminal. The account ID and resource names are masked by the script. Elapsed-time prefixes removed.
+The two CloudWatch log lines were cut at the width printed and are left out here.
+
+boto3 1.44.18 | Region eu-west-1
+Glue catalog s3tablescatalog: not present, created with IAM access control
+stream status ACTIVE 43 s after the create call; buffer 30 s or 1 MiB, retry duration 0 s
+
+## L. The same 1,000 rows through both paths
+round 1: Firehose PutRecordBatch: 1000 records, FailedPutCount 0, 134 ms | PutRows: accepted 1000 rows in 507 ms
+  events_firehose: snapshot stamped 69.8 s after the send; append, 1000 records in 1 data files, 6 KiB; table total 1000 rows in 1 snapshots
+  events_putrows: snapshot stamped 28.4 s after the send; append, 1000 records in 1 data files, 7 KiB; table total 1000 rows in 1 snapshots
+round 2: Firehose PutRecordBatch: 1000 records, FailedPutCount 0, 142 ms | PutRows: accepted 1000 rows in 302 ms
+  events_firehose: snapshot stamped 51.7 s after the send; append, 1000 records in 1 data files, 6 KiB; table total 2000 rows in 2 snapshots
+  events_putrows: snapshot stamped 28.6 s after the send; append, 1000 records in 1 data files, 7 KiB; table total 2000 rows in 2 snapshots
+round 3: Firehose PutRecordBatch: 1000 records, FailedPutCount 0, 146 ms | PutRows: accepted 1000 rows in 387 ms
+  events_firehose: snapshot stamped 52.1 s after the send; append, 1000 records in 1 data files, 6 KiB; table total 3000 rows in 3 snapshots
+  events_putrows: snapshot stamped 28.5 s after the send; append, 1000 records in 1 data files, 7 KiB; table total 3000 rows in 3 snapshots
+
+## M. Records that do not match the table
+Firehose, two good records and eight others, in one PutRecordBatch: 10 records, FailedPutCount 0, 50 ms
+PutRows, user_id is a string of letters: HTTP 400 SchemaValidationException: Row at index 2 does not match the table schema: a value does not match its column's type
+PutRows, a field the table does not have: HTTP 400 SchemaValidationException: Row at index 2 does not match the table schema: it has a column the table does not define
+PutRows, required event_time missing: HTTP 400 SchemaValidationException: Row at index 2 does not match the table schema: a required column is missing or null
+PutRows, column name in another case: HTTP 400 SchemaValidationException: Row at index 2 does not match the table schema: it has a column the table does not define
+PutRows, amount with three decimal places: HTTP 400 SchemaValidationException: Row at index 2 does not match the table schema: a value exceeds the limits of its column's type
+rows from that batch in the Firehose table 77 s later: 7
+  digit-string-16: user_id=1016 amount=0.16 event_type=purchase
+  extra-field-11: user_id=1011 amount=0.11 event_type=refund
+  mixed-0: user_id=1000 amount=0.00 event_type=page_view
+  mixed-1: user_id=1001 amount=0.01 event_type=purchase
+  string-decimal-15: user_id=1015 amount=0.15 event_type=page_view
+  three-decimals-14: user_id=1014 amount=14.20 event_type=refund
+  wrong-case-13: user_id=1013 amount=0.13 event_type=None
+records in the error bucket 77 s after the send: 3
+  under iceberg-failed/…: errorCode=Iceberg.MalformedFieldWithinRecord | errorMessage=Firehose is unable to convert column data in your record to the column type specified within the schema. | keys in the error record: ['arrivalTimestamp', 'attemptEndingTimestamp', 'attemptsMade', 'errorCode', 'errorMessage', 'rawData']
+  under iceberg-failed/…: errorCode=Iceberg.MissingColumnWithinRecord | errorMessage=Firehose is unable to deliver to the table since a required column within the schema is missing within the record. | keys in the error record: ['arrivalTimestamp', 'attemptEndingTimestamp', 'attemptsMade', 'errorCode', 'errorMessage', 'rawData']
+  under iceberg-failed/…: errorCode=Iceberg.InvalidPayload | errorMessage=Delivery failed due to invalid input format. Make sure that the payload provided is in JSON Format. | keys in the error record: ['arrivalTimestamp', 'attemptEndingTimestamp', 'attemptsMade', 'errorCode', 'errorMessage', 'rawData']
+CloudWatch log events for the stream: 2
+
+## N. The same record twice
+Firehose: 2 records, FailedPutCount 0, 56 ms
+rows with that event_id in the Firehose table: 2
+Firehose table: 5 snapshots, operations ['append'], 5 data files, 3009 rows
+PutRows table: 3 snapshots, operations ['append'], 3 data files, 3000 rows
+teardown done; what remains: {'Firehose streams': 0, 'IAM roles': 0, 'error buckets': 0, 'log groups': 0, 'table buckets': 0}; Glue catalog s3tablescatalog: absent (created by this run and deleted)

@@ -2,7 +2,7 @@
 
 Sample for the article [S3 Tables PutRows, Tested: Validation Errors, Freshness and Throughput](https://www.dataa.dev/2026/12/02/s3-tables-putrows-tested-validation-freshness-throughput/).
 
-Three files, run from AWS CloudShell. They need a boto3 that has `put_rows` (1.44.17 was used; the CloudShell default was older).
+Four files, run from AWS CloudShell. They need a boto3 that has `put_rows` (1.44.17 was used; the CloudShell default was older).
 
 ```bash
 pip install -q -U boto3
@@ -49,6 +49,23 @@ python3 extras.py compaction-teardown
 
 `compaction-start` writes 16 small commits half a minute apart and leaves the table so that maintenance can be watched.
 
+## firehose_lab.py
+
+The same rows through Amazon Data Firehose and through PutRows, into two tables of one table bucket.
+
+```bash
+python3 firehose_lab.py run        # about 8 minutes; removes what it created when it ends
+python3 firehose_lab.py teardown   # only needed if a run was interrupted
+```
+
+It creates a table bucket with two tables, a general purpose bucket for Firehose errors, an IAM role for Firehose with one inline policy, a CloudWatch log group and a Direct PUT stream with an Apache Iceberg Tables destination, and removes all of them at the end.
+
+**Account-level change:** Firehose reaches S3 Tables through the AWS Glue catalog `s3tablescatalog`. If the account does not have it in the Region, the script creates it with IAM access control and deletes it at the end. If it is already there, the script uses it and leaves it alone. Read the script before running it in an account that other people use.
+
+- **L.** 1,000 rows three times through each path, timed from the send to the committed snapshot.
+- **M.** Ten records in one `PutRecordBatch`, eight of which do not match the table in different ways; then which rows arrived, with what values, and what was written to the error bucket. The same cases through PutRows.
+- **N.** The same record twice.
+
 ## Cost
 
 One run of `lab.py run` ingests about 5 GiB of JSON at $0.01 per GB in Ireland, so a few cents, plus seconds of storage.
@@ -59,4 +76,6 @@ One run of `lab.py run` ingests about 5 GiB of JSON at $0.01 per GB in Ireland, 
 
 `examples/extras-2026-12-02.txt` holds the output of `extras.py` from the same day with boto3 1.44.18.
 
-Not verified: the 10 GB/s table quota, a second writer through the Iceberg REST endpoint, SSE-KMS tables, and an Amazon Data Firehose pipeline for comparison. Compaction had not rewritten the small files when the table was 13 minutes old. There is no CI because the lab needs an AWS account.
+`examples/firehose-2026-12-02.txt` holds the output of `firehose_lab.py`.
+
+Not verified: the 10 GB/s table quota, a second writer through the Iceberg REST endpoint, SSE-KMS tables, Firehose with other buffer settings, updates and deletes through Firehose, and Firehose throughput. Compaction had not rewritten the small files when the table was 13 minutes old. There is no CI because the lab needs an AWS account.
