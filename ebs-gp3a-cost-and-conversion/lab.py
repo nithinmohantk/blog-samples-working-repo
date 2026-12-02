@@ -3,7 +3,8 @@
 Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
-    python3 lab.py run        # about 30 minutes; removes what it created when it ends
+    python3 lab.py run        # about 20 minutes; removes what it created when it ends
+    python3 lab.py metric     # an hour or two later: the hourly VolumeConsumedBytes readings of the lab volumes
     python3 lab.py teardown   # only needed if a run was interrupted
 
 It creates one small instance, one 100 GiB gp3 volume, one empty gp3a volume and one security group with no
@@ -28,11 +29,13 @@ LAB = "ebs-gp3a-conversion"
 TAG = [{"Key": "lab", "Value": LAB}]
 INSTANCE_TYPES = ["c7i.large", "m7i.large", "c6i.large", "m6i.large"]
 SIZE_GIB = 100
+HISTORY = Path("gp3a-lab-volumes.json")      # kept after teardown, so the hourly metric can be read later
 
 session = boto3.session.Session()
 ec2 = session.client("ec2")
 ssm = session.client("ssm")
 cloudwatch = session.client("cloudwatch")
+ACCOUNT = session.client("sts").get_caller_identity()["Account"]
 START = time.time()
 
 
@@ -47,7 +50,7 @@ def save(values: dict) -> None:
 def say(*parts) -> None:
     text = " ".join(str(p) for p in parts)
     text = re.sub(r"\b(vol|i|sg|subnet|vpc|igw)-[0-9a-f]{8,17}\b", r"\1-…", text)
-    text = re.sub(r"\b\d{12}\b", "111122223333", text)
+    text = text.replace(ACCOUNT, "111122223333")
     print(f"[{time.time() - START:6.0f} s] {text}", flush=True)
 
 
@@ -74,7 +77,7 @@ discard gp3
 mkfs.xfs -q "$DEV" && mkdir -p /data && mount "$DEV" /data
 for n in 1 2 3 4; do dd if=/dev/urandom of=/data/file$n bs=1M count=5120 oflag=direct status=none; done
 sync; used after-writing-20GiB
-rm -f /data/file2 /data/file3 /data/file4; sync; used after-deleting-15GiB
+rm -f /data/file2 /data/file3 /data/file4; sync; sleep 10; used after-deleting-15GiB
 trim gp3
 cat > /root/heartbeat.py <<'PY'
 import os, sys, time
@@ -140,8 +143,8 @@ def set_phase(instance: str, phase: str) -> None:
     ec2.create_tags(Resources=[instance], Tags=[{"Key": "phase", "Value": phase}])
 
 
-def consumed(volume: str, minutes: int = 20) -> list[tuple[str, float]]:
-    """VolumeConsumedBytes for the last few minutes, as (time, GiB)."""
+def consumed(volume: str, minutes: int = 90) -> list[tuple[str, float]]:
+    """VolumeConsumedBytes for the last while, as (time, GiB)."""
     end = datetime.datetime.now(datetime.timezone.utc)
     points = cloudwatch.get_metric_statistics(Namespace="AWS/EBS", MetricName="VolumeConsumedBytes", Dimensions=[{"Name": "VolumeId", "Value": volume}],
                                               StartTime=end - datetime.timedelta(minutes=minutes), EndTime=end, Period=60, Statistics=["Maximum"])["Datapoints"]
@@ -150,16 +153,17 @@ def consumed(volume: str, minutes: int = 20) -> list[tuple[str, float]]:
 
 def show_consumed(label: str, volume: str) -> list[tuple[str, float]]:
     points = consumed(volume)
-    say(f"VolumeConsumedBytes, {label}:", " ".join(f"{t}={g:.2f}GiB" for t, g in points[-8:]) or "no datapoints")
+    say(f"VolumeConsumedBytes at {datetime.datetime.now(datetime.timezone.utc):%H:%M} UTC, {label}:", " ".join(f"{t}={g:.2f}GiB" for t, g in points[-10:]) or "no datapoints")
     return points
 
 
 def facts(volume: str) -> dict:
     v = ec2.describe_volumes(VolumeIds=[volume])["Volumes"][0]
-    keep = {k: v.get(k) for k in ("VolumeType", "Size", "Iops", "Throughput", "State") if k in v}
-    keep.update({k: val for k, val in v.items() if "trim" in k.lower()})
+    usual = {"AvailabilityZone", "AvailabilityZoneId", "Attachments", "CreateTime", "Encrypted", "KmsKeyId", "MultiAttachEnabled", "Operator", "OwnerId",
+             "SnapshotId", "Tags", "VolumeArn", "VolumeId"}
+    keep = {k: val for k, val in v.items() if k not in usual}          # so that fields new with Adaptive Volumes show up
     for attachment in v.get("Attachments", []):
-        keep.update({f"attachment.{k}": val for k, val in attachment.items() if "trim" in k.lower() or k == "State"})
+        keep.update({f"attachment.{k}": val for k, val in attachment.items() if k not in ("AttachTime", "DeleteOnTermination", "Device", "InstanceId", "VolumeId", "EbsCardIndex")})
     return keep
 
 
@@ -216,9 +220,7 @@ def run() -> None:
             continue
         volumes[f"probe-{len(volumes)}"] = made["VolumeId"]
         save({"volumes": volumes})
-        shown = {k: made.get(k) for k in ("VolumeType", "Size", "Iops", "Throughput")}
-        shown.update({k: v for k, v in made.items() if "trim" in k.lower()})
-        say(f"{label}: created:", json.dumps(shown, default=str))
+        say(f"{label}: created; DescribeVolumes says:", json.dumps(facts(made["VolumeId"]), default=str))
     empty = next(iter(volumes.values()), None)
 
     say("## B. A gp3 volume with data on it")
@@ -227,6 +229,7 @@ def run() -> None:
     volumes["data"] = data
     save({"volumes": volumes})
     say("gp3 volume created:", json.dumps({k: made.get(k) for k in ("VolumeType", "Size", "Iops", "Throughput")}))
+    HISTORY.write_text(json.dumps({"data volume, converted and trimmed": data, "empty gp3a volume": empty, "created": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}))
     ec2.get_waiter("volume_available").wait(VolumeIds=list(volumes.values()))
     instance = None
     for kind in INSTANCE_TYPES:
@@ -273,10 +276,7 @@ def run() -> None:
     say("volume after the change:", json.dumps(facts(data), default=str))
     set_phase(instance, "after-modify")
     wait_for(instance, "after-modify-done", 3, shown)
-    for _ in range(8):                                    # the metric can lag by a few minutes
-        if show_consumed("gp3a, still on the old attachment", data):
-            break
-        time.sleep(60)
+    show_consumed("gp3a, still on the old attachment", data)
 
     say("## D. Detach and reattach, then fstrim")
     set_phase(instance, "unmount")
@@ -290,20 +290,29 @@ def run() -> None:
     trimmed = time.time()
     wait_for(instance, "remounted-trimmed", 5, shown)
     say("volume after the reattach:", json.dumps(facts(data), default=str))
-    low = 0
-    for _ in range(14):
-        points = show_consumed(f"{(time.time() - trimmed) / 60:.0f} min after the trim", data)
-        low = low + 1 if points and points[-1][1] < 8 else 0
-        if low >= 2:
-            break
-        time.sleep(60)
+    show_consumed("straight after the trim", data)        # the metric is hourly: use "python3 lab.py metric" an hour or two later
     if empty:
         say("empty gp3a volume, attached and never written:", json.dumps(facts(empty), default=str))
         show_consumed("empty gp3a volume", empty)
 
     say("## E. Further changes straight afterwards")
-    refusal("ModifyVolume back to gp3", lambda: ec2.modify_volume(VolumeId=data, VolumeType="gp3"))
-    refusal("ModifyVolume on the gp3a volume, IOPS down to 1,000", lambda: ec2.modify_volume(VolumeId=data, Iops=1000))
+
+    def settle(label: str) -> None:
+        for _ in range(40):
+            m = ec2.describe_volumes_modifications(VolumeIds=[data])["VolumesModifications"][0]
+            if m["ModificationState"] != "modifying":
+                break
+            time.sleep(3)
+        say(f"{label}: modification state {m['ModificationState']}, progress {m.get('Progress')}%, target {m.get('TargetVolumeType')} {m.get('TargetIops')} IOPS, started {m.get('StartTime'):%H:%M:%S}")
+
+    settle("the change to gp3a, before anything else is asked")
+    if refusal("ModifyVolume on the gp3a volume, IOPS down to 1,000", lambda: ec2.modify_volume(VolumeId=data, Iops=1000)):
+        settle("IOPS to 1,000")
+    if refusal("ModifyVolume back to gp3", lambda: ec2.modify_volume(VolumeId=data, VolumeType="gp3")):
+        settle("back to gp3")
+    say("volume at the end:", json.dumps(facts(data), default=str))
+    if empty:
+        refusal("ModifyVolume on the untouched gp3a volume, IOPS to 500", lambda: ec2.modify_volume(VolumeId=empty, Iops=500))
     time.sleep(20)
     beats = [line for line in console(instance) if " heartbeat " in line]
     worst = sorted(beats, key=lambda line: float(line.rsplit("worst_ms=", 1)[1]))[-3:]
@@ -311,8 +320,6 @@ def run() -> None:
     for line in console(instance):
         if line not in shown and " heartbeat " not in line:
             say("  instance:", line)
-    m = ec2.describe_volumes_modifications(VolumeIds=[data])["VolumesModifications"][0]
-    say(f"modification at the end of the run: {m['ModificationState']}, progress {m.get('Progress')}%, {time.time() - called:.0f} s after the call")
 
 
 def teardown() -> None:
@@ -360,8 +367,20 @@ def teardown() -> None:
         STATE.unlink(missing_ok=True)
 
 
+def metric() -> None:
+    """VolumeConsumedBytes is reported once an hour, so it is read after the run, when the volumes are gone."""
+    if not HISTORY.exists():
+        sys.exit("no gp3a-lab-volumes.json here: run the lab first")
+    for label, volume in json.loads(HISTORY.read_text()).items():
+        if str(volume).startswith("vol-"):
+            points = consumed(volume, minutes=24 * 60)
+            print(f"{label}:", " ".join(f"{t}={g:.2f}GiB" for t, g in points) or "no datapoints yet")
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "teardown":
+    if sys.argv[1] == "metric":
+        metric()
+    elif sys.argv[1] == "teardown":
         teardown()
     else:
         try:
