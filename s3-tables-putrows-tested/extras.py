@@ -5,6 +5,7 @@ Run from AWS CloudShell:
 
     pip install -q -U boto3 fastavro "pyiceberg[pyarrow]" duckdb aiohttp
     python3 extras.py run                 # about 6 minutes; removes what it created when it ends
+    python3 extras.py run I K             # only some sections: G Avro, H partitions, I schema change, J reading, K rate limit
     python3 extras.py compaction-start    # about 9 minutes: a table with 16 small commits, left in place
     python3 extras.py compaction-check    # any time later: maintenance job status and the table's snapshots
     python3 extras.py compaction-teardown # removes that table
@@ -26,6 +27,7 @@ import uuid
 from pathlib import Path
 
 import boto3
+from botocore.awsrequest import AWSResponse
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
@@ -182,19 +184,21 @@ def section_schema(arn: str) -> None:
     say("100 rows sent:", put(arn, ndjson([row(i, "before-change") for i in range(100)])))
     sent = time.time()
     outcome = None
-    while time.time() - sent < 120:
+    seen_errors: set = set()
+    while time.time() - sent < 180:
         try:
-            table.refresh()
+            table = catalog().load_table("lab.events")          # a fresh view of the table on every attempt
             with table.update_schema() as update:
                 update.add_column("source", StringType())
             outcome = time.time() - sent
             break
         except Exception as error:
-            if outcome is None and not getattr(section_schema, "said", False):
-                say(f"add column 'source', {time.time() - sent:.1f} s after the rows were accepted:", problem(error))
-                section_schema.said = True
+            text = problem(error)
+            if text not in seen_errors:
+                seen_errors.add(text)
+                say(f"add column 'source', {time.time() - sent:.1f} s after the rows were accepted:", text)
             time.sleep(3)
-    say(f"add column 'source' succeeded {outcome:.0f} s after the rows were accepted" if outcome is not None else "the column could not be added within two minutes")
+    say(f"add column 'source' succeeded {outcome:.0f} s after the rows were accepted" if outcome is not None else f"the column could not be added within three minutes; channel: {json.dumps({k: v for k, v in tables.get_channel(tableARN=arn).items() if k != 'ResponseMetadata'}, default=str)}; snapshots: {len(snapshots('events'))}")
     if outcome is None:
         return
     changed = time.time()
@@ -246,12 +250,19 @@ def section_throttle(arn: str) -> None:
     captured: dict = {}
 
     def capture(request, **_):
-        captured.update(url=request.url, headers=dict(request.headers), body=request.body)
+        # The SDK sends the payload as an aws-chunked stream with a checksum trailer. Reading it here gives the exact
+        # bytes for the wire; the SDK's own send is replaced by a canned answer, since the stream is now used up.
+        body = request.body.read() if hasattr(request.body, "read") else request.body
+        captured.update(url=request.url, headers=dict(request.headers), body=body)
+        canned = type("Raw", (), {"stream": lambda self, **_: iter([b'{"acceptedRows":0}']), "read": lambda self, *a: b'{"acceptedRows":0}', "close": lambda self: None})()
+        return AWSResponse(request.url, 200, {"content-type": "application/json"}, canned)
 
     tables.meta.events.register("before-send.s3tables.PutRows", capture)
-    say("one row, sent once through the SDK to get a signed request:", put(arn, ndjson([row(1, "rate")])))
+    put(arn, ndjson([row(1, "rate")]))
     tables.meta.events.unregister("before-send.s3tables.PutRows", capture)
-    headers = {k: (v.decode() if isinstance(v, bytes) else v) for k, v in captured["headers"].items() if k.lower() != "content-length"}
+    headers = {k: (v.decode() if isinstance(v, bytes) else v) for k, v in captured["headers"].items() if k.lower() not in ("content-length", "transfer-encoding")}
+    host = captured["url"].split("/")[2].replace(ACCOUNT, "111122223333")
+    say(f"a one-row request signed by the SDK and not sent; endpoint host {host}; {len(captured['body'])} bytes on the wire")
     per_second: dict = {}
     sample: dict = {}
     stop = time.time() + 15
@@ -269,6 +280,8 @@ def section_throttle(arn: str) -> None:
             except Exception as error:
                 per_second.setdefault(int(time.time() - began), {}).setdefault(type(error).__name__, 0)
                 per_second[int(time.time() - began)][type(error).__name__] += 1
+                sample.setdefault(type(error).__name__, (str(error)[:200], {}))
+                await asyncio.sleep(0.05)
 
     async def blast() -> None:
         async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=400)) as http:
@@ -316,9 +329,11 @@ def run() -> None:
     make_bucket("putrows-lab")
     STATE.write_text(json.dumps({"bucket_arn": BUCKET_ARN, "tables": ["events", "by_tenant"]}))
     arn = make_table("events")
-    for section in (lambda: section_avro(arn), section_partitions, lambda: section_schema(arn), lambda: section_read(arn), lambda: section_throttle(arn)):
+    wanted = [w.upper() for w in sys.argv[2:]] or ["G", "H", "I", "J", "K"]
+    sections = {"G": lambda: section_avro(arn), "H": section_partitions, "I": lambda: section_schema(arn), "J": lambda: section_read(arn), "K": lambda: section_throttle(arn)}
+    for letter in wanted:
         try:
-            section()
+            sections[letter]()
         except Exception as error:
             say("section stopped:", problem(error))
 
