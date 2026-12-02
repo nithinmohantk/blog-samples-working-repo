@@ -4,6 +4,7 @@ Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
     python3 lab.py run        # about 20 minutes; removes what it created when it ends
+    python3 lab.py probe      # a few minutes, no instance: IOPS lowered in the conversion call, and the wait before the next change
     python3 lab.py metric     # an hour or two later: the hourly VolumeConsumedBytes readings of the lab volumes
     python3 lab.py teardown   # only needed if a run was interrupted
 
@@ -367,6 +368,36 @@ def teardown() -> None:
         STATE.unlink(missing_ok=True)
 
 
+def probe() -> None:
+    """No instance: converts an empty, unattached gp3 volume with the IOPS lowered in the same call, then times the wait before the next change."""
+    zone = sorted(z["ZoneId"] for z in ec2.describe_availability_zones(Filters=[{"Name": "state", "Values": ["available"]}])["AvailabilityZones"])[0]
+    volume = ec2.create_volume(AvailabilityZoneId=zone, Size=SIZE_GIB, VolumeType="gp3", Encrypted=True,
+                               TagSpecifications=[{"ResourceType": "volume", "Tags": TAG + [{"Key": "Name", "Value": "gp3a-lab-probe"}]}])["VolumeId"]
+    save({"volumes": {"probe": volume}})
+    ec2.get_waiter("volume_available").wait(VolumeIds=[volume])
+    called = time.time()
+    if refusal("ModifyVolume to gp3a with 1,000 IOPS in the same call", lambda: ec2.modify_volume(VolumeId=volume, VolumeType="gp3a", Iops=1000)) is None:
+        return
+    last, tried = None, 0
+    while time.time() - called < 40 * 60:
+        m = ec2.describe_volumes_modifications(VolumeIds=[volume])["VolumesModifications"][0]
+        now = (m["ModificationState"], m.get("Progress"))
+        if now != last:
+            say(f"modification: {now[0]}, progress {now[1]}%, {time.time() - called:.0f} s after the call")
+            last = now
+        if m["ModificationState"] in ("completed", "failed"):
+            break
+        if m["ModificationState"] == "optimizing" and time.time() - called > tried + 120:
+            tried = time.time() - called                  # every two minutes: is another change accepted yet?
+            try:
+                ec2.modify_volume(VolumeId=volume, Throughput=150, DryRun=True)
+            except ClientError as error:
+                say(f"a further change, as a dry run, {tried:.0f} s after the call: {error.response['Error']['Code']}")
+        time.sleep(10)
+    say("volume now:", json.dumps(facts(volume), default=str))
+    refusal(f"ModifyVolume back to gp3, {time.time() - called:.0f} s after the first change", lambda: ec2.modify_volume(VolumeId=volume, VolumeType="gp3"))
+
+
 def metric() -> None:
     """VolumeConsumedBytes is reported once an hour, so it is read after the run, when the volumes are gone."""
     if not HISTORY.exists():
@@ -380,6 +411,11 @@ def metric() -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "metric":
         metric()
+    elif sys.argv[1] == "probe":
+        try:
+            probe()
+        finally:
+            teardown()
     elif sys.argv[1] == "teardown":
         teardown()
     else:
