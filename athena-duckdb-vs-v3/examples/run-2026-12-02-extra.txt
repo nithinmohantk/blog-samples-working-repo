@@ -1,0 +1,56 @@
+boto3 1.44.17 botocore 1.44.17
+statement | engine version 3 answer | DuckDB rewrite | DuckDB answer
+approx_distinct | true | SELECT approx_count_distinct(customer_id) > 0 FROM customers | true
+approx_percentile | true | SELECT approx_quantile(list_price, 0.5) > 0 FROM products | true
+date_add | 2026-03-24 | SELECT cast(date '2026-03-17' + 7 AS varchar) | 2026-03-24
+date_format | 2026-03 | SELECT strftime(timestamp '2026-03-17 10:00:00', '%Y-%m') | 2026-03
+date_parse | 2026-03-17 00:00:00.000 | SELECT cast(strptime('17/03/2026', '%d/%m/%Y') AS varchar) | 2026-03-17 00:00:00
+from_iso8601_timestamp | 2026-03-17 10:00:00.000 UTC | SELECT cast(cast('2026-03-17T10:00:00Z' AS timestamptz) AS varchar) | 2026-03-17 10:00:00+00
+from_unixtime | 2026-03-17 10:00:00.000 | SELECT cast(to_timestamp(1773741600) AS varchar) | 2026-03-17 10:00:00+00
+to_unixtime | 1.7737416E9 | SELECT epoch(timestamp '2026-03-17 10:00:00') | 1773741600.0
+at time zone | 2026-03-17 10:00:00 Europe/Dub | SELECT cast(timezone('Europe/Dublin', timestamptz '2026-03-17 10:00:00+00') AS varchar) | 2026-03-17 10:00:00
+interval arithmetic | 2026-04-17 | SELECT cast(cast(date '2026-03-17' + interval 1 month AS date) AS varchar) | 2026-04-17
+json_extract_scalar | C5 | SELECT json_extract_string('{"channel":"web","coupon":"C5"}', '$.coupon') | C5
+json array element | 2 | SELECT cast(json_extract('{"a":[1,2,3]}', '$.a') AS integer[])[2] | 2
+regexp_like | true | SELECT regexp_matches('product-1234', '^product-[0-9]+$') | true
+split and element_at | b | SELECT split('a,b,c', ',')[2] | b
+transform lambda | 2-4-6 | SELECT array_to_string(list_transform([1, 2, 3], lambda x: cast(x * 2 AS varchar)), '-') | 2-4-6
+filter lambda | 2 | SELECT len(list_filter([1, 2, 3, 4], lambda x: x % 2 = 0)) | 2
+sequence | 10 | SELECT len(range(1, 11)) | 10
+array_agg joined | garden,kitchen,office,tools,to | SELECT string_agg(category, ',' ORDER BY category) FROM (SELECT DISTINCT category FROM products) | garden,kitchen,office,tools,to
+try(1 / 0) | true | SELECT cast(1 / 0 AS varchar) | inf
+thousands separator | 1,234,567 | SELECT format('{:,}', 1234567) | 1,234,567
+integer division | 3 | SELECT 7 // 2 | 3
+show columns | title                | DESCRIBE products | product_id
+show partitions | order_month=2026-03 | SELECT count(*) FROM glue_partitions('awsdatacatalog.duck_lab.orders') | 12
+msck repair | ok | CALL glue_repair_table('duck_lab.orders') | order_month
+unload | ok | COPY (SELECT * FROM products LIMIT 10) TO 's3://.../unload-duckdb/part.parquet' (FORMAT parquet) | ok
+iceberg snapshots | true | SELECT count(*) > 0 FROM iceberg_snapshots('duck_lab.orders_iceberg') | true
+
+what the DuckDB workgroup and its queries report
+workgroup configuration: {"ManagedQueryResultsConfiguration": {"Enabled": false}, "EnforceWorkGroupConfiguration": false, "PublishCloudWatchMetricsEnabled": false, "EngineVersion": {"SelectedEngineVersion": "DuckDB", "EffectiveEngineVersion": "DuckDB"}, "EnableMinimumEncryptionConfiguration": false, "SystemTableStatuses": [{"TableName": "QUERY_EXECUTIONS", "Enabled": false}]}
+tiny lookup: SUCCEEDED statistics {"EngineExecutionTimeInMillis": 722, "DataScannedInBytes": 80916, "TotalExecutionTimeInMillis": 994, "QueryQueueTimeInMillis": 199, "ServicePreProcessingTimeInMillis": 53, "QueryPlanningTimeInMillis": 391, "ServiceProcessingTimeInMillis": 20}
+tiny lookup: other fields {"EngineConfiguration": {"Classifications": [{"Name": "athena-execution-properties", "Properties": {"max-dpu-count": "124", "min-dpu-count": "0.25"}}]}}
+tiny lookup: runtime statistics {"Timeline": {"QueryQueueTimeInMillis": 199, "ServicePreProcessingTimeInMillis": 53, "QueryPlanningTimeInMillis": 391, "EngineExecutionTimeInMillis": 722, "ServiceProcessingTimeInMillis": 20, "TotalExecutionTimeInMillis": 994}, "Rows": {"InputRows": 1, "InputBytes": 24, "OutputBytes": 44, "OutputRows": 1}}
+full scan aggregate: SUCCEEDED statistics {"EngineExecutionTimeInMillis": 2599, "DataScannedInBytes": 492920988, "TotalExecutionTimeInMillis": 2768, "QueryQueueTimeInMillis": 106, "ServicePreProcessingTimeInMillis": 49, "QueryPlanningTimeInMillis": 1449, "ServiceProcessingTimeInMillis": 14}
+full scan aggregate: other fields {"EngineConfiguration": {"Classifications": [{"Name": "athena-execution-properties", "Properties": {"max-dpu-count": "124", "min-dpu-count": "0.25"}}]}}
+full scan aggregate: runtime statistics {"Timeline": {"QueryQueueTimeInMillis": 106, "ServicePreProcessingTimeInMillis": 49, "QueryPlanningTimeInMillis": 1449, "EngineExecutionTimeInMillis": 2599, "ServiceProcessingTimeInMillis": 14, "TotalExecutionTimeInMillis": 2768}, "Rows": {"InputRows": 200000000, "InputBytes": 4800000000, "OutputBytes": 487, "OutputRows": 12}}
+high-cardinality group by: SUCCEEDED statistics {"EngineExecutionTimeInMillis": 2240, "DataScannedInBytes": 1117199309, "TotalExecutionTimeInMillis": 2419, "QueryQueueTimeInMillis": 110, "ServicePreProcessingTimeInMillis": 49, "QueryPlanningTimeInMillis": 468, "ServiceProcessingTimeInMillis": 20}
+high-cardinality group by: other fields {"EngineConfiguration": {"Classifications": [{"Name": "athena-execution-properties", "Properties": {"max-dpu-count": "124", "min-dpu-count": "0.25"}}]}}
+high-cardinality group by: runtime statistics {"Timeline": {"QueryQueueTimeInMillis": 110, "ServicePreProcessingTimeInMillis": 49, "QueryPlanningTimeInMillis": 468, "EngineExecutionTimeInMillis": 2240, "ServiceProcessingTimeInMillis": 20, "TotalExecutionTimeInMillis": 2419}, "Rows": {"InputRows": 200000000, "InputBytes": 3200000000, "OutputBytes": 24, "OutputRows": 1}}
+EXPLAIN ANALYZE on DuckDB: SUCCEEDED 
+    explain_key explain_value
+    analyzed_plan {
+    "io": {
+        "total_bytes_read": 4410920,
+        "total_bytes_written": 0,
+        "total_read_operations": 240,
+        "total_read_time": 11.517298,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_in
+60 lookups, 20 at a time, on engine version 3: 60 succeeded in 3.5 s wall; median engine 304 ms, total 452 ms, queue 55 ms; slowest total 812 ms; failures {}
+60 lookups, 20 at a time, on DuckDB: 60 succeeded in 9.0 s wall; median engine 689 ms, total 938 ms, queue 113 ms; slowest total 5989 ms; failures {}

@@ -1,0 +1,71 @@
+engine versions offered here: ['Apache Spark version 3.5', 'AUTO', 'Athena engine version 3', 'DuckDB', 'PySpark engine version 3']
+workgroup duck-lab-v3 : : WorkGroup is already created
+workgroup duck-lab-duckdb : : WorkGroup is already created
+customers rows: 1000000
+products rows: 20000
+orders rows: 200000000
+orders_iceberg rows: 49327145
+data on S3: 3.25 GB
+statement | engine version 3 | DuckDB | same answer
+approx_distinct | true | FAIL: "approx_distinct" is not recognized. | 
+approx_percentile | true | FAIL: "approx_percentile" is not recognized. | 
+date_trunc | 2026-03-01 00:00:00 | 2026-03-01 00:00:00 | yes
+date_add | 2026-03-24 | FAIL: Macro date_add() does not support the supplied arguments. You might need to add explicit t | 
+date_diff | 75 | 75 | yes
+date_format | 2026-03 | FAIL: "date_format" is not recognized. | 
+date_parse | 2026-03-17 00:00:00.000 | FAIL: "date_parse" is not recognized. | 
+from_iso8601_timestamp | 2026-03-17 10:00:00.000 UTC | FAIL: "from_iso8601_timestamp" is not recognized. | 
+from_unixtime | 2026-03-17 10:00:00.000 | FAIL: "from_unixtime" is not recognized. | 
+to_unixtime | 1.7737416E9 | FAIL: "to_unixtime" is not recognized. | 
+at time zone | 2026-03-17 10:00:00 Europe/D | 2026-03-17 10:00:00+00 | NO
+interval arithmetic | 2026-04-17 | 2026-04-17 00:00:00 | NO
+json_extract_scalar | C5 | FAIL: "json_extract_scalar" is not recognized. | 
+json_parse and cast | 2 | FAIL: syntax error at or near "array" | 
+regexp_like | true | FAIL: "regexp_like" is not recognized. | 
+regexp_extract | 7781 | 7781 | yes
+split and element_at | b | FAIL: No function matches the given name and argument types 'element_at(VARCHAR[], INTEGER_LITER | 
+array subscript from 1 | 10 | 10 | yes
+cardinality | 3 | 3 | yes
+transform lambda | 2-4-6 | FAIL: "array_join" is not recognized. | 
+filter lambda | 2 | FAIL: Deprecated lambda arrow (->) detected. Please transition to the new lambda syntax, i.e..,  | 
+cross join unnest | 6 | 6 | yes
+sequence | 10 | FAIL: "sequence" is not recognized. | 
+map_agg | 5 | FAIL: "map_agg" is not recognized. | 
+array_agg with order | garden,kitchen,office,tools, | FAIL: "array_join" is not recognized. | 
+try_cast | true | true | yes
+try() | true | false | NO
+if() | yes | yes | yes
+strpos and substr | 42 | 42 | yes
+format() | 1,234,567 | %,d | NO
+max_by | true | true | yes
+count_if | 10000 | 10000 | yes
+integer division | 3 | 3.5 | NO
+varchar concat || | a1 | a1 | yes
+backquoted DDL name | title                | FAIL: syntax error at or near "IN" | 
+$path column | true | true | yes
+with ordinality | 3 | 3 | yes
+grouping sets | 6 | 6 | yes
+window frame | 20000 | 20000 | yes
+show partitions | order_month=2026-03 | FAIL: syntax error at or near "orders" | 
+msck repair | ok | FAIL: syntax error at or near "MSCK" | 
+unload | ok | FAIL: syntax error at or near "UNLOAD" | 
+iceberg time travel | 49327145 | FAIL: syntax error at or near "FOR" | 
+iceberg $snapshots | true | FAIL: Metadata tables such as awsdatacatalog.duck_lab.orders_iceberg$snapshots are not supported | 
+merge into iceberg | ok | ok | yes
+45 statements: 22 ran on both, 17 with the same answer, 5 with a different answer, 23 ran on engine version 3 only
+query | v3 s | v3 GB scanned | v3 USD | DuckDB s | DuckDB DPU | DuckDB USD | same answer
+Q1 count one month | 0.47 | 0.000 | 0.00005 | 0.94 | 0.00 | 0.00000 | yes
+Q2 full scan aggregate | 1.43 | 0.494 | 0.00247 | 1.71 | 0.00 | 0.00000 | yes
+Q3 selective filter | 1.15 | 1.014 | 0.00507 | 1.80 | 0.00 | 0.00000 | yes
+Q4 join to a small dimension | 1.91 | 0.864 | 0.00432 | 2.07 | 0.00 | 0.00000 | yes
+Q5 join to a large dimension | 2.13 | 0.283 | 0.00142 | 1.80 | 0.00 | 0.00000 | yes
+Q6 high-cardinality group by | 2.17 | 1.117 | 0.00559 | 2.53 | 0.00 | 0.00000 | yes
+Q7 distinct count, exact | 0.93 | 0.051 | 0.00026 | 1.06 | 0.00 | 0.00000 | yes
+Q8 window: top product per month | 1.86 | 0.864 | 0.00432 | 2.05 | 0.00 | 0.00000 | yes
+Q9 top 100 by amount | 1.40 | 0.796 | 0.00398 | 2.00 | 0.00 | 0.00000 | yes
+Q10 JSON field from a string column (own SQL) | 0.63 | 0.000 | 0.00005 | 1.11 | 0.00 | 0.00000 | yes
+Q11 three-way join | 1.84 | 0.124 | 0.00062 | 1.78 | 0.00 | 0.00000 | yes
+Q12 Iceberg aggregate | 0.78 | 0.013 | 0.00007 | 1.14 | 0.00 | 0.00000 | yes
+Q13 tiny lookup | 0.33 | 0.000 | 0.00005 | 0.70 | 0.00 | 0.00000 | yes
+statistics keys reported by DuckDB: ['DataScannedInBytes', 'EngineExecutionTimeInMillis', 'QueryPlanningTimeInMillis', 'QueryQueueTimeInMillis', 'ServicePreProcessingTimeInMillis', 'ServiceProcessingTimeInMillis', 'TotalExecutionTimeInMillis']
+first DuckDB statistics: {"EngineExecutionTimeInMillis": 938, "DataScannedInBytes": 0, "TotalExecutionTimeInMillis": 1139, "QueryQueueTimeInMillis": 125, "ServicePreProcessingTimeInMillis": 56, "QueryPlanningTimeInMillis": 621, "ServiceProcessingTimeInMillis": 20}
