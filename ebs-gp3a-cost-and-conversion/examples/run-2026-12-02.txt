@@ -1,0 +1,64 @@
+Output of the lab in AWS CloudShell, eu-west-1, 2 December 2026, boto3 1.44.17. Volume IDs are masked by the script.
+Long JSON lines are shortened where marked with "..."; nothing else is changed.
+
+== python3 lab.py run (second run of the day, started 14:16 UTC) ==
+
+[     0 s] no default VPC here: creating one for the lab
+[     1 s] ## A. What CreateVolume accepts for gp3a
+[     2 s] gp3a, no IOPS or throughput given: created; DescribeVolumes says: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "creating"}
+[     2 s] gp3a, 500 IOPS: created; DescribeVolumes says: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "creating"}
+[     2 s] gp3a, 1,000 IOPS and 100 MiB/s: created; DescribeVolumes says: {"Iops": 1000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "creating"}
+[     3 s] gp3a, 1,000 IOPS and 125 MiB/s: created; DescribeVolumes says: {"Iops": 1000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "creating"}
+[     3 s] ## B. A gp3 volume with data on it
+[     3 s] gp3 volume created: {"VolumeType": "gp3", "Size": 100, "Iops": 3000, "Throughput": 125}
+[    20 s] instance type: c7i.large
+[    58 s]   instance: LAB 1796221035 gp3 lsblk-discard 0B 0B
+[   246 s]   instance: LAB 1796221198 after-writing-20GiB df-used-MiB 21226
+[   246 s]   instance: LAB 1796221208 after-deleting-15GiB df-used-MiB 5866
+[   246 s]   instance: LAB 1796221209 gp3 fstrim: fstrim: /data: the discard operation is not supported
+[   246 s]   instance: LAB 1796221209 phase1-done
+[   246 s] gp3 volume before the change: {"Iops": 3000, "VolumeType": "gp3", "Throughput": 125, "TrimOnAttach": "disabled", "Size": 100, "State": "in-use", ..., "attachment.TrimState": "disabled", "attachment.State": "attached"}
+[   246 s] VolumeConsumedBytes at 14:20 UTC, gp3 volume before the change: no datapoints
+[   246 s] ## C. The change to gp3a, with the file system mounted and a writer running
+[   246 s] ModifyVolume to gp3a, nothing else given: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 3000, "TargetVolumeType": "gp3a", "TargetThroughput": 125, ..., "OriginalIops": 3000, "OriginalVolumeType": "gp3", "OriginalThroughput": 125, ..., "Progress": 0, "StartTime": "2026-12-02 14:20:45+00:00", ...
+[   246 s] modification: modifying, progress 0%, 0 s after the call; volume type now gp3
+[   249 s] modification: optimizing, progress 0%, 3 s after the call; volume type now gp3a
+[   249 s] volume after the change: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "in-use", ..., "attachment.TrimState": "disabled", "attachment.State": "attached"}
+[   281 s]   instance: LAB 1796221251 gp3a-before-reattach lsblk-discard 0B 0B
+[   281 s]   instance: LAB 1796221251 gp3a-before-reattach fstrim: fstrim: /data: the discard operation is not supported
+[   281 s]   instance: LAB 1796221251 after-modify-done
+[   281 s] VolumeConsumedBytes at 14:21 UTC, gp3a, still on the old attachment: no datapoints
+[   281 s] ## D. Detach and reattach, then fstrim
+[   314 s]   instance: LAB 1796221284 unmounted
+[   383 s]   instance: LAB 1796221334 gp3a-after-reattach lsblk-discard 4K 2T
+[   383 s]   instance: LAB 1796221334 before-trim df-used-MiB 5866
+[   383 s]   instance: LAB 1796221334 gp3a-after-reattach fstrim: /data: 100 GiB (107374182400 bytes) trimmed
+[   383 s]   instance: LAB 1796221334 remounted-trimmed
+[   383 s] volume after the reattach: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "in-use", ..., "attachment.TrimState": "enabled", "attachment.State": "attached"}
+[   383 s] VolumeConsumedBytes at 14:23 UTC, straight after the trim: no datapoints
+[   383 s] empty gp3a volume, attached and never written: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "in-use", ..., "attachment.TrimState": "enabled", "attachment.State": "attached"}
+[   383 s] VolumeConsumedBytes at 14:23 UTC, empty gp3a volume: no datapoints
+[   383 s] ## E. Further changes straight afterwards
+[   383 s] the change to gp3a, before anything else is asked: modification state optimizing, progress 0%, target gp3a 3000 IOPS, started 14:20:45
+[   383 s] ModifyVolume on the gp3a volume, IOPS down to 1,000: refused: IncorrectModificationState: Volume vol-… cannot be modified in modification state OPTIMIZING
+[   383 s] ModifyVolume back to gp3: refused: IncorrectModificationState: Volume vol-… cannot be modified in modification state OPTIMIZING
+[   384 s] volume at the end: {"Iops": 3000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "in-use", ..., "attachment.TrimState": "enabled", "attachment.State": "attached"}
+[   384 s] ModifyVolume on the untouched gp3a volume, IOPS to 500: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 3000, "TargetVolumeType": "gp3a", "TargetThroughput": 125, ..., "OriginalIops": 3000, "OriginalVolumeType": "gp3a", ...
+[   404 s] writer on the mounted volume: 7 reports of 15 s; the three with the slowest single write: LAB 1796221379 heartbeat writes=711 worst_ms=2.4 | LAB 1796221364 heartbeat writes=711 worst_ms=2.5 | LAB 1796221254 heartbeat writes=711 worst_ms=9.1
+teardown done: 0 lab volumes, 0 lab instances and 0 lab VPCs remain
+
+== lines from the first run (started 13:42 UTC, an earlier version of the script, boto3 1.43.108) that the second run does not repeat ==
+
+[   249 s] modification: optimizing, progress 0%, 4 s after the call; volume type now gp3a
+[   874 s]   instance: LAB 1796219801 gp3a-after-reattach lsblk-discard 4K 2T
+[  1715 s] ModifyVolume back to gp3: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 3000, "TargetVolumeType": "gp3", "TargetThroughput": 125, ..., "OriginalVolumeType": "gp3a", ..., "StartTime": "2026-12-02 14:11:31+00:00"}}
+[  1735 s] writer on the mounted volume: 93 reports of 15 s; the three with the slowest single write: LAB 1796220026 heartbeat writes=707 worst_ms=4.9 | LAB 1796219250 heartbeat writes=707 worst_ms=8.7 | LAB 1796219235 heartbeat writes=707 worst_ms=25.6
+(The first run made its conversion call at 13:47:02 UTC and ran its trim at about 13:57 UTC.)
+
+== python3 lab.py probe (14:28 UTC) ==
+
+[    16 s] ModifyVolume to gp3a with 1,000 IOPS in the same call: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 1000, "TargetVolumeType": "gp3a", "TargetThroughput": 125, ..., "OriginalIops": 3000, "OriginalVolumeType": "gp3", "OriginalThroughput": 125, ..., "StartTime": "2026-12-02 14:28:37+00:00", ...
+[    16 s] modification: modifying, progress 0%, 0 s after the call
+[    26 s] modification: completed, progress 100%, 10 s after the call
+[    26 s] volume now: {"Iops": 1000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "available"}
+[    26 s] ModifyVolume back to gp3, 11 s after the first change: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 3000, "TargetVolumeType": "gp3", "TargetThroughput": 125, ...

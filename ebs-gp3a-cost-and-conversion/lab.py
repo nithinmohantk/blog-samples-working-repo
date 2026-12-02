@@ -360,7 +360,7 @@ def teardown() -> None:
         except ClientError as error:
             print("vpc:", str(error)[-80:])
     lab = [{"Name": "tag:lab", "Values": [LAB]}]
-    left = ec2.describe_volumes(Filters=lab)["Volumes"]
+    left = [v for v in ec2.describe_volumes(Filters=lab)["Volumes"] if v["State"] not in ("deleting", "deleted")]
     running = [i for r in ec2.describe_instances(Filters=lab + [{"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}])["Reservations"] for i in r["Instances"]]
     vpcs = ec2.describe_vpcs(Filters=lab)["Vpcs"]
     print(f"teardown done: {len(left)} lab volumes, {len(running)} lab instances and {len(vpcs)} lab VPCs remain")
