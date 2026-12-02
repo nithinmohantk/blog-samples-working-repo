@@ -6,6 +6,7 @@ Run from AWS CloudShell:
     pip install -q -U boto3 fastavro "pyiceberg[pyarrow]" duckdb aiohttp
     python3 extras.py run                 # about 6 minutes; removes what it created when it ends
     python3 extras.py run I K             # only some sections: G Avro, H partitions, I schema change, J reading, K rate limit
+    python3 extras.py schema-wait         # up to 40 minutes: how long a schema change stays refused after the last write
     python3 extras.py compaction-start    # about 9 minutes: a table with 16 small commits, left in place
     python3 extras.py compaction-check    # any time later: maintenance job status and the table's snapshots
     python3 extras.py compaction-teardown # removes that table
@@ -176,7 +177,7 @@ def section_partitions() -> None:
         say(f"commit of the 1,000-tenant request: {last.get('added-records')} records in {last.get('added-data-files')} data files, {last.get('changed-partition-count')} partitions changed; table now has {last.get('total-data-files')} data files")
 
 
-def section_schema(arn: str) -> None:
+def section_schema(arn: str, window: int = 180, pause: int = 3) -> None:
     say("## I. A schema change while rows are buffered")
     from pyiceberg.types import StringType
     table = catalog().load_table("lab.events")
@@ -185,7 +186,7 @@ def section_schema(arn: str) -> None:
     sent = time.time()
     outcome = None
     seen_errors: set = set()
-    while time.time() - sent < 180:
+    while time.time() - sent < window:
         try:
             table = catalog().load_table("lab.events")          # a fresh view of the table on every attempt
             with table.update_schema() as update:
@@ -197,8 +198,8 @@ def section_schema(arn: str) -> None:
             if text not in seen_errors:
                 seen_errors.add(text)
                 say(f"add column 'source', {time.time() - sent:.1f} s after the rows were accepted:", text)
-            time.sleep(3)
-    say(f"add column 'source' succeeded {outcome:.0f} s after the rows were accepted" if outcome is not None else f"the column could not be added within three minutes; channel: {json.dumps({k: v for k, v in tables.get_channel(tableARN=arn).items() if k != 'ResponseMetadata'}, default=str)}; snapshots: {len(snapshots('events'))}")
+            time.sleep(pause)
+    say(f"add column 'source' succeeded {outcome:.0f} s after the rows were accepted" if outcome is not None else f"the column could not be added within {window // 60} minutes; channel: {json.dumps({k: v for k, v in tables.get_channel(tableARN=arn).items() if k != 'ResponseMetadata'}, default=str)}; snapshots: {len(snapshots('events'))}")
     if outcome is None:
         return
     changed = time.time()
@@ -362,6 +363,26 @@ def remove(state: Path) -> None:
     state.unlink(missing_ok=True)
 
 
+SCHEMA = Path("putrows-schema-state.json")
+
+
+def schema_wait() -> None:
+    """How long after the last PutRows request a schema change is refused. Up to 40 minutes; removes what it created."""
+    from pyiceberg.types import StringType
+    say("boto3", boto3.__version__, "| Region", REGION)
+    make_bucket("putrows-schema")
+    SCHEMA.write_text(json.dumps({"bucket_arn": BUCKET_ARN, "tables": ["events", "control"]}))
+    make_table("control")
+    started = time.time()
+    try:
+        with catalog().load_table("lab.control").update_schema() as update:
+            update.add_column("source", StringType())
+        say(f"control, a table PutRows never wrote to: add column 'source' succeeded in {time.time() - started:.1f} s")
+    except Exception as error:
+        say("control, a table PutRows never wrote to: add column 'source':", problem(error))
+    section_schema(make_table("events"), window=2400, pause=20)
+
+
 def compaction_start() -> None:
     make_bucket("putrows-compact")
     COMPACT.write_text(json.dumps({"bucket_arn": BUCKET_ARN, "bucket": BUCKET, "tables": ["events"], "started": time.time()}))
@@ -400,6 +421,11 @@ if __name__ == "__main__":
     command = sys.argv[1]
     if command == "teardown":
         remove(STATE)
+    elif command == "schema-wait":
+        try:
+            schema_wait()
+        finally:
+            remove(SCHEMA)
     elif command == "compaction-start":
         compaction_start()
     elif command == "compaction-check":
