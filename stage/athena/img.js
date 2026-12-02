@@ -1,0 +1,17 @@
+(()=>{const K=window.svgKit;const {head,foot,text}=K;
+let a=head('Athena: ','DuckDB',' beside engine version 3','The same statements and queries on both engines, over the same 200 million rows. eu-west-1, 2 December 2026.');
+const card=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#16243A" stroke="#2A3E5C" stroke-width="1.5"/>';
+a+=card(48,126,620,500)+text(72,164,'45 statements written for engine version 3',{size:21,bold:true,fill:'#FFFFFF'})+text(72,190,'What happened when each ran on DuckDB',{size:15,fill:'#C7D3E3'});
+const bars=[['Same answer',17,'#3FB950','#B7F5C4'],['Different answer, no error',5,'#D29922','#FFE2A8'],['Failed',23,'#F85149','#FFC9C5']];
+bars.forEach((b,i)=>{const y=226+i*96;const w=Math.round(b[1]/23*380);a+=text(72,y+16,b[0],{size:17,fill:'#E6EDF5'})+'<rect x="72" y="'+(y+28)+'" width="'+w+'" height="40" rx="6" fill="'+b[2]+'"/>'+text(72+w+16,y+58,String(b[1]),{size:30,bold:true,fill:b[3]})});
+a+=text(72,540,'SELECT 7 / 2',{size:20,bold:true,fill:'#FFFFFF'})+text(72,572,'Engine version 3 answers 3. DuckDB answers 3.5.',{size:17,fill:'#FFE2A8'})+text(72,600,'Both succeed. Only a comparison finds it.',{size:15,fill:'#C7D3E3'});
+a+=card(708,126,620,240)+text(732,164,'13 timed queries, 3.25 GB',{size:21,bold:true,fill:'#FFFFFF'})+text(732,190,'Median of three runs, same results on both',{size:15,fill:'#C7D3E3'});
+a+=text(732,262,'11',{size:64,bold:true,fill:'#7CC4FF'})+text(820,240,'faster on engine version 3',{size:19,fill:'#E6EDF5'})+text(820,266,'by 0.1 to 0.6 seconds',{size:15,fill:'#C7D3E3'});
+a+=text(732,340,'2',{size:64,bold:true,fill:'#D6BCFA'})+text(820,318,'faster on DuckDB',{size:19,fill:'#E6EDF5'})+text(820,344,'both are joins that filter first',{size:15,fill:'#C7D3E3'});
+a+=card(708,386,620,240)+text(732,424,'60 lookups, 20 at a time',{size:21,bold:true,fill:'#FFFFFF'});
+a+=text(732,468,'Engine version 3',{size:17,fill:'#E6EDF5'})+text(1304,468,'3.5 s',{size:24,bold:true,fill:'#7CC4FF',anchor:'end'});
+a+=text(732,508,'DuckDB',{size:17,fill:'#E6EDF5'})+text(1304,508,'9.0 s',{size:24,bold:true,fill:'#D6BCFA',anchor:'end'});
+a+=text(732,556,'Cost: per TB scanned against per DPU-hour.',{size:16,fill:'#FFE2A8'})+text(732,582,'The DPUs a query used were not reported,',{size:15,fill:'#C7D3E3'})+text(732,604,'so the article gives break-even figures.',{size:15,fill:'#C7D3E3'});
+a+=text(48,662,'AWS claims up to 2x faster on large datasets, tens of terabytes. This test is far below that size.',{size:16,fill:'#DCE6F2'});
+a+=foot('One run on generated data. Preview behaviour can change.');
+window.SVG_A=a;window.SVG_B=a;})();
