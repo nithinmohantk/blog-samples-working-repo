@@ -21,7 +21,7 @@ python3 lab.py teardown        # removes everything setup created
 | `extra` | A DuckDB rewrite for each statement that failed or changed its answer; what a DuckDB query reports about DPUs; 60 lookups, 20 at a time, on each engine. |
 | `teardown` | Drops the tables and deletes the database, the workgroups and the bucket. |
 
-It costs money to run: engine version 3 is billed by bytes scanned and DuckDB by DPU and time. The run recorded here scanned under 20 GB in total. All data is generated, and the script prints nothing that identifies the account.
+It costs money to run: engine version 3 is billed by bytes scanned and DuckDB by DPU and time. In the run recorded here, engine version 3 scanned about 20 GB in total. All data is generated, and the script prints nothing that identifies the account.
 
 ## What has been verified
 
