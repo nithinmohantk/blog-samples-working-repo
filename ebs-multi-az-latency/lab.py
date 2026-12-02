@@ -6,7 +6,8 @@ Run from AWS CloudShell:
     python3 lab.py run        # about 25 minutes; removes what it created when it ends
     python3 lab.py teardown   # only needed if a run was interrupted
 
-It creates two small instances in two Availability Zones of the default VPC, four 100 GiB volumes
+It creates two small instances in two Availability Zones of the default VPC (or of a small VPC it makes when
+there is no default one), four 100 GiB volumes
 (gp3 and io2, each single-AZ and multi-AZ), and one security group that lets the two instances reach
 each other and nothing reach them from outside. The instances report through the EC2 serial console,
 so there are no keys, no SSH and no IAM role. Nothing is printed that identifies the account.
@@ -223,8 +224,29 @@ def failover(volume: str, source_zone: str, label: str) -> None:
 
 def run() -> None:
     zones = sorted((z["ZoneId"], z["ZoneName"]) for z in ec2.describe_availability_zones(Filters=[{"Name": "state", "Values": ["available"]}])["AvailabilityZones"])
-    vpc = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"][0]["VpcId"]
-    subnets = {s["AvailabilityZoneId"]: s["SubnetId"] for s in ec2.describe_subnets(Filters=[{"Name": "vpc-id", "Values": [vpc]}, {"Name": "default-for-az", "Values": ["true"]}])["Subnets"]}
+    default = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"]
+    if default:
+        vpc = default[0]["VpcId"]
+        subnets = {s["AvailabilityZoneId"]: s["SubnetId"] for s in ec2.describe_subnets(Filters=[{"Name": "vpc-id", "Values": [vpc]}, {"Name": "default-for-az", "Values": ["true"]}])["Subnets"]}
+    else:
+        # No default VPC in this Region: a small one for the lab, with a public subnet in each of two zones
+        # so the instances can install fio. The security group still lets nothing in from outside.
+        print("no default VPC here: creating one for the lab")
+        vpc = ec2.create_vpc(CidrBlock="10.77.0.0/16", TagSpecifications=[{"ResourceType": "vpc", "Tags": TAG + [{"Key": "Name", "Value": "ebs-lab"}]}])["Vpc"]["VpcId"]
+        save({"vpc": vpc})
+        ec2.get_waiter("vpc_available").wait(VpcIds=[vpc])
+        gateway = ec2.create_internet_gateway(TagSpecifications=[{"ResourceType": "internet-gateway", "Tags": TAG}])["InternetGateway"]["InternetGatewayId"]
+        save({"gateway": gateway})
+        ec2.attach_internet_gateway(InternetGatewayId=gateway, VpcId=vpc)
+        table = ec2.describe_route_tables(Filters=[{"Name": "vpc-id", "Values": [vpc]}])["RouteTables"][0]["RouteTableId"]
+        ec2.create_route(RouteTableId=table, DestinationCidrBlock="0.0.0.0/0", GatewayId=gateway)
+        subnets = {}
+        for index, (zone_id, _) in enumerate(zones[:2]):
+            subnet = ec2.create_subnet(VpcId=vpc, CidrBlock=f"10.77.{index}.0/24", AvailabilityZoneId=zone_id,
+                                       TagSpecifications=[{"ResourceType": "subnet", "Tags": TAG}])["Subnet"]["SubnetId"]
+            ec2.modify_subnet_attribute(SubnetId=subnet, MapPublicIpOnLaunch={"Value": True})
+            subnets[zone_id] = subnet
+            save({"subnets": list(subnets.values())})
     (zone_a, name_a), (zone_b, name_b) = [z for z in zones if z[0] in subnets][:2]
     print(f"active zone {zone_a}, standby zone {zone_b}")
     ami = ssm.get_parameter(Name="/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64")["Parameter"]["Value"]
@@ -346,10 +368,27 @@ def teardown() -> None:
                 break
             except Exception:
                 time.sleep(6)
+    for subnet in st.get("subnets", []):
+        try:
+            ec2.delete_subnet(SubnetId=subnet)
+        except Exception as error:
+            print("subnet:", str(error)[-80:])
+    if st.get("gateway"):
+        try:
+            ec2.detach_internet_gateway(InternetGatewayId=st["gateway"], VpcId=st["vpc"])
+            ec2.delete_internet_gateway(InternetGatewayId=st["gateway"])
+        except Exception as error:
+            print("internet gateway:", str(error)[-80:])
+    if st.get("vpc"):
+        try:
+            ec2.delete_vpc(VpcId=st["vpc"])
+        except Exception as error:
+            print("vpc:", str(error)[-80:])
+    lab_vpcs = ec2.describe_vpcs(Filters=[{"Name": "tag:lab", "Values": ["ebs-multi-az-latency"]}])["Vpcs"]
     left = ec2.describe_volumes(Filters=[{"Name": "tag:lab", "Values": ["ebs-multi-az-latency"]}])["Volumes"]
     running = [i for r in ec2.describe_instances(Filters=[{"Name": "tag:lab", "Values": ["ebs-multi-az-latency"]}, {"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}])["Reservations"] for i in r["Instances"]]
-    print(f"teardown done: {len(left)} lab volumes and {len(running)} lab instances remain")
-    if not left and not running:
+    print(f"teardown done: {len(left)} lab volumes, {len(running)} lab instances and {len(lab_vpcs)} lab VPCs remain")
+    if not left and not running and not lab_vpcs:
         STATE.unlink(missing_ok=True)
 
 
