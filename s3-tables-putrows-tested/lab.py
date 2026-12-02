@@ -3,7 +3,7 @@
 Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
-    python3 lab.py run        # about 12 minutes; removes what it created when it ends
+    python3 lab.py run        # about 7 minutes; removes what it created when it ends
     python3 lab.py teardown   # only needed if a run was interrupted
 
 It creates one table bucket named putrows-lab-..., one namespace and one Iceberg table, and deletes them at the
@@ -104,9 +104,10 @@ def snapshots() -> list[dict]:
         READABLE = False
         say("the table's metadata file could not be read from here:", error.response["Error"]["Code"], error.response["Error"].get("Message", "")[:160])
         return []
-    return [{"at": s["timestamp-ms"] / 1000, **{k: s.get("summary", {}).get(k) for k in
-            ("operation", "added-records", "total-records", "added-data-files", "total-data-files", "added-files-size", "total-files-size")}}
-            for s in meta.get("snapshots", [])]
+    found = [{"at": s["timestamp-ms"] / 1000, **{k: s.get("summary", {}).get(k) for k in
+             ("operation", "added-records", "total-records", "added-data-files", "total-data-files", "added-files-size", "total-files-size")}}
+             for s in meta.get("snapshots", [])]
+    return sorted(found, key=lambda s: s["at"])        # the metadata file does not list them in time order
 
 
 def total_records() -> int:
@@ -250,7 +251,7 @@ def run() -> None:
     snaps = snapshots()
     say(f"rows accepted by PutRows in this run: {base:,}; total-records in the latest snapshot: {total_records():,}")
     say(f"{len(snaps)} snapshots; operations: {sorted({s['operation'] for s in snaps})}")
-    for s in snaps[-14:]:
+    for s in snaps[-16:]:
         files, size = int(s["added-data-files"] or 0), int(s["added-files-size"] or 0)
         say(f"  snapshot at +{s['at'] - START:.0f} s: {s['operation']}, {int(s['added-records'] or 0):,} records in {files} file(s), {size / 2**20:.2f} MiB")
     last = snaps[-1] if snaps else {}
