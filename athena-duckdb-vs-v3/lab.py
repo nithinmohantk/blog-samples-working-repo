@@ -5,6 +5,7 @@ Run from AWS CloudShell in a Region where the DuckDB engine is in preview:
     python3 lab.py setup      # bucket, Glue database, two workgroups, generated tables
     python3 lab.py compat     # short statements written for engine version 3, tried on both
     python3 lab.py perf       # the timed queries, three runs each on each engine
+    python3 lab.py extra      # DuckDB rewrites of the statements that failed, and what a query reports about DPUs
     python3 lab.py teardown   # removes everything setup created
 
 All data is generated. Costs are worked out from what each query reports: bytes scanned for
@@ -59,7 +60,7 @@ def run(sql: str, workgroup: str, wait: int = 900) -> dict:
             athena.stop_query_execution(QueryExecutionId=qid)
             return {"state": "TIMEOUT"}
         time.sleep(0.4)
-    out = {"state": status, "stats": execution.get("Statistics", {})}
+    out = {"state": status, "stats": execution.get("Statistics", {}), "qid": qid}
     if status != "SUCCEEDED":
         reason = execution["Status"].get("StateChangeReason", "") or str(execution["Status"].get("AthenaError", ""))
         out["error"] = " ".join(reason.split())[:160]
@@ -286,6 +287,96 @@ def perf() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
+# For each statement that failed or changed its answer on DuckDB: the engine version 3 text, and a
+# rewrite in DuckDB's dialect. The rewrite runs on DuckDB only; the answers are printed side by side.
+REWRITES = [
+    ("approx_distinct", "SELECT approx_distinct(customer_id) > 0 FROM customers", "SELECT approx_count_distinct(customer_id) > 0 FROM customers"),
+    ("approx_percentile", "SELECT approx_percentile(list_price, 0.5) > 0 FROM products", "SELECT approx_quantile(list_price, 0.5) > 0 FROM products"),
+    ("date_add", "SELECT cast(date_add('day', 7, date '2026-03-17') AS varchar)", "SELECT cast(date '2026-03-17' + 7 AS varchar)"),
+    ("date_format", "SELECT date_format(timestamp '2026-03-17 10:00:00', '%Y-%m')", "SELECT strftime(timestamp '2026-03-17 10:00:00', '%Y-%m')"),
+    ("date_parse", "SELECT cast(date_parse('17/03/2026', '%d/%m/%Y') AS varchar)", "SELECT cast(strptime('17/03/2026', '%d/%m/%Y') AS varchar)"),
+    ("from_iso8601_timestamp", "SELECT cast(from_iso8601_timestamp('2026-03-17T10:00:00Z') AS varchar)", "SELECT cast(cast('2026-03-17T10:00:00Z' AS timestamptz) AS varchar)"),
+    ("from_unixtime", "SELECT cast(from_unixtime(1773741600) AS varchar)", "SELECT cast(to_timestamp(1773741600) AS varchar)"),
+    ("to_unixtime", "SELECT to_unixtime(timestamp '2026-03-17 10:00:00')", "SELECT epoch(timestamp '2026-03-17 10:00:00')"),
+    ("at time zone", "SELECT cast(timestamp '2026-03-17 10:00:00 UTC' AT TIME ZONE 'Europe/Dublin' AS varchar)", "SELECT cast(timezone('Europe/Dublin', timestamptz '2026-03-17 10:00:00+00') AS varchar)"),
+    ("interval arithmetic", "SELECT cast(date '2026-03-17' + interval '1' month AS varchar)", "SELECT cast(cast(date '2026-03-17' + interval 1 month AS date) AS varchar)"),
+    ("json_extract_scalar", """SELECT json_extract_scalar('{"channel":"web","coupon":"C5"}', '$.coupon')""", """SELECT json_extract_string('{"channel":"web","coupon":"C5"}', '$.coupon')"""),
+    ("json array element", """SELECT cast(json_extract(json_parse('{"a":[1,2,3]}'), '$.a') AS array(integer))[2]""", """SELECT cast(json_extract('{"a":[1,2,3]}', '$.a') AS integer[])[2]"""),
+    ("regexp_like", "SELECT regexp_like('product-1234', '^product-[0-9]+$')", "SELECT regexp_matches('product-1234', '^product-[0-9]+$')"),
+    ("split and element_at", "SELECT element_at(split('a,b,c', ','), 2)", "SELECT split('a,b,c', ',')[2]"),
+    ("transform lambda", "SELECT array_join(transform(ARRAY[1, 2, 3], x -> cast(x * 2 AS varchar)), '-')", "SELECT array_to_string(list_transform([1, 2, 3], lambda x: cast(x * 2 AS varchar)), '-')"),
+    ("filter lambda", "SELECT cardinality(filter(ARRAY[1, 2, 3, 4], x -> x % 2 = 0))", "SELECT len(list_filter([1, 2, 3, 4], lambda x: x % 2 = 0))"),
+    ("sequence", "SELECT cardinality(sequence(1, 10))", "SELECT len(range(1, 11))"),
+    ("array_agg joined", "SELECT array_join(array_agg(category ORDER BY category), ',') FROM (SELECT DISTINCT category FROM products)", "SELECT string_agg(category, ',' ORDER BY category) FROM (SELECT DISTINCT category FROM products)"),
+    ("try(1 / 0)", "SELECT try(1 / 0) IS NULL", "SELECT cast(1 / 0 AS varchar)"),
+    ("thousands separator", "SELECT format('%,d', 1234567)", "SELECT format('{:,}', 1234567)"),
+    ("integer division", "SELECT 7 / 2", "SELECT 7 // 2"),
+    ("show columns", "SHOW COLUMNS IN `products`", "DESCRIBE products"),
+    ("show partitions", "SHOW PARTITIONS orders", "SELECT count(*) FROM glue_partitions('awsdatacatalog.duck_lab.orders')"),
+    ("msck repair", "MSCK REPAIR TABLE orders", "CALL glue_repair_table('duck_lab.orders')"),
+    ("unload", "UNLOAD (SELECT * FROM products LIMIT 10) TO 's3://BUCKET/unload-v3/' WITH (format = 'PARQUET')", "COPY (SELECT * FROM products LIMIT 10) TO 's3://BUCKET/unload-duckdb/part.parquet' (FORMAT parquet)"),
+    ("iceberg snapshots", 'SELECT count(*) > 0 FROM "orders_iceberg$snapshots"', "SELECT count(*) > 0 FROM iceberg_snapshots('duck_lab.orders_iceberg')"),
+]
+
+
+def extra() -> None:
+    import botocore
+    st = state()
+    print("boto3", boto3.__version__, "botocore", botocore.__version__)
+    first = lambda r: (str(r["rows"][1][0] if len(r.get("rows", [])) > 1 else (r["rows"][0][0] if r.get("rows") else "ok"))[:30] if r["state"] == "SUCCEEDED" else "FAIL: " + r.get("error", r["state"])[:80])
+    print("statement | engine version 3 answer | DuckDB rewrite | DuckDB answer")
+    for name, v3_sql, duck_sql in REWRITES:
+        a = run(v3_sql.replace("BUCKET", st["bucket"]), st["v3"])
+        b = run(duck_sql.replace("BUCKET", st["bucket"]), st["duck"])
+        shown = duck_sql.replace("s3://BUCKET", "s3://...")
+        print(f"{name} | {first(a)} | {shown[:110]} | {first(b)}", flush=True)
+
+    print()
+    print("what the DuckDB workgroup and its queries report")
+    config = athena.get_work_group(WorkGroup=st["duck"])["WorkGroup"]["Configuration"]
+    config.pop("ResultConfiguration", None)
+    print("workgroup configuration:", json.dumps(config, default=str))
+    for label, sql in (("tiny lookup", "SELECT title, list_price FROM products WHERE product_id = 777"),
+                       ("full scan aggregate", "SELECT order_month, count(*), sum(amount) FROM orders GROUP BY order_month ORDER BY order_month"),
+                       ("high-cardinality group by", "SELECT count(*) FROM (SELECT customer_id, sum(amount) s FROM orders GROUP BY customer_id HAVING sum(amount) > 60000)")):
+        result = run(sql, st["duck"])
+        print(f"{label}: {result['state']} statistics {json.dumps(result.get('stats'), default=str)}")
+        raw = athena.get_query_execution(QueryExecutionId=result["qid"])["QueryExecution"]
+        for key in ("EngineVersion", "ResultReuseConfiguration", "QueryResultsS3AccessGrantsConfiguration"):
+            raw.pop(key, None)
+        extra_keys = {k: v for k, v in raw.items() if k not in ("Query", "QueryExecutionId", "ResultConfiguration", "QueryExecutionContext", "Status", "Statistics", "WorkGroup", "StatementType", "SubstatementType")}
+        print(f"{label}: other fields {json.dumps(extra_keys, default=str)[:300]}")
+        try:
+            runtime = athena.get_query_runtime_statistics(QueryExecutionId=result["qid"])["QueryRuntimeStatistics"]
+            runtime.pop("OutputStage", None)
+            print(f"{label}: runtime statistics {json.dumps(runtime, default=str)[:400]}")
+        except Exception as error:
+            print(f"{label}: runtime statistics not available: {str(error)[-100:]}")
+    explained = run("EXPLAIN ANALYZE SELECT order_month, count(*) FROM orders GROUP BY order_month", st["duck"])
+    print("EXPLAIN ANALYZE on DuckDB:", explained["state"], explained.get("error", ""))
+    for row in (explained.get("rows") or [])[:6]:
+        print("   ", " ".join(str(c) for c in row)[:300])
+
+    # Many small queries at once: the case AWS names for agents.
+    import concurrent.futures
+    lookup = "SELECT title, list_price FROM products WHERE product_id = {}"
+    for label, wg in (("engine version 3", st["v3"]), ("DuckDB", st["duck"])):
+        started = time.monotonic()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+            results = list(pool.map(lambda i: run(lookup.format(100 + i), wg), range(60)))
+        wall = time.monotonic() - started
+        ok = [r for r in results if r["state"] == "SUCCEEDED"]
+        engine = sorted(r["stats"].get("EngineExecutionTimeInMillis", 0) for r in ok)
+        total = sorted(r["stats"].get("TotalExecutionTimeInMillis", 0) for r in ok)
+        queue = sorted(r["stats"].get("QueryQueueTimeInMillis", 0) for r in ok)
+        other = {}
+        for r in results:
+            if r["state"] != "SUCCEEDED":
+                other[r.get("error", r["state"])[:60]] = other.get(r.get("error", r["state"])[:60], 0) + 1
+        mid = lambda xs: xs[len(xs) // 2] if xs else 0
+        print(f"60 lookups, 20 at a time, on {label}: {len(ok)} succeeded in {wall:.1f} s wall; median engine {mid(engine)} ms, total {mid(total)} ms, queue {mid(queue)} ms; slowest total {total[-1] if total else 0} ms; failures {other}")
+
+# ---------------------------------------------------------------------------------------------
 def teardown() -> None:
     st = state()
     for table in ("orders_iceberg", "orders", "products", "customers"):
@@ -308,4 +399,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "compat": compat, "perf": perf, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "compat": compat, "perf": perf, "extra": extra, "teardown": teardown}[sys.argv[1]]()
