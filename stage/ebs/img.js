@@ -1,0 +1,15 @@
+(()=>{const K=window.svgKit;const {head,foot,text}=K;
+let a=head('EBS ','multi-AZ volumes',', measured','Write latency beside single-AZ volumes, and one failover. eu-west-1, 2 December 2026.');
+const card=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#16243A" stroke="#2A3E5C" stroke-width="1.5"/>';
+a+=card(48,126,620,500)+text(72,164,'Median 4 KiB write, one at a time',{size:21,bold:true,fill:'#FFFFFF'})+text(72,190,'fio, direct I/O, queue depth 1, 3,000 IOPS volumes',{size:15,fill:'#C7D3E3'});
+const bars=[['gp3, single-AZ',0.96,'#3FB950','#B7F5C4'],['gp3, multi-AZ',1.47,'#D29922','#FFE2A8'],['io2, single-AZ',0.33,'#3FB950','#B7F5C4'],['io2, multi-AZ',1.07,'#D29922','#FFE2A8']];
+bars.forEach((b,i)=>{const y=222+i*82+(i>1?16:0);const w=Math.round(b[1]/1.47*400);a+=text(72,y+14,b[0],{size:17,fill:'#E6EDF5'})+'<rect x="72" y="'+(y+24)+'" width="'+w+'" height="34" rx="6" fill="'+b[2]+'"/>'+text(72+w+14,y+50,b[1].toFixed(2)+' ms',{size:24,bold:true,fill:b[3]})});
+a+=text(72,588,'Round trip between the two zones: 0.76 ms average.',{size:16,fill:'#FFE2A8'})+text(72,612,'With 16 writes in flight, all four gave 3,000 IOPS.',{size:15,fill:'#C7D3E3'});
+a+=card(708,126,620,500)+text(732,164,'One failover, seconds after the API call',{size:21,bold:true,fill:'#FFFFFF'})+text(732,190,'gp3 multi-AZ volume, a writer running, zone 1 to zone 2',{size:15,fill:'#C7D3E3'});
+const ev=[['0.41','FailoverVolumes returned','#7CC4FF'],['0.45','Last write acknowledged, record 27623','#B7F5C4'],['0.56','Next write refused: Remote I/O error','#FFC9C5'],['0.83','DescribeVolumes shows zones swapped','#7CC4FF'],['2.18','Other zone can read the volume','#B7F5C4'],['2.22','Last record found there: 27623','#B7F5C4']];
+a+='<line x1="822" y1="222" x2="822" y2="528" stroke="#2A3E5C" stroke-width="3"/>';
+ev.forEach((e,i)=>{const y=232+i*58;a+='<circle cx="822" cy="'+(y-6)+'" r="7" fill="'+e[2]+'"/>'+text(804,y,e[0]+' s',{size:18,bold:true,fill:e[2],anchor:'end'})+text(846,y,e[1],{size:17,fill:'#E6EDF5'})});
+a+=text(732,576,'Nothing acknowledged was lost, and nothing unacknowledged appeared.',{size:16,fill:'#FFE2A8'})+text(732,602,'Failover is manual: you make the call, and move the application.',{size:15,fill:'#C7D3E3'});
+a+=text(48,662,'Multi-AZ is priced at about twice single-AZ in the AWS pricing examples.',{size:16,fill:'#DCE6F2'});
+a+=foot('One run, one pair of zones, raw devices. Measure your own before relying on these figures.');
+window.SVG_A=a;window.SVG_B=a;})();
