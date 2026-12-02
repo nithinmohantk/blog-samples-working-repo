@@ -62,3 +62,11 @@ teardown done: 0 lab volumes, 0 lab instances and 0 lab VPCs remain
 [    26 s] modification: completed, progress 100%, 10 s after the call
 [    26 s] volume now: {"Iops": 1000, "VolumeType": "gp3a", "Throughput": 125, "TrimOnAttach": "enabled", "Size": 100, "State": "available"}
 [    26 s] ModifyVolume back to gp3, 11 s after the first change: accepted: {"VolumeModification": {"VolumeId": "vol-…", "ModificationState": "modifying", "TargetSize": 100, "TargetIops": 3000, "TargetVolumeType": "gp3", "TargetThroughput": 125, ...
+
+== VolumeConsumedBytes, read at 16:11 UTC with the AWS CLI after the volumes had been deleted (one reading per hour, stamped on the hour) ==
+
+first run, data volume (20 GiB written at 13:46, trimmed at about 13:57, deleted at about 14:12): 13:00 = 21544566784   14:00 = 5437915136
+second run, data volume (written at 14:20, trimmed at 14:22, deleted at 14:24):                     14:00 = 21544566784
+gp3a volumes that were never written (both runs):                                                  13:00 = 0   14:00 = 0
+gp3 boot volume of the test instance (both runs):                                                  13:00 = 1748500480   14:00 = 1748500480
+The 13:00 readings were not there at 14:18 UTC and were there at 15:06 UTC. The 14:00 readings were not there at 15:29 UTC and were there at 16:11 UTC.

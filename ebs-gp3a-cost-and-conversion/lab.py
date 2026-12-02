@@ -3,7 +3,7 @@
 Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
-    python3 lab.py run        # about 20 minutes; removes what it created when it ends
+    python3 lab.py run        # about 8 minutes; removes what it created when it ends
     python3 lab.py probe      # a few minutes, no instance: IOPS lowered in the conversion call, and the wait before the next change
     python3 lab.py metric     # an hour or two later: the hourly VolumeConsumedBytes readings of the lab volumes
     python3 lab.py teardown   # only needed if a run was interrupted

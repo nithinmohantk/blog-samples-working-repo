@@ -44,6 +44,6 @@ It costs little to run: one `c7i.large` for eight minutes and a few 100 GiB volu
 
 ## What has been verified
 
-`examples/run-2026-12-02.txt` is the output of the second run and of the probe in eu-west-1 on 2 December 2026, with the lines from the first run that differ. `cost.py` passes its tests.
+`examples/run-2026-12-02.txt` is the output of the second run and of the probe in eu-west-1 on 2 December 2026, with the lines from the first run that differ. It ends with the hourly `VolumeConsumedBytes` readings for the lab volumes: 20.07 GiB before the trim and 5.06 GiB in the hour after it. `cost.py` passes its tests.
 
 Not verified: any Region's real rate table, a bill (nothing ran long enough to appear on one), io2a, volumes larger than 100 GiB, how long the optimizing state lasts as data grows, whether an instance stop and start enables TRIM the way a detach does, ext4 and Windows guests, boot volumes, snapshots of trimmed volumes, and Compute Optimizer recommendations. There is no CI for the lab because it needs an AWS account.
