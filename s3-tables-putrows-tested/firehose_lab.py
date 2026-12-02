@@ -210,7 +210,8 @@ def run() -> None:
     say("Firehose, two good records and eight others, in one PutRecordBatch:", send(stream, good + [c for _, c in cases]))
     for label, case in cases:
         if isinstance(case, dict) and not label.startswith(("amount as a string", "user_id as a string of digits")):
-            say(f"PutRows, {label}:", x.put(pr_arn, x.ndjson(good + [case])))
+            as_text = lambda r: dict(r, amount=str(r["amount"]) if r["amount"] == 14.201 else f"{r['amount']:.2f}") if isinstance(r.get("amount"), float) else r
+            say(f"PutRows, {label}:", x.put(pr_arn, x.ndjson([as_text(r) for r in good + [case]])))
     time.sleep(75)                                 # one buffer interval and the delivery
     table = x.catalog().load_table("lab.events_firehose")
     arrived = [r for r in table.scan().to_arrow().to_pylist() if not r["event_id"].startswith("good-")]
