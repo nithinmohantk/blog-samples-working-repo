@@ -17,7 +17,7 @@ What a run does:
 3. **B.** Uploads three consecutive parts, reads one before and after completion, compares it with `GetObject` and `partNumber`, then deletes the object and reads again.
 4. **C.** Reads a part, aborts the upload, reads again.
 5. **D.** Reads a part of an SSE-KMS upload, tries to start an SSE-C upload, and calls GetPart through an access point.
-6. **E.** Uploads six 5 MiB parts two seconds apart while a second thread reads each part as its `PartUploaded` notification arrives.
+6. **E.** Uploads six 5 MiB parts two seconds apart, part 2 twice in a row with different bytes, while a second thread reads each part as its `PartUploaded` notification arrives. The reader compares the ETag it gets with the ETag in the event and skips the event when they differ.
 7. **F.** Counts the events on both queues, prints one of each for a part, and reports how long they took to reach SQS.
 8. Deletes everything it created.
 
@@ -27,6 +27,6 @@ It costs very little to run: under 200 MiB of uploads held for two minutes, a fe
 
 ## What has been verified
 
-`examples/run-2026-12-02.txt` is the output of one run in eu-west-1 on 2 December 2026, lightly wrapped, with upload IDs shortened. The script was run three times that day; the first and the third gave the same status codes and error messages.
+`examples/run-2026-12-02.txt` is output from eu-west-1 on 2 December 2026, lightly wrapped, with upload IDs shortened. The script was run four times that day while it was being corrected: sections A to D and the two event payloads in the file are from the third run, section E and the event counts from the fourth. The first and third runs gave the same status codes and error messages for A to D.
 
 Not verified: SSE-C (the new bucket refused the SSE-C upload, so GetPart was never reached), DSSE-KMS, a customer managed KMS key, versioned buckets, directory buckets, archive storage classes, `UploadPartCopy`, cross-account readers, uploads started before 29 November 2026, parts larger than 5 MiB, other Regions, and event behaviour under load. Six to fifteen events per run say nothing about ordering or duplicates at volume. There is no CI for this sample because it needs an AWS account.

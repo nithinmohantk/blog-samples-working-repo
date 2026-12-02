@@ -1,4 +1,4 @@
-Output of `python3 lab.py run`, AWS CloudShell, eu-west-1, 2 December 2026, 12:31 UTC (third run of the day).
+Output of `python3 lab.py run`, AWS CloudShell, eu-west-1, 2 December 2026 (third and fourth runs of the day; see the note under E).
 Upload IDs are shortened and the notification configuration ID is masked by hand; everything else is as printed.
 Long lines are wrapped here.
 
@@ -79,21 +79,24 @@ the same part through the bucket name: HTTP 200 in 26 ms
    "x-amz-checksum-crc64nvme": "Z6An/+cTn4I=", "x-amz-server-side-encryption": "AES256"} sha256 1706e3fa0c3f
 
 ## E. A reader that follows an upload by its events
-part 1: upload returned at 0.08 s, read by the event-driven reader at 1.03 s, content matches: True
-part 2: upload returned at 2.15 s, read by the event-driven reader at 2.68 s, content matches: True
-part 3: upload returned at 4.22 s, read by the event-driven reader at 5.28 s, content matches: True
-part 4: upload returned at 6.30 s, read by the event-driven reader at 6.83 s, content matches: True
-part 5: upload returned at 8.37 s, read by the event-driven reader at 9.47 s, content matches: True
-part 6: upload returned at 10.52 s, read by the event-driven reader at 11.14 s, content matches: True
+(This section and the three count lines under F are from the fourth run of the day, made after the reader was changed to
+check the ETag in the event and part 2 was uploaded twice. Sections A to D and the two payloads are from the third run.)
+part 1: upload returned at 0.09 s, read by the event-driven reader at 1.31 s, content matches: True
+part 2: upload returned at 2.24 s, read by the event-driven reader at 2.88 s, content matches: True
+part 3: upload returned at 4.34 s, read by the event-driven reader at 5.46 s, content matches: True
+part 4: upload returned at 6.42 s, read by the event-driven reader at 7.30 s, content matches: True
+part 5: upload returned at 8.51 s, read by the event-driven reader at 9.02 s, content matches: True
+part 6: upload returned at 10.60 s, read by the event-driven reader at 11.46 s, content matches: True
 S3 event notification, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the
-  nearest tenth of a second): fastest 422 ms, median 830 ms, slowest 953 ms, 6 events
-6 PartUploaded events for 6 parts; every ETag the reader saw equals ListParts at the end: True
-upload finished at 10.52 s; the reader had part 1 at 1.03 s; completed object equals the six pieces: True
+  nearest tenth of a second): fastest 410 ms, median 762 ms, slowest 1116 ms, 7 events
+7 PartUploaded events for 6 parts, part 2 having been uploaded twice; what the reader did with them: {'ok': 6, 'stale': 1};
+  every ETag the reader saw equals ListParts at the end: True
+upload finished at 10.60 s; the reader had part 1 at 1.31 s; completed object equals the six pieces: True
 
 ## F. The events
 S3 event notifications received in sections A to D and after E: {'ObjectCreated:CompleteMultipartUpload': 3, 'MultipartUpload:PartUploaded': 9}
-EventBridge events received for the whole run: {'Object Created': 3, 'Object Multipart Upload Part Created': 15, 'Object Deleted': 1, 'Object Multipart Upload Aborted': 3}
-UploadPart calls made through the bucket name: 14
+EventBridge events received for the whole run: {'Object Multipart Upload Part Created': 16, 'Object Created': 3, 'Object Deleted': 1, 'Object Multipart Upload Aborted': 3}
+UploadPart calls made through the bucket name: 15
 one S3 event notification record for a part, masked:
 {
  "eventVersion": "2.7",
@@ -166,6 +169,6 @@ one EventBridge event for a part, masked:
  }
 }
 EventBridge, time from UploadPart returning here to SQS accepting the message (two clocks, so read it to the nearest tenth
-  of a second): fastest 529 ms, median 891 ms, slowest 1180 ms, 14 events matched to a part by ETag
+  of a second): fastest 449 ms, median 727 ms, slowest 1221 ms, 15 events matched to a part by ETag
 duplicate deliveries among the S3 notifications (same upload, part and ETag seen twice): 0
 teardown done: 0 lab buckets remain
