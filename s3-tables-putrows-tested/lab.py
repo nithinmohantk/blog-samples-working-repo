@@ -3,7 +3,7 @@
 Run from AWS CloudShell with a current boto3:
 
     pip install -q -U boto3
-    python3 lab.py run        # about 7 minutes; removes what it created when it ends
+    python3 lab.py run        # about 5 minutes; removes what it created when it ends
     python3 lab.py producer   # about a minute: producer.py against a new table, with two bad rows in the batch
     python3 lab.py teardown   # only needed if a run was interrupted
 

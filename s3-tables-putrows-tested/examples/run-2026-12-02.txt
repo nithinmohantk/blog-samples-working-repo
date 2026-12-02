@@ -1,0 +1,78 @@
+Output of the lab in AWS CloudShell, eu-west-1, 2 December 2026, boto3 1.44.17. The account ID and the table bucket
+name are masked by the script. Nothing else is changed.
+
+== python3 lab.py run (second run of the day, 17:46 UTC) ==
+
+[    0 s] boto3 1.44.17 | put_rows in this SDK: True | Region eu-west-1
+[    2 s] table created; columns: event_id string required, event_time timestamptz required, user_id long required, amount decimal(10,2), event_type string, note string
+[    2 s] maintenance defaults: {"icebergCompaction": {"status": "enabled", "settings": {"icebergCompaction": {"targetFileSizeMB": 512, "strategy": "auto"}}}, "icebergSnapshotManagement": {"status": "enabled", "settings": {"icebergSnapshotManagement": {"minSnapshotsToKeep": 1, "maxSnapshotAgeHours": 120}}}}
+[    2 s] ## A. What a producer gets back
+[    2 s] GetChannel before the first PutRows: {"error": "HTTP 404 NotFoundException"}
+[    3 s] two valid rows: accepted 2 rows in 334 ms
+[    3 s] GetChannel straight afterwards: {"state": "active", "approximateNumberOfBufferedRows": 0}
+[    3 s] three rows, the second with text in a long column: HTTP 400 SchemaValidationException: Row at index 1 does not match the table schema: a value does not match its column's type (6 ms)
+[    3 s] the rows wrapped in a JSON array: HTTP 400 BadRequestException: The request payload is invalid: the payload is not valid JSON (6 ms)
+[    3 s] a row without a required column (user_id): HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: a required column is missing or null (5 ms)
+[    3 s] a row with null in a required column: HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: a required column is missing or null (5 ms)
+[    3 s] a row with a column the table does not have: HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: it has a column the table does not define (5 ms)
+[    3 s] a row with the column name in another case (User_Id): HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: it has a column the table does not define (5 ms)
+[    3 s] a long written as a string ("42"): accepted 1 rows in 49 ms
+[    3 s] a decimal(10,2) given three decimal places (14.201): HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: a value exceeds the limits of its column's type (5 ms)
+[    3 s] a timestamptz without a zone: HTTP 400 SchemaValidationException: Row at index 0 does not match the table schema: a value does not match its column's type (5 ms)
+[    3 s] rows separated by CRLF: HTTP 400 BadRequestException: The request payload is invalid: the payload is not valid JSON (5 ms)
+[    3 s] an empty payload: HTTP 400 ValidationException: 1 validation error detected. Value at '/payload' failed to satisfy constraint: Member must not be null (3 ms)
+[    3 s] 100,001 rows in one request: HTTP 400 BadRequestException: The request payload is invalid: payload exceeds the maximum of 100000 rows (decoded 100001 rows so far) (155 ms)
+[    4 s] a payload of 53.8 MiB: HTTP 400 BadRequestException: The request body exceeds the maximum allowed size. (200 ms)
+[   33 s] rows in the table after section A: 3 (snapshots: 1); the first commit was visible 29 s after polling began
+[   78 s] rows in the table 45 s later: 3
+[   78 s] ## B. Time from acceptance to a committed snapshot
+[  107 s] round 1: 1,000 rows accepted in 407 ms; snapshot timestamp 28.5 s after the request was sent, visible to this script after 28.6 s; snapshot: append, 1000 records, 1 file(s), 7789 bytes
+[  152 s] round 2: 1,000 rows accepted in 396 ms; snapshot timestamp 28.3 s after the request was sent, visible to this script after 28.6 s; snapshot: append, 1000 records, 1 file(s), 7789 bytes
+[  192 s] round 3: 1,000 rows accepted in 351 ms; snapshot timestamp 28.5 s after the request was sent, visible to this script after 28.7 s; snapshot: append, 1000 records, 1 file(s), 7789 bytes
+[  204 s] ## C. Request time by batch size
+[  205 s] 1 rows, 0 KiB: 219, 57, 62 ms; best 17 rows/s in one call
+[  205 s] 100 rows, 11 KiB: 58, 53, 54 ms; best 1,879 rows/s in one call
+[  205 s] 1,000 rows, 116 KiB: 55, 57, 54 ms; best 18,527 rows/s in one call
+[  205 s] 10,000 rows, 1,185 KiB: 57, 62, 59 ms; best 174,966 rows/s in one call
+[  207 s] 100,000 rows, 12,054 KiB: 318, 330, 384 ms; best 314,376 rows/s in one call
+[  207 s] ## D. Eight producers for 60 seconds
+[  268 s] 4576 requests accepted, 45,760,000 rows, 83.1 MiB/s, 749,011 rows/s; request time median 63 ms, p99 1081 ms; refused: none
+[  268 s] buffered rows reported by GetChannel during the load: 10s:8143303 20s:18833303 30s:26783303 40s:21160000 51s:25580000 61s:6620000
+[  274 s] all rows committed 6 s after the load stopped; channel now {"state": "active", "approximateNumberOfBufferedRows": 7060000}
+[  274 s] ## E. What is in the table
+[  274 s] rows accepted by PutRows in this run: 46,096,306; total-records in the latest snapshot: 46,096,306
+[  274 s] 7 snapshots; operations: ['append']
+[  274 s]   snapshot at +31 s: append, 3 records in 1 file(s), 0.00 MiB
+[  274 s]   snapshot at +107 s: append, 1,000 records in 1 file(s), 0.01 MiB
+[  274 s]   snapshot at +152 s: append, 1,000 records in 1 file(s), 0.01 MiB
+[  274 s]   snapshot at +191 s: append, 1,000 records in 1 file(s), 0.01 MiB
+[  274 s]   snapshot at +235 s: append, 18,733,303 records in 1 file(s), 31.63 MiB
+[  274 s]   snapshot at +255 s: append, 20,300,000 records in 3 file(s), 34.62 MiB
+[  274 s]   snapshot at +273 s: append, 7,060,000 records in 1 file(s), 12.04 MiB
+[  274 s] data files in the table: 9, 78.3 MiB in Parquet for 5115 MiB of JSON at the load test's row size
+[  303 s] the same single-row payload sent twice: table grew by 2 rows
+teardown done: 0 lab table buckets remain
+
+== python3 lab.py producer (17:56 UTC) ==
+
+[    3 s] producer.send with 5,000 rows, two of them bad: accepted 4998, requests 3, retries 0, 538 ms
+[    3 s]   set aside: event_id p-17: a value does not match its column's type
+[    3 s]   set aside: event_id p-4321: a required column is missing or null
+[   31 s] rows in the table: 4,998, committed 29 s after polling began
+teardown done: 0 lab table buckets remain
+
+== from the first run (17:23 UTC), whose reading of the snapshots was wrong but whose load figures stand ==
+
+[  277 s] 6367 requests accepted, 63,670,000 rows, 100.8 MiB/s, 908,083 rows/s; request time median 63 ms, p99 239 ms; refused: none
+snapshots under load: +233 s: 26,703,303 records in 1 file, 45.23 MiB; +261 s: 29,020,000 records in 1 file, 49.62 MiB; +288 s: 8,280,000 records in 1 file, 14.14 MiB
+rows accepted: 64,006,306; the snapshots add up to 64,006,306
+
+== aws pricing get-products, service AmazonS3, Region eu-west-1 (17:26 UTC), the S3 Tables lines ==
+
+EU-Tables-PutRows-Ingested-Bytes     $0.01 per GB fee for bytes ingested with PutRows
+EU-Tables-TimedStorage-ByteHrs       $0.0265 per GB-Mo for First 50 TB of Storage in S3 Table Buckets in EU (Ireland)
+EU-Tables-MonitoredObjects           $0.025 per 1,000 objects per month monitoring fee for objects in S3 Table Buckets in EU (Ireland)
+EU-Tables-CompactedObjects           $0.002 per 1,000 objects compacted in S3 Table Buckets
+EU-Tables-ProcessedBytes             $0.005 per GB fee for bytes processed for compaction in S3 Table Buckets
+EU-Tables-Requests-Tier1             $0.005 per 1,000 PUT Requests/COPY/POST or LIST Requests to S3 Table Buckets in EU (Ireland)
+EU-Tables-Requests-Tier2             $0.0004 per 1,000 GET and All Other Requests to S3 Table Buckets in EU (Ireland)
