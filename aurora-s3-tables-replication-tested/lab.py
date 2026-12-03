@@ -8,6 +8,8 @@ Run from AWS CloudShell, one step at a time:
     python3 lab.py integrate    # about 10 to 30 minutes: creates the integration and waits for the first sync
     python3 lab.py lag          # about 8 minutes: steady inserts, then one large transaction
     python3 lab.py dml          # about 6 minutes: updates and deletes, then three readers
+    python3 lab.py lag2         # about 6 minutes: lag as a reader sees it, measured on the main branch
+    python3 lab.py deletes2     # about 6 minutes: what readers return while equality deletes are in the table
     python3 lab.py schema       # about 30 minutes: six schema changes
     python3 lab.py status       # any time: integration status and the per-table status table
     python3 lab.py allow        # if CloudShell restarted and the database stopped answering: allows its new address
@@ -493,6 +495,144 @@ def dml() -> None:
     con.close()
 
 
+# ---------------------------------------------------------------- what a reader sees
+
+def main_snapshot(table: str) -> dict:
+    """The snapshot the main branch points to, which is what a query engine reads. Other snapshots in the metadata
+    file may belong to the integration's staging branch and are not visible yet."""
+    meta = metadata(target(table)) or {}
+    current = (meta.get("refs", {}).get("main") or {}).get("snapshot-id", meta.get("current-snapshot-id"))
+    for s in meta.get("snapshots", []):
+        if s["snapshot-id"] == current:
+            return {"id": current, "at": s["timestamp-ms"] / 1000, "branches": sorted(meta.get("refs", {})), **s.get("summary", {})}
+    return {"id": current, "branches": sorted(meta.get("refs", {}))}
+
+
+def pyiceberg_ids(table: str, column: str = "id") -> tuple[int, int]:
+    """(row count, highest id) as PyIceberg reads the main branch."""
+    import pyarrow.compute as pc
+    data = catalog().load_table(f"{NAMESPACE}.{target(table)}").scan(selected_fields=(column,)).to_arrow()
+    return data.num_rows, (pc.max(data[column]).as_py() if data.num_rows else 0)
+
+
+def duck():
+    import duckdb
+    con = duckdb.connect()
+    for statement in ("install aws", "load aws", "install iceberg", "load iceberg", "create secret (type s3, provider credential_chain)",
+                      f"attach '{state()['bucket_arn']}' as lake (type iceberg, endpoint_type s3_tables)"):
+        con.execute(statement)
+    return con
+
+
+def lag2() -> None:
+    """Replication lag as a reader sees it: PyIceberg polls the main branch while rows are inserted."""
+    import threading
+    con = db()
+    count, top = pyiceberg_ids("lag_probe")
+    source = int(sql(con, "select count(*) from lag_probe")[0][0])
+    say(f"lag_probe before: source {source} rows; PyIceberg reads {count} rows, highest id {top}; main branch: {describe(main_snapshot('lag_probe'))}; branches {main_snapshot('lag_probe').get('branches')}")
+    say("## 100 rows in one transaction every second for 180 seconds, PyIceberg polling the target throughout")
+    seen: list = []            # (clock time, rows visible, highest id visible, main snapshot id)
+    stop = threading.Event()
+
+    def poll() -> None:
+        while not stop.is_set():
+            try:
+                rows, highest = pyiceberg_ids("lag_probe")
+                seen.append((time.time(), rows, highest, main_snapshot("lag_probe").get("id")))
+            except Exception as error:
+                seen.append((time.time(), None, None, problem(error)[:120]))
+            time.sleep(2)
+    watcher = threading.Thread(target=poll, daemon=True)
+    watcher.start()
+    commits = []               # (clock time, last id in the batch)
+    next_id = int(sql(con, "select coalesce(max(id), 0) from lag_probe")[0][0]) + 1
+    for batch in range(180):
+        tick = time.time()
+        sql(con, "insert into lag_probe (id, batch) select g, cast(:b as integer) from generate_series(cast(:lo as bigint), cast(:hi as bigint)) g", b=2000 + batch, lo=next_id, hi=next_id + 99)
+        commits.append((time.time(), next_id + 99))
+        next_id += 100
+        time.sleep(max(0, 1 - (time.time() - tick)))
+    last_id = commits[-1][1]
+    waited_from = time.time()
+    while time.time() - waited_from < 900 and not any(h is not None and h >= last_id for _, _, h, _ in seen):
+        time.sleep(2)
+    stop.set()
+    watcher.join(timeout=30)
+    good = [(t, r, h, sid) for t, r, h, sid in seen if h is not None]
+    bad = [x for x in seen if x[2] is None]
+    lags = []
+    for committed, batch_last in commits:
+        at = next((t for t, _, h, _ in good if h >= batch_last), None)
+        if at:
+            lags.append(at - committed)
+    changes = []
+    for t, r, h, sid in good:
+        if not changes or changes[-1][2] != h:
+            changes.append((t, r, h, sid))
+    say(f"PyIceberg polled {len(seen)} times ({len(bad)} failed{': ' + str(bad[0][3]) if bad else ''}); the visible data changed {len(changes) - 1} times")
+    if len(lags) == len(commits):
+        ordered = sorted(lags)
+        say(f"commit-to-readable lag over {len(lags)} batches: min {ordered[0]:.1f} s, median {statistics.median(ordered):.1f} s, 95th percentile {ordered[int(len(ordered) * 0.95) - 1]:.1f} s, max {ordered[-1]:.1f} s (polling adds up to about 3 s)")
+    else:
+        say(f"only {len(lags)} of {len(commits)} batches became readable within 15 minutes of the last commit")
+    gaps = [b[0] - a[0] for a, b in zip(changes, changes[1:])]
+    if gaps:
+        say(f"time between visible changes: min {min(gaps):.0f} s, median {statistics.median(gaps):.0f} s, max {max(gaps):.0f} s; rows gained per change: {[b[2] - a[2] for a, b in zip(changes, changes[1:])]}")
+    final_rows, final_top = pyiceberg_ids("lag_probe")
+    source = int(sql(con, "select count(*) from lag_probe")[0][0])
+    say(f"after: source {source} rows; PyIceberg reads {final_rows} rows, highest id {final_top} ({'matches' if final_rows == source else 'does not match'}); main branch: {describe(main_snapshot('lag_probe'))}")
+    say(stats_line())
+    con.close()
+
+
+def deletes2() -> None:
+    """What PyIceberg and DuckDB return while the main branch holds equality deletes, and when compaction clears them."""
+    con = db()
+    reader = duck()
+    table = f"lake.{NAMESPACE}.{target('orders')}"
+
+    def look(label: str) -> None:
+        main = main_snapshot("orders")
+        truth = sql(con, "select count(*), count(*) filter (where status = 'refunded') from orders")[0]
+        line = f"{label}: source {truth[0]} rows, {truth[1]} refunded | main branch {main.get('operation')}, total-records {main.get('total-records')}, total-equality-deletes {main.get('total-equality-deletes')}, total-delete-files {main.get('total-delete-files')}"
+        try:
+            t = catalog().load_table(f"{NAMESPACE}.{target('orders')}")
+            data = t.scan(selected_fields=("id", "status")).to_arrow()
+            import pyarrow.compute as pc
+            line += f" | PyIceberg {data.num_rows} rows, {pc.sum(pc.equal(data['status'], 'refunded')).as_py()} refunded"
+        except Exception as error:
+            line += " | PyIceberg: " + problem(error)[:200]
+        try:
+            got = reader.execute(f"select count(*), count(*) filter (where status = 'refunded') from {table}").fetchone()
+            line += f" | DuckDB {got[0]} rows, {got[1]} refunded"
+        except Exception as error:
+            line += " | DuckDB: " + problem(error)[:200]
+        say(line)
+
+    look("before")
+    before = main_snapshot("orders").get("id")
+    sql(con, "update orders set status = 'refunded' where id between 500001 and 502000")
+    sql(con, "delete from orders where id between 600001 and 600500")
+    committed = time.time()
+    say("source: 2,000 rows updated to refunded and 500 rows deleted, in two transactions")
+    changed, waited = wait_for(lambda: main_snapshot("orders").get("id") != before, 600, every=2)
+    say(f"main branch moved {time.time() - committed:.0f} s after the commit" if changed else "main branch did not move in 10 minutes")
+    look("right after the main branch moved")
+    last = None
+    started = time.time()
+    while time.time() - started < 900:
+        main = main_snapshot("orders")
+        if main.get("id") != last:
+            last = main.get("id")
+            look(f"{time.time() - committed:4.0f} s after the commit")
+            if main.get("operation") == "replace" and int(main.get("total-equality-deletes", 0)) == 0:
+                break
+        time.sleep(5)
+    say(stats_line())
+    con.close()
+
+
 # ---------------------------------------------------------------- schema
 
 def watch_columns(table: str, wanted, timeout: int = 900):
@@ -675,4 +815,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "seed": seed, "integrate": integrate, "lag": lag, "dml": dml, "schema": schema, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "seed": seed, "integrate": integrate, "lag": lag, "lag2": lag2, "deletes2": deletes2, "dml": dml, "schema": schema, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
