@@ -78,12 +78,18 @@ def problem(error: Exception) -> str:
 
 # ---------------------------------------------------------------- database
 
+CA_BUNDLE = Path("rds-global-bundle.pem")
+
+
 def db():
+    """A connection over TLS, verified against the Amazon RDS certificate bundle."""
     import pg8000.native
     st = state()
+    if not CA_BUNDLE.exists():
+        CA_BUNDLE.write_bytes(urllib.request.urlopen("https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem", timeout=30).read())
     secret = json.loads(secrets.get_secret_value(SecretId=st["secret_arn"])["SecretString"])
     return pg8000.native.Connection(user=secret["username"], password=secret["password"], host=st["endpoint"], port=5432,
-                                    database="appdb", ssl_context=ssl.create_default_context(), timeout=120)
+                                    database="appdb", ssl_context=ssl.create_default_context(cafile=str(CA_BUNDLE)), timeout=120)
 
 
 def sql(con, statement: str, **params):
@@ -252,6 +258,14 @@ def setup() -> None:
     info = rds.describe_db_clusters(DBClusterIdentifier=cluster)["DBClusters"][0]
     save(endpoint=info["Endpoint"], secret_arn=info["MasterUserSecret"]["SecretArn"])
     say(f"instance available {time.time() - started:.0f} s after the create call")
+    seed()
+
+
+def seed() -> None:
+    """Checks the parameters, creates the table bucket and its policy, and loads the tables. Run by setup."""
+    st = state()
+    cluster = st["cluster"]
+    made = {"DBClusterArn": st["cluster_arn"]}
     con = db()
     shown = {n: sql(con, f"show {n}")[0][0] for n in ("rds.logical_replication", "aurora.enhanced_logical_replication")}
     say("parameters:", shown, "| server", sql(con, "show server_version")[0][0])
@@ -661,4 +675,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "integrate": integrate, "lag": lag, "dml": dml, "schema": schema, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "seed": seed, "integrate": integrate, "lag": lag, "dml": dml, "schema": schema, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
