@@ -524,21 +524,32 @@ def duck():
     return con
 
 
+def duck_ids(table: str, column: str = "id") -> tuple[int, int]:
+    """(row count, highest id) as DuckDB reads the main branch, on a new connection so nothing is cached."""
+    con = duck()
+    try:
+        got = con.execute(f"select count(*), coalesce(max({column}), 0) from lake.{NAMESPACE}.{target(table)}").fetchone()
+        return int(got[0]), int(got[1])
+    finally:
+        con.close()
+
+
 def lag2() -> None:
-    """Replication lag as a reader sees it: PyIceberg polls the main branch while rows are inserted."""
+    """Replication lag as a reader sees it: DuckDB polls the main branch while rows are inserted.
+    PyIceberg 0.12 cannot be the reader: it refuses a table that holds equality deletes, and every commit adds some."""
     import threading
     con = db()
-    count, top = pyiceberg_ids("lag_probe")
+    count, top = duck_ids("lag_probe")
     source = int(sql(con, "select count(*) from lag_probe")[0][0])
-    say(f"lag_probe before: source {source} rows; PyIceberg reads {count} rows, highest id {top}; main branch: {describe(main_snapshot('lag_probe'))}; branches {main_snapshot('lag_probe').get('branches')}")
-    say("## 100 rows in one transaction every second for 180 seconds, PyIceberg polling the target throughout")
+    say(f"lag_probe before: source {source} rows; DuckDB reads {count} rows, highest id {top}; main branch: {describe(main_snapshot('lag_probe'))}; branches {main_snapshot('lag_probe').get('branches')}")
+    say("## 100 rows in one transaction every second for 180 seconds, DuckDB polling the target throughout")
     seen: list = []            # (clock time, rows visible, highest id visible, main snapshot id)
     stop = threading.Event()
 
     def poll() -> None:
         while not stop.is_set():
             try:
-                rows, highest = pyiceberg_ids("lag_probe")
+                rows, highest = duck_ids("lag_probe")
                 seen.append((time.time(), rows, highest, main_snapshot("lag_probe").get("id")))
             except Exception as error:
                 seen.append((time.time(), None, None, problem(error)[:120]))
@@ -570,18 +581,18 @@ def lag2() -> None:
     for t, r, h, sid in good:
         if not changes or changes[-1][2] != h:
             changes.append((t, r, h, sid))
-    say(f"PyIceberg polled {len(seen)} times ({len(bad)} failed{': ' + str(bad[0][3]) if bad else ''}); the visible data changed {len(changes) - 1} times")
+    say(f"DuckDB polled {len(seen)} times ({len(bad)} failed{': ' + str(bad[0][3]) if bad else ''}); the visible data changed {len(changes) - 1} times")
     if len(lags) == len(commits):
         ordered = sorted(lags)
-        say(f"commit-to-readable lag over {len(lags)} batches: min {ordered[0]:.1f} s, median {statistics.median(ordered):.1f} s, 95th percentile {ordered[int(len(ordered) * 0.95) - 1]:.1f} s, max {ordered[-1]:.1f} s (polling adds up to about 3 s)")
+        say(f"commit-to-readable lag over {len(lags)} batches: min {ordered[0]:.1f} s, median {statistics.median(ordered):.1f} s, 95th percentile {ordered[int(len(ordered) * 0.95) - 1]:.1f} s, max {ordered[-1]:.1f} s (each poll takes a few seconds, which is included)")
     else:
         say(f"only {len(lags)} of {len(commits)} batches became readable within 15 minutes of the last commit")
     gaps = [b[0] - a[0] for a, b in zip(changes, changes[1:])]
     if gaps:
         say(f"time between visible changes: min {min(gaps):.0f} s, median {statistics.median(gaps):.0f} s, max {max(gaps):.0f} s; rows gained per change: {[b[2] - a[2] for a, b in zip(changes, changes[1:])]}")
-    final_rows, final_top = pyiceberg_ids("lag_probe")
+    final_rows, final_top = duck_ids("lag_probe")
     source = int(sql(con, "select count(*) from lag_probe")[0][0])
-    say(f"after: source {source} rows; PyIceberg reads {final_rows} rows, highest id {final_top} ({'matches' if final_rows == source else 'does not match'}); main branch: {describe(main_snapshot('lag_probe'))}")
+    say(f"after: source {source} rows; DuckDB reads {final_rows} rows, highest id {final_top} ({'matches' if final_rows == source else 'does not match'}); main branch: {describe(main_snapshot('lag_probe'))}")
     say(stats_line())
     con.close()
 
