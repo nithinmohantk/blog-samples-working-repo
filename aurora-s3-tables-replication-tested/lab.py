@@ -149,7 +149,13 @@ def catalog():
 
 
 def integration() -> dict:
-    return rds.describe_integrations(IntegrationIdentifier=state()["integration_arn"])["Integrations"][0]
+    for attempt_number in range(5):                 # CloudShell's credential endpoint fails now and then; do not let one failure end a long step
+        try:
+            return rds.describe_integrations(IntegrationIdentifier=state()["integration_arn"])["Integrations"][0]
+        except Exception:
+            if attempt_number == 4:
+                raise
+            time.sleep(5)
 
 
 def stats_line() -> str:
@@ -733,6 +739,55 @@ def schema() -> None:
     con.close()
 
 
+def schema2() -> None:
+    """Sections E and F on their own, with DuckDB reading the target during the resync."""
+    con = db()
+    say("orders now:", table_identity("orders"), "| source rows", sql(con, "select count(*) from orders")[0][0], "| main branch:", describe(main_snapshot("orders")))
+    say("## E. Change text to integer (orders.code; documented to resync the table)")
+    sql(con, "alter table orders alter column code type integer using code::integer")
+    changed = time.time()
+    expect = int(sql(con, "select count(*) from orders")[0][0])
+    last, done = "", None
+    while time.time() - changed < 2400:
+        try:
+            status = integration()["Status"]
+            cols = columns(target("orders"))
+            main = main_snapshot("orders")
+            try:
+                reader = duck()
+                seen = reader.execute(f"select count(*), typeof(any_value(code)) from lake.{NAMESPACE}.{target('orders')}").fetchone()
+                reader.close()
+                read = f"DuckDB reads {seen[0]} rows, code is {seen[1]}"
+            except Exception as error:
+                read = "DuckDB: " + problem(error)[:140]
+            line = f"{status} | target column {[x for x in cols if x.startswith('code ')]} | main {main.get('operation')} total-records {main.get('total-records')} | {read}"
+            if line != last:
+                say(f"  {time.time() - changed:5.0f} s: {line}")
+                last = line
+            if status == "active" and "code int" in cols and int(main.get("total-records", 0)) == expect and "INTEGER" in read:
+                done = time.time() - changed
+                break
+        except Exception as error:
+            say("  poll failed:", problem(error)[:160])
+        time.sleep(15)
+    say(f"target complete with the new type {done:.0f} s after the ALTER" if done else "target not complete after 40 minutes")
+    say("orders after:", table_identity("orders"), "|", stats_line())
+
+    say("## F. Drop the primary key (ledger; documented to fail the table)")
+    before_errors = (integration().get("Statistics") or {}).get("TablesErrored", 0)
+    sql(con, "alter table ledger drop constraint ledger_pkey")
+    sql(con, "insert into ledger (id, entry) values (1003, 'entry 1003')")
+    errored, waited = wait_for(lambda: (integration().get("Statistics") or {}).get("TablesErrored", 0) > before_errors, 600, every=10)
+    say(f"after {waited:.0f} s:", stats_line())
+    status_table()
+    try:
+        reader = duck()
+        say("ledger in the target through DuckDB:", reader.execute(f"select count(*), max(id) from lake.{NAMESPACE}.{target('ledger')}").fetchone(), "| source rows", sql(con, "select count(*), max(id) from ledger")[0])
+    except Exception as error:
+        say("ledger through DuckDB:", problem(error)[:200])
+    con.close()
+
+
 # ---------------------------------------------------------------- status and teardown
 
 def status() -> None:
@@ -826,4 +881,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "seed": seed, "integrate": integrate, "lag": lag, "lag2": lag2, "deletes2": deletes2, "dml": dml, "schema": schema, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "seed": seed, "integrate": integrate, "lag": lag, "lag2": lag2, "deletes2": deletes2, "dml": dml, "schema": schema, "schema2": schema2, "status": status, "allow": allow, "teardown": teardown}[sys.argv[1]]()
