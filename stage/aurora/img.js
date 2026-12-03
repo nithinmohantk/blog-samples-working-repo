@@ -1,0 +1,12 @@
+(()=>{const K=window.svgKit;const {head,foot,text}=K;
+let a=head('Aurora PostgreSQL to ','S3 Tables',', tested','Replication lag, reader compatibility and schema changes. eu-west-1, 3 December 2026, preview.');
+const card=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#16243A" stroke="#2A3E5C" stroke-width="1.5"/>';
+a+=card(48,126,600,520)+text(72,164,'Timing',{size:21,bold:true,fill:'#FFFFFF'});
+const big=[['11 min','first sync of 1.1 million rows, to readable'],['86 s','median from commit in Aurora to readable in Iceberg'],['55 to 119 s','range over 180 commits; data published about once a minute'],['12 min','a table is stale, but readable, during a resync']];
+big.forEach((b,i)=>{const y=222+i*86;a+=text(72,y,b[0],{size:34,bold:true,fill:'#FF9900'})+text(72,y+28,b[1],{size:16,fill:'#DCE6F2'})});
+a+=text(72,574,'Every commit, inserts included, writes',{size:16,fill:'#FFE2A8'})+text(72,597,'equality-delete files.',{size:16,fill:'#FFE2A8'});
+a+=card(688,126,640,520)+text(712,164,'What happened to each case',{size:21,bold:true,fill:'#FFFFFF'});
+const rows=[['DuckDB 2.0 reading after updates','correct','#3FB950'],['PyIceberg 0.12 reading after updates','refused','#F85149'],['Excluded column','never arrived','#3FB950'],['Add nullable column, rename, widen int','in place','#3FB950'],['Add NOT NULL column with default','resync','#D29922'],['Change text to integer','resync','#D29922'],['Table without a primary key','skipped','#F85149'],['Partitioned table','skipped','#F85149'],['Primary key dropped later','table failed','#F85149']];
+rows.forEach((r,i)=>{const y=206+i*45;a+=text(712,y+6,r[0],{size:16,fill:'#E6EDF5'})+'<rect x="1156" y="'+(y-16)+'" width="150" height="32" rx="6" fill="'+r[2]+'"/>'+text(1231,y+6,r[1],{size:15,bold:true,fill:'#0C1727',anchor:'middle'})});
+a+=foot('One cluster, one run, synthetic data. Athena, EMR and Redshift were not tested.');
+window.SVG_A=a;window.SVG_B=a;})();
