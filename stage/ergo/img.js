@@ -1,0 +1,13 @@
+(()=>{const K=window.svgKit;const {head,foot,text}=K;
+let a=head('Amazon ','Ergo',' 1.0, a first look','An open-weight model for coding and agents. Facts from Amazon; measurements from eu-west-1, 3 December 2026.');
+const card=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#16243A" stroke="#2A3E5C" stroke-width="1.5"/>';
+a+=card(48,126,620,520)+text(72,164,'What Amazon says',{size:21,bold:true,fill:'#FFFFFF'});
+const facts=[['Parameters','1.1 trillion, 55 billion active'],['Context / output','1M tokens / 128K tokens'],['Input','Text only'],['Reasoning','Always on'],['Bedrock price','$1 in, $3 out per million tokens'],['Bedrock routing','Global or US profile, no in-Region'],['Weights','626 GB at the smallest precision'],['Licence','Commercial use allowed, with conditions']];
+facts.forEach((f,i)=>{const y=208+i*50;a+=text(72,y,f[0],{size:15,fill:'#A9BBD1'})+text(72,y+22,f[1],{size:18,bold:true,fill:'#E6EDF5'})});
+a+=card(708,126,620,520)+text(732,164,'What thirteen requests showed',{size:21,bold:true,fill:'#FFFFFF'});
+const big=[['43 to 75','output tokens billed for a one-word answer'],['7 to 16 s','of silence before a long answer starts to arrive'],['258 to 324','output tokens a second over the whole request'],['2x','spread in output tokens between identical prompts']];
+big.forEach((b,i)=>{const y=222+i*84;a+=text(732,y,b[0],{size:34,bold:true,fill:'#FF9900'})+text(732,y+28,b[1],{size:16,fill:'#DCE6F2'})});
+a+=text(732,560,'Coding task: failed its own tests at low effort,',{size:16,fill:'#FFE2A8'})+text(732,583,'passed at high effort. Tool call correct first time.',{size:16,fill:'#FFE2A8'});
+a+=text(732,620,'Whole run: 17,580 output tokens, about five cents.',{size:15,fill:'#C7D3E3'});
+a+=foot('One short run from one session. Timings will vary; model facts are from the model card and the Bedrock model card.');
+window.SVG_A=a;window.SVG_B=a;})();
