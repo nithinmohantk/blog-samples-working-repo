@@ -78,4 +78,4 @@ One run of `lab.py run` ingests about 5 GiB of JSON at $0.01 per GB in Ireland, 
 
 `examples/firehose-2026-12-02.txt` holds the output of `firehose_lab.py`.
 
-Not verified: the 10 GB/s table quota, a second writer through the Iceberg REST endpoint, SSE-KMS tables, Firehose with other buffer settings, updates and deletes through Firehose, and Firehose throughput. Compaction had not rewritten the small files when the table was 13 minutes old. There is no CI because the lab needs an AWS account.
+Not verified: the 10 GB/s table quota, a second writer through the Iceberg REST endpoint, SSE-KMS tables, Firehose with other buffer settings, updates and deletes through Firehose, and Firehose throughput. Compaction had not rewritten the 16 small files when the table was 138 minutes old, and no maintenance run was recorded after the first few minutes. There is no CI because the lab needs an AWS account.

@@ -67,3 +67,8 @@ producer.send during the blast, ten batches of 200 rows: accepted 2000, requests
 table age: 13 minutes
 maintenance job status: {"icebergCompaction": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:43:43.648000+00:00"}, "icebergUnreferencedFileRemoval": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:45:01.763000+00:00"}, "icebergSnapshotManagement": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:46:32.755000+00:00"}}
 16 snapshots by operation: {'append': 16}; latest: append at 18:49:36 UTC, 16 data files, 32000 records, 194 KiB
+
+compaction-check again at 20:59 UTC:
+table age: 138 minutes
+maintenance job status: {"icebergCompaction": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:43:43.648000+00:00"}, "icebergUnreferencedFileRemoval": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:45:01.763000+00:00"}, "icebergSnapshotManagement": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:46:32.755000+00:00"}}
+16 snapshots by operation: {'append': 16}; latest: append at 18:49:36 UTC, 16 data files, 32000 records, 194 KiB
