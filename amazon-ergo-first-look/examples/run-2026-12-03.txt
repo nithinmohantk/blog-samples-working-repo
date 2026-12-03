@@ -1,0 +1,42 @@
+Output of first_look.py, AWS CloudShell, eu-west-1, 3 December 2026 (21:27 UTC), boto3 1.44.18.
+Copied from the terminal. The answer text in section A is cut where the terminal view was cut.
+The "output tokens/s after the first event" figures are not meaningful: the text arrives in a burst after the
+model has finished reasoning, so that rate measures the burst and not the model. Divide output tokens by the
+"done" time instead.
+
+boto3 1.44.18 | Region eu-west-1 | model global.amazon.ergo-1.0
+
+## A. One request, no settings
+default: first event 2.14 s, first answer text 2.14 s, done 2.23 s | tokens in 81, out 410 | 4376 output tokens/s after the first event | $0.00131 | stop end_turn
+answer: A mixture-of-experts (MoE) language model is a neural network with many specialized subnetworks, called “experts,” and a learned router that chooses among them. For each token, only a small subset of experts is activated, allowing the model to scale its total parameters and capacity without a proportional increase in com
+usage as returned: {"inputTokens": 81, "outputTokens": 410, "totalTokens": 491} | summarized reasoning characters: 0
+
+## B. The cost of always reasoning: a one-word answer at each reasoning effort
+effort none: first event 0.98 s, first answer text 0.98 s, done 0.99 s | tokens in 73, out 66 | 9865 output tokens/s after the first event | $0.00027 | stop end_turn
+effort low: first event 1.22 s, first answer text 1.22 s, done 1.23 s | tokens in 73, out 64 | 4042 output tokens/s after the first event | $0.00026 | stop end_turn
+effort medium: first event 0.96 s, first answer text 0.96 s, done 0.97 s | tokens in 73, out 43 | 6747 output tokens/s after the first event | $0.00020 | stop end_turn
+effort high: first event 1.36 s, first answer text 1.36 s, done 1.36 s | tokens in 73, out 75 | 18699 output tokens/s after the first event | $0.00030 | stop end_turn
+effort max: first event 1.21 s, first answer text 1.21 s, done 1.22 s | tokens in 73, out 49 | 7377 output tokens/s after the first event | $0.00022 | stop end_turn
+
+## C. Output speed on a long answer, three runs
+run 1: first event 15.58 s, first answer text 15.58 s, done 16.94 s | tokens in 94, out 5460 | 3999 output tokens/s after the first event | $0.01647 | stop end_turn
+run 2: first event 11.15 s, first answer text 11.15 s, done 14.25 s | tokens in 94, out 4622 | 1492 output tokens/s after the first event | $0.01396 | stop end_turn
+run 3: first event 7.11 s, first answer text 7.11 s, done 11.09 s | tokens in 94, out 2865 | 721 output tokens/s after the first event | $0.00869 | stop end_turn
+output tokens per second after the first event: median 1492, range 721 to 3999
+
+## D. A small coding task, then the code is run
+effort low: first event 4.20 s, first answer text 4.20 s, done 5.01 s | tokens in 183, out 1714 | 2131 output tokens/s after the first event | $0.00532 | stop end_turn
+  38 lines of code; exit code 1; last output line: (none); error: AssertionError
+effort high: first event 4.99 s, first answer text 4.99 s, done 5.54 s | tokens in 183, out 1984 | 3635 output tokens/s after the first event | $0.00613 | stop end_turn
+  34 lines of code; exit code 0; last output line: ALL TESTS PASSED
+
+## E. Tool use
+tool request: first event 2.94 s, first answer text - s, done 3.19 s | tokens in 152, out 69 | 277 output tokens/s after the first event | $0.00036 | stop tool_use
+  asked: Where is my order ORD-48213? I would like the full history as well. | tool called: get_order_status | input: {"order_number":"ORD-48213","include_history":true} | text:
+no tool: first event 2.38 s, first answer text 2.38 s, done 2.42 s | tokens in 138, out 159 | 3740 output tokens/s after the first event | $0.00061 | stop end_turn
+  asked: What is the capital of Ireland? | tool called: None | input:  | text: The capital of Ireland is **Dublin** (Irish: *Baile Átha Cliath*).
+
+total: 13 requests, 1384 input tokens, 17580 output tokens, about $0.0541 at $1 and $3 per million
+
+An earlier attempt at 21:15 UTC stopped at the first call:
+first call: HTTP 403 AccessDeniedException: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you may not have access to this operation.
