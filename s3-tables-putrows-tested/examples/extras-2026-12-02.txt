@@ -72,3 +72,9 @@ compaction-check again at 20:59 UTC:
 table age: 138 minutes
 maintenance job status: {"icebergCompaction": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:43:43.648000+00:00"}, "icebergUnreferencedFileRemoval": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:45:01.763000+00:00"}, "icebergSnapshotManagement": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:46:32.755000+00:00"}}
 16 snapshots by operation: {'append': 16}; latest: append at 18:49:36 UTC, 16 data files, 32000 records, 194 KiB
+
+compaction-check, last, at 10:29 UTC on 3 December, then compaction-teardown:
+table age: 948 minutes
+maintenance job status: {"icebergCompaction": {"status": "Successful", "lastRunTimestamp": "2026-12-02 21:53:56.907000+00:00"}, "icebergUnreferencedFileRemoval": {"status": "Successful", "lastRunTimestamp": "2026-12-02 18:45:01.763000+00:00"}, "icebergSnapshotManagement": {"status": "Successful", "lastRunTimestamp": "2026-12-03 01:20:08.139000+00:00"}}
+16 snapshots by operation: {'append': 16}; latest: append at 18:49:36 UTC, 16 data files, 32000 records, 194 KiB
+teardown done: lab table buckets that remain: 0
