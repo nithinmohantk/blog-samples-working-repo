@@ -1,0 +1,148 @@
+Output of lab.py, AWS CloudShell, eu-west-1, 3 December 2026, boto3 1.44.18, DuckDB 2.0.1, PyIceberg 0.12.0.
+Copied from the terminal, step by step. Account ID, bucket name, endpoint and integration ID are masked by the script.
+Elapsed-time prefixes removed except where they matter. Long lines that the terminal view cut are marked with "…".
+The script was changed between steps (see README); each step below is from the version that ran it.
+
+## setup (20:55 UTC)
+boto3 1.44.18 | Region eu-west-1 | Aurora PostgreSQL 18.6
+security group admits this CloudShell address on 5432 and nothing else
+cluster and instance requested; waiting for the instance
+instance available 406 s after the create call
+(the first attempt stopped here: the RDS certificate authority is not in CloudShell's trust store; fixed, then "seed")
+parameters: {'rds.logical_replication': 'on', 'aurora.enhanced_logical_replication': 'on'} | server 18.6
+table bucket created; resource policy for export.rds.amazonaws.com attached, limited to this cluster
+seeded in 17 s: audit_no_key 16 kB; customers 13 MB; lag_probe 8192 bytes; ledger 128 kB; orders 95 MB; readings 0 bytes; readings_2026 32 kB
+row counts: {'customers': 100000, 'orders': 1000000, 'audit_no_key': 10, 'readings': 100, 'ledger': 1000}
+
+## integrate (21:12 UTC)
+create-integration returned status creating
+    1 s after the call: creating | target rows {'customers': None, 'orders': None, 'ledger': None}
+  669 s after the call: creating | target rows {'customers': 100000, 'orders': 1000000, 'ledger': 1000}
+  730 s after the call: active | target rows {'customers': 100000, 'orders': 1000000, 'ledger': 1000}
+integration active; statistics {"TablesReplicating": 0, "TablesErrored": 0, "TablesDropped": 0}
+namespaces: [['integrations_metadata'], ['lab_appdb']]
+  tables in integrations_metadata: ['integration_table_status_11111111_2222_3333_4444_555555555555']
+  tables in lab_appdb: ['public_customers', 'public_lag_probe', 'public_ledger', 'public_orders']
+  customers: 1 snapshots; overwrite: added-records 100000, added-data-files 64, total-records 100000, total-data-files 64, total-delete-files 0, total-equality-deletes 0 | columns: id long, full_name string, email string, country string, created_at timestamptz
+  orders: 1 snapshots; overwrite: added-records 1000000, added-data-files 64, total-records 1000000, total-data-files 64, total-delete-files 0, total-equality-deletes 0 | columns: id long, customer_id long, status string, quantity int, amount decimal(12, 2), code string, created_at timestamptz
+  ledger: 1 snapshots; overwrite: added-records 1000, added-data-files 28, total-records 1000, total-data-files 28, total-delete-files 0, total-equality-deletes 0 | columns: id long, entry string
+  lag_probe: 1 snapshots; delete: total-records 0, total-data-files 0, total-delete-files 0, total-equality-deletes 0 | columns: id long, batch int, sent_at timestamptz
+  audit_no_key: 0 snapshots; no target table
+  readings: 0 snapshots; no target table
+  readings_2026: 0 snapshots; no target table
+status table: 0 rows for 0 source tables (PyIceberg)
+
+## lag (21:27 UTC)   NOT RELIABLE: measures snapshots in the metadata file, which include the staging branch, and counts rows from snapshot summaries, which count upserts twice
+lag_probe target before the test: 1 snapshots, 0 rows
+source: 12,000 rows committed over 119 s; integration active; statistics {"ReplicationLagMilliseconds": 60005, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+target: all 12,000 rows in a snapshot 56 s after the last commit; 8 snapshots during the test
+commit-to-snapshot lag per batch: min 3.0 s, median 58.2 s, max 113.5 s
+time between snapshots: min 0.1 s, median 0.3 s, max 59.8 s
+rows per snapshot: [100, 100, 3200, 2400, 3200, 2400, 5700, 600]
+data files per snapshot: [4, 4, 4, 4, 4, 4, 4, 4]
+## One transaction of 500,000 rows
+source: committed in 7.1 s
+target: all 500,000 rows visible 112 s after the commit, in 4 snapshot(s): overwrite: added-records 5700, added-data-files 4, added-delete-files 4, added-equality-delete-files 4, added-equality-deletes 5700, total-records 11400, total-data-files 16, total-delete-files 16, total-equality-deletes 11400; overwrite: added-…
+integration active; statistics {"ReplicationLagMilliseconds": 109251, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+
+## dml (21:35 UTC)
+orders target before: 1 snapshots; overwrite: added-records 1000000, added-data-files 64, total-records 1000000, total-data-files 64, total-delete-files 0, total-equality-deletes 0
+readers on the table before any update or delete:
+  PyIceberg 0.12.0: 1000000 rows in 1.9 s (matches)
+  DuckDB 2.0.1: 1000000 rows in 0.1 s (matches)
+## 10,000 updates, 5,000 deletes and 1,000 inserts in three transactions
+source now has 996000 orders, 10000 cancelled
+target: changes in 1 snapshot(s), the last 103 s after the last commit
+   overwrite: added-records 11000, added-data-files 4, added-delete-files 4, added-equality-delete-files 4, added-equality-deletes 16000, total-records 1011000, total-data-files 68, total-delete-files 4, total-equality-deletes 16000
+table format-version 2; properties {"write.parquet.compression-codec": "zstd"}
+readers after the updates and deletes:
+  PyIceberg 0.12.0: 1000000 rows in 1.2 s (source has 996000)
+  DuckDB 2.0.1: 1000000 rows in 0.1 s (source has 996000)
+  DuckDB check: [('paid', 3334), ('new', 3333), ('shipped', 3333)]
+integration active; statistics {"ReplicationLagMilliseconds": 115001, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+(Both readers returned the old rows because that snapshot was on the staging branch; the main branch had not moved.)
+
+Looked at by hand at 21:44 UTC (snapshot id suffix, time, operation, added, total, equality deletes):
+refs: staging and main, both branches
+…624083 21:37:57 overwrite 11000 1011000 16000
+…351936 21:41:36 replace 249606 1007209 16000
+…097069 21:41:36 replace 249150 1003506 16000
+…547987 21:41:37 replace 248535 999737 16000
+…374099 21:41:37 replace 248709 996000 16000
+…502160 21:41:38 replace None 996000 0
+pyiceberg then read 996000 rows
+
+## deletes2 (21:50 UTC)
+before: source 996000 rows, 0 refunded | main branch replace, total-records 996000, total-equality-deletes 0, total-delete-files 0 | PyIceberg 996000 rows, 0 refunded | DuckDB 996000 rows, 0 refunded
+source: 2,000 rows updated to refunded and 500 rows deleted, in two transactions
+main branch moved 98 s after the commit
+right after the main branch moved: source 995500 rows, 2000 refunded | main branch overwrite, total-records 998000, total-equality-deletes 2500, total-delete-files 4 | PyIceberg: ValueError: PyIceberg does not yet support equality deletes: https://github.com/apache/iceberg/issues/6568 | DuckDB 995500 rows, 2000 refunded
+  99 s after the commit: source 995500 rows, 2000 refunded | main branch overwrite, total-records 998000, total-equality-deletes 2500, total-delete-files 4 | PyIceberg: ValueError: PyIceberg does not yet support equality deletes: https://github.com/apache/iceberg/issues/6568 | DuckDB 995500 rows, 2000 refunded
+[ 1006 s] integration active; statistics {"ReplicationLagMilliseconds": 173089, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+(No further line in 15 minutes: the main branch did not change, so compaction had not run.)
+
+## lag2 (22:07 UTC)   the lag figures used in the article
+lag_probe before: source 512000 rows; DuckDB reads 512000 rows, highest id 512000; main branch: overwrite: added-records 500000, added-data-files 4, added-delete-files 4, added-equality-delete-files 4, added-equality-deletes 500000, total-records 512000, total-data-files 24, total-delete-files 24, total-equality-deletes 512000; branches ['main', 'staging']
+## 100 rows in one transaction every second for 180 seconds, DuckDB polling the target throughout
+DuckDB polled 77 times (0 failed); the visible data changed 4 times
+commit-to-readable lag over 180 batches: min 55.3 s, median 86.4 s, 95th percentile 113.0 s, max 119.3 s (each poll takes a few seconds, which is included)
+time between visible changes: min 59 s, median 60 s, max 111 s; rows gained per change: [5800, 5600, 6500, 100]
+after: source 530000 rows; DuckDB reads 530000 rows, highest id 530000 (matches); main branch: overwrite: added-records 100, added-data-files 4, added-delete-files 4, added-equality-delete-files 4, added-equality-deletes 100, total-records 530000, total-data-files 40, total-delete-files 40, total-equality-deletes 530000
+integration active; statistics {"ReplicationLagMilliseconds": 105038, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+
+## schema (22:11 UTC)
+customers target columns (national_id is excluded by a data rule): id long, full_name string, email string, country string, created_at timestamptz
+customers columns as PyIceberg reads them: ['id', 'full_name', 'email', 'country', 'created_at']
+## A. Add a nullable column with no default
+ledger before: created 21:22:44, 1 snapshots, uuid 042775ef | id long, entry string
+target has the column after 56 s | id long, entry string, notes string
+ledger after: created 21:22:44, 1 snapshots, uuid 042775ef | integration active; statistics {"ReplicationLagMilliseconds": 119469, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+## B. Rename that column
+target shows the new name after 61 s | id long, entry string, comments string
+ledger after: created 21:22:44, 2 snapshots, uuid 042775ef
+## C. Widen integer to bigint (orders.quantity)
+orders before: created 21:22:43, 10 snapshots, uuid d39bce2a
+source: ALTER took 6.0 s on 995500 rows
+target column is long after 111 s | ['quantity long']
+orders after: created 21:22:43, 10 snapshots, uuid d39bce2a | integration active; statistics {"ReplicationLagMilliseconds": 167920, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+## D. Add a column with a default and NOT NULL (documented to resync the table)
+orders before: created 21:22:43, 10 snapshots, uuid d39bce2a
+[  236 s]       0 s: active | has priority: False | 10 snapshots | total-records 998000
+[  297 s]      62 s: active | has priority: False | 12 snapshots | total-records 998001
+[  482 s]     246 s: syncing | has priority: False | 12 snapshots | total-records 998001
+(The script stopped here with botocore CredentialRetrievalError: CloudShell's credential endpoint returned HTTP 500.)
+
+Looked at by hand at 22:39 UTC:
+integration active; statistics {"ReplicationLagMilliseconds": 172085, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+created 21:22:43, 13 snapshots, uuid d39bce2a
+['id long', 'customer_id long', 'status string', 'quantity long', 'amount decimal(12, 2)', 'code string', 'created_at timestamptz', 'priority int']
+…350922 21:46:57 overwrite added 2000 total 1013000 eqdel 18500 files 72
+…164976 21:46:58 overwrite added 2000 total 998000 eqdel 2500 files 8
+…428850 22:14:57 overwrite added 1 total 1013001 eqdel 18501 files 73
+…698378 22:14:57 overwrite added 1 total 998001 eqdel 2501 files 9
+…201658 22:27:37 overwrite added 995501 total 995501 eqdel 0 files 64
+source [[995501, 3, 3]]
+duckdb (995501,)
+duckdb priority (995501, 3)
+
+## schema2 (22:42 UTC)
+orders now: created 21:22:43, 13 snapshots, uuid d39bce2a | source rows 995501 | main branch: overwrite: added-records 995501, deleted-records 998001, added-data-files 64, total-records 995501, total-data-files 64, total-delete-files 0, total-equality-deletes 0
+## E. Change text to integer (orders.code; documented to resync the table)
+      2 s: active | target column ['code string'] | main overwrite total-records 995501 | DuckDB reads 995501 rows, code is VARCHAR
+    235 s: syncing | target column ['code string'] | main overwrite total-records 995501 | DuckDB reads 995501 rows, code is VARCHAR
+    749 s: syncing | target column ['code int'] | main overwrite total-records 995501 | DuckDB reads 995501 rows, code is INTEGER
+   1031 s: active | target column ['code int'] | main overwrite total-records 995501 | DuckDB reads 995501 rows, code is INTEGER
+target complete with the new type 1031 s after the ALTER
+orders after: created 21:22:43, 14 snapshots, uuid d39bce2a | integration active; statistics {"ReplicationLagMilliseconds": 294880, "TablesReplicating": 4, "TablesErrored": 2, "TablesDropped": 0}
+## F. Drop the primary key (ledger; documented to fail the table)
+after 152 s: integration active; statistics {"ReplicationLagMilliseconds": 178027, "TablesReplicating": 3, "TablesErrored": 3, "TablesDropped": 0}
+status table through PyIceberg: ValueError: PyIceberg does not yet support equality deletes: https://github.com/apache/iceberg/issues/6568
+ledger in the target through DuckDB: (1002, 1002) | source rows [1003, 1003]
+
+Status table read by hand through DuckDB at 23:06 UTC (source table | state | reason | last modified):
+appdb.public.audit_no_key | FAILED | SOURCE_TABLE_MISSING_PRIMARY_KEY | 2026-12-03 21:24:07.774+00
+appdb.public.customers | SYNCED | None | 2026-12-03 21:24:07.772+00
+appdb.public.lag_probe | SYNCED | None | 2026-12-03 21:24:07.774+00
+appdb.public.ledger | FAILED | SOURCE_TABLE_MISSING_PRIMARY_KEY | 2026-12-03 22:58:57.288+00
+appdb.public.orders | SYNCED | RESYNC_COMPLETE | 2026-12-03 22:55:07.541+00
+appdb.public.readings | FAILED | SOURCE_UNSUPPORTED_TABLE_TYPE | 2026-12-03 21:24:07.775+00
