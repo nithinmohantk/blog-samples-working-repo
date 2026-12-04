@@ -392,8 +392,8 @@ def podtemplate() -> None:
 
 
 def pods_ready(app: str) -> list[str]:
-    text = kubectl("get", "pods", "-n", NAMESPACE, "-l", f"app={app}", "-o", "jsonpath={range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready} {end}")
-    return sorted(p.split("=")[0] for p in text.split() if p.endswith("=true"))
+    text = kubectl("get", "pods", "-n", NAMESPACE, "-l", f"app={app}", "-o", "jsonpath={range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready}={.metadata.deletionTimestamp} {end}")
+    return sorted(p.split("=")[0] for p in text.split() if p.endswith("=true="))        # ready, and not being deleted
 
 
 # ---------------------------------------------------------------- tests
@@ -464,6 +464,18 @@ def disable() -> None:
     pod = pods_ready("agent-a")[0]
     say("agent-a, new pod: whoami", brief(probe(pod, "whoami")[0]).replace(pod, "<pod name>"), "| s3:GetObject:", brief(probe(pod, "s3get", st["bucket"], "reports/hello.txt")[0]))
     say("agent-a, new pod, JWT-SVID:", brief(probe(pod, "jwt", "https://api.example.com", "RS256")[0]))
+
+
+def recheck() -> None:
+    """After disable: what the association says now, and what a pod created after the change gets."""
+    st = state()
+    found = eks.describe_pod_identity_association(clusterName=st["cluster"], associationId=st["associations"]["agent-a"])["association"]
+    config = found.get("workloadIdentityConfig") or {}
+    say("agent-a association now: workloadIdentityConfig", {k: (v if isinstance(v, bool) else str(v).split("/")[-1]) for k, v in config.items()} or "absent")
+    say(kubectl("-n", NAMESPACE, "get", "pods", "-l", "app=agent-a", "--no-headers").strip())
+    pod = pods_ready("agent-a")[0]
+    say("agent-a, pod created after the change: whoami", brief(probe(pod, "whoami")[0]), "| s3:GetObject:", brief(probe(pod, "s3get", st["bucket"], "reports/hello.txt")[0]))
+    say("agent-a, pod created after the change, JWT-SVID:", brief(probe(pod, "jwt", "https://api.example.com", "RS256")[0])[:300])
 
 
 def trail() -> None:
@@ -578,4 +590,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "identities": identities, "podtemplate": podtemplate, "test": test, "disable": disable, "trail": trail, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "identities": identities, "podtemplate": podtemplate, "recheck": recheck, "test": test, "disable": disable, "trail": trail, "teardown": teardown}[sys.argv[1]]()
