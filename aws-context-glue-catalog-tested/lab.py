@@ -185,10 +185,11 @@ def connection(name: str, database: str, ingestion_arn: str, access_arn: str | N
 
 
 def agent_context(name: str, connection_id: str) -> str | None:
-    """A structured source uses the built-in Data ontology, whose ID in API requests is "data". At least one is required."""
+    """A structured source uses the built-in Data ontology and one mapping is required. The short ID "data" was refused
+    as a custom ontology when I ran this; the ARN form (no account ID) was accepted."""
     try:
         made = ctx.create_agent_context(name=name, description="Lab: five related shop tables",
-                                        connectionMappings=[{"connectionId": connection_id, "ontologyMappings": [{"ontologyId": "data"}]}],
+                                        connectionMappings=[{"connectionId": connection_id, "ontologyMappings": [{"ontologyId": f"arn:aws:context:{REGION}::ontology/data"}]}],
                                         clientToken=str(uuid.uuid4()), tags={"lab": "aws-context"})
         say(f"agent context {name}: {made['status']} | entity resolution {made.get('entityResolutionConfig')} | MCP URL present: {bool(made.get('mcpServerUrl'))}")
         return made["id"]
