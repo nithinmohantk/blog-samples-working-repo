@@ -267,16 +267,25 @@ def identities() -> None:
     name = st["name"]
     cluster_arn = eks.describe_cluster(name=name)["cluster"]["arn"]
 
-    provider = iam.create_workload_identity_provider(ProviderName=name, Scheme="SPIFFE", ResourceScope="ACCOUNT", WorkloadIdentityDomain=f"{ACCOUNT}.aws.internal")
-    save(provider_arn=provider["Arn"], domain=provider.get("WorkloadIdentityDomain"), issuer=(provider.get("OutboundSigners") or {}).get("OidcIssuerUri"))
-    say("provider created; trust domain", provider.get("WorkloadIdentityDomain"), "| JWT signers", [j.get("SigningAlgorithm") for j in (provider.get("OutboundSigners") or {}).get("Jwt", [])],
-        "| X.509 signers", len((provider.get("OutboundSigners") or {}).get("X509", [])))
-    template = iam.create_workload_identity_template(TemplateDefinition={"TemplateDefinitionArn": EKS_DEFINITION, "ReplacementValues": {
-        "Name": {"Values": [f"{name}-sa"]}, "WorkloadIdentityProviderArn": {"Values": [provider["Arn"]]}}})
-    save(template_arn=template["Arn"])
-    say("template from the EKS definition; path pattern:", template["PathPattern"].replace(FACT, ""))
+    if st.get("provider_arn"):                       # resumed after an earlier partial run
+        provider = {"Arn": st["provider_arn"], "WorkloadIdentityDomain": st["domain"]}
+        say("provider already exists; trust domain", st["domain"])
+    else:
+        provider = iam.create_workload_identity_provider(ProviderName=name, Scheme="SPIFFE", ResourceScope="ACCOUNT", WorkloadIdentityDomain=f"{ACCOUNT}.aws.internal")
+        save(provider_arn=provider["Arn"], domain=provider.get("WorkloadIdentityDomain"), issuer=(provider.get("OutboundSigners") or {}).get("OidcIssuerUri"))
+        say("provider created; trust domain", provider.get("WorkloadIdentityDomain"), "| JWT signers", [j.get("SigningAlgorithm") for j in (provider.get("OutboundSigners") or {}).get("Jwt", [])],
+            "| X.509 signers", len((provider.get("OutboundSigners") or {}).get("X509", [])))
+    if st.get("template_arn"):
+        template = {"Arn": st["template_arn"]}
+        say("template already exists")
+    else:
+        template = iam.create_workload_identity_template(TemplateDefinition={"TemplateDefinitionArn": EKS_DEFINITION, "ReplacementValues": {
+            "Name": {"Values": [f"{name}-sa"]}, "WorkloadIdentityProviderArn": {"Values": [provider["Arn"]]}}})
+        save(template_arn=template["Arn"])
+        say("template from the EKS definition; path pattern:", template["PathPattern"].replace(FACT, ""))
     attestation = iam.get_workload_identity_template_attestation_policy(WorkloadIdentityTemplateArn=template["Arn"])["AttestationPolicy"]
-    say("its attestation policy:", attestation.replace(cluster_arn, "arn:aws:eks:region:111122223333:cluster/lab")[:700])
+    shown = attestation if isinstance(attestation, str) else json.dumps(attestation)
+    say("its attestation policy (", type(attestation).__name__, "):", shown.replace(cluster_arn, "arn:aws:eks:region:111122223333:cluster/lab").replace(ACCOUNT, "111122223333")[:900])
     try:
         per_pod = iam.create_workload_identity_template(
             Name=f"{name}-pod", ResourceScope="ACCOUNT", WorkloadIdentityProviderArn=provider["Arn"],
