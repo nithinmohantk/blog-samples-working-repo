@@ -290,7 +290,7 @@ def identities() -> None:
         per_pod = iam.create_workload_identity_template(
             Name=f"{name}-pod", ResourceScope="ACCOUNT", WorkloadIdentityProviderArn=provider["Arn"],
             PathPattern="{aws:RequestedRegion}/eks/{%sClusterName}/ns/{%sNamespace}/sa/{%sServiceAccount}/pod/{%sPodName}" % (FACT, FACT, FACT, FACT),
-            AttestationPolicy=attestation)
+            AttestationPolicy=attestation if isinstance(attestation, str) else json.dumps(attestation))
         save(pod_template_arn=per_pod["Arn"])
         say("second template with the pod name in the path:", per_pod["PathPattern"].replace(FACT, ""))
     except Exception as error:
@@ -338,7 +338,7 @@ def identities() -> None:
                     say(f"association for {account}:", problem(error))
                 time.sleep(8)
     save(associations=associations)
-    say("Pod Identity associations, all to the shared role:", {a: ("with workload identity" if a != "agent-plain" else "without") for a in associations})
+    say("Pod Identity associations, all to the shared role:", {a: ("without" if a == "agent-plain" or (a == "agent-pod" and not state().get("pod_template_arn")) else "with workload identity") for a in associations})
 
     kubectl("apply", "-f", "-", stdin=manifest("public.ecr.aws/docker/library/python:3.13-slim"))
     started = time.time()
@@ -349,6 +349,46 @@ def identities() -> None:
             break
         time.sleep(10)
     say(f"pods ready after {time.time() - started:.0f} s:", ready, "| nodes:", kubectl("get", "nodes", "--no-headers").count("Ready"))
+
+
+def podtemplate() -> None:
+    """Create the per-pod template if setup could not, then move agent-pod's association onto it and restart its pods."""
+    st = state()
+    name = st["name"]
+    if not st.get("pod_template_arn"):
+        attestation = iam.get_workload_identity_template_attestation_policy(WorkloadIdentityTemplateArn=st["template_arn"])["AttestationPolicy"]
+        try:
+            per_pod = iam.create_workload_identity_template(
+                Name=f"{name}-pod", ResourceScope="ACCOUNT", WorkloadIdentityProviderArn=st["provider_arn"],
+                PathPattern="{aws:RequestedRegion}/eks/{%sClusterName}/ns/{%sNamespace}/sa/{%sServiceAccount}/pod/{%sPodName}" % (FACT, FACT, FACT, FACT),
+                AttestationPolicy=attestation if isinstance(attestation, str) else json.dumps(attestation))
+        except Exception as error:
+            say("second template with the pod name in the path:", problem(error))
+            return
+        save(pod_template_arn=per_pod["Arn"])
+        say("second template with the pod name in the path:", per_pod["PathPattern"].replace(FACT, ""))
+    st = state()
+    associations = st.get("associations", {})
+    if associations.get("agent-pod"):
+        eks.delete_pod_identity_association(clusterName=name, associationId=associations["agent-pod"])
+        time.sleep(5)
+    for attempt_number in range(8):
+        try:
+            made = eks.create_pod_identity_association(clusterName=name, namespace=NAMESPACE, serviceAccount="agent-pod", roleArn=st["shared_arn"],
+                                                       workloadIdentityConfig={"enabled": True, "templateArn": st["pod_template_arn"], "providerArn": st["provider_arn"]})["association"]
+            associations["agent-pod"] = made["associationId"]
+            save(associations=associations)
+            say("agent-pod association recreated with the per-pod template")
+            break
+        except ClientError as error:
+            if attempt_number == 7:
+                say("association for agent-pod:", problem(error))
+                return
+            time.sleep(8)
+    time.sleep(15)
+    say(kubectl("-n", NAMESPACE, "rollout", "restart", "deployment/agent-pod").strip())
+    say(kubectl("-n", NAMESPACE, "rollout", "status", "deployment/agent-pod", "--timeout=300s").strip()[-200:])
+    say(kubectl("-n", NAMESPACE, "get", "pods", "--no-headers").strip())
 
 
 def pods_ready(app: str) -> list[str]:
@@ -538,4 +578,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "identities": identities, "test": test, "disable": disable, "trail": trail, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "identities": identities, "podtemplate": podtemplate, "test": test, "disable": disable, "trail": trail, "teardown": teardown}[sys.argv[1]]()
