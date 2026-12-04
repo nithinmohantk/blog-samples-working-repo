@@ -1,0 +1,7 @@
+{
+  "name": "wslc-lab-python",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "workspaceFolder": "/workspaces/wsl-containers-wslc-tested",
+  "forwardPorts": [8000],
+  "postCreateCommand": "python --version"
+}

@@ -1,0 +1,7 @@
+FROM python:3.14-slim
+WORKDIR /app
+RUN useradd --create-home --uid 10001 app
+COPY app.py .
+EXPOSE 8000
+USER app
+CMD ["python", "app.py"]
