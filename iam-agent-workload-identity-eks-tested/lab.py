@@ -387,7 +387,7 @@ def podtemplate() -> None:
             time.sleep(8)
     time.sleep(15)
     say(kubectl("-n", NAMESPACE, "rollout", "restart", "deployment/agent-pod").strip())
-    say(kubectl("-n", NAMESPACE, "rollout", "status", "deployment/agent-pod", "--timeout=300s").strip()[-200:])
+    say(kubectl("-n", NAMESPACE, "rollout", "status", "deployment/agent-pod", "--timeout=150s").strip()[-200:])
     say(kubectl("-n", NAMESPACE, "get", "pods", "--no-headers").strip())
 
 
@@ -459,7 +459,7 @@ def disable() -> None:
     time.sleep(30)
     say("agent-a, same pod, 30 s later:", brief(probe(pod, "s3get", st["bucket"], "reports/hello.txt")[0]))
     kubectl("rollout", "restart", "deployment/agent-a", "-n", NAMESPACE)
-    kubectl("rollout", "status", "deployment/agent-a", "-n", NAMESPACE, "--timeout=300s", timeout=320)
+    kubectl("rollout", "status", "deployment/agent-a", "-n", NAMESPACE, "--timeout=150s", timeout=320)
     time.sleep(10)
     pod = pods_ready("agent-a")[0]
     say("agent-a, new pod: whoami", brief(probe(pod, "whoami")[0]).replace(pod, "<pod name>"), "| s3:GetObject:", brief(probe(pod, "s3get", st["bucket"], "reports/hello.txt")[0]))
