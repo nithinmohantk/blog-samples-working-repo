@@ -5,6 +5,7 @@ retrieval and ExecuteSql answer, what a restricted data access role changes, and
     python3 lab.py setup        # bucket, 5 Parquet tables, Glue database, roles, auto-discovery, connections, agent contexts
     python3 lab.py connect      # only the connections and agent contexts (setup calls it; use it to resume)
     python3 lab.py wait         # poll until the graph answers a search; prints the elapsed time
+    python3 lab.py graph        # node and edge inventory of each context; repeat later to see enrichment
     python3 lab.py test         # search, traverse, agentic retrieval, SQL against known answers, permissions
     python3 lab.py mcp          # JSON-RPC against the MCP endpoint, signed with SigV4
     python3 lab.py change       # add a column and a table in Glue, time until the graph shows them
@@ -299,12 +300,81 @@ def wait() -> None:
     say("no search result after 30 minutes of polling")
 
 
+def graph() -> None:
+    """Inventory of each context: nodes by type, and the edge kinds around every table node. Run it again later:
+    enrichment (join paths, entity resolution) happens in the background."""
+    st = state()
+    for key, context_id in st["contexts"].items():
+        nodes = {}
+        for query in ("customers", "orders", "order_items", "products", "payments", "id", "amount date status", st["database"]):
+            for kind in ("KEYWORD", "SEMANTIC"):
+                for item in search(context_id, query, kind, 50):
+                    if item.get("nodeId"):
+                        nodes[item["nodeId"]] = flat(item.get("properties"))
+        by_type = {}
+        for node_id, p in nodes.items():
+            by_type.setdefault(node_id.split(":")[0], []).append(str(p.get("name") or p.get("sourceId") or node_id)[-40:])
+        age = time.time() - st["created_at"]
+        say(f"[{key}] about {age / 60:.0f} min after creation: {len(nodes)} distinct nodes found by search:", {t: len(v) for t, v in sorted(by_type.items())})
+        for t, names in sorted(by_type.items()):
+            say(f"   {t}: {sorted(names)[:40]}")
+        edge_kinds, joins = {}, []
+        for node_id in [n for n in nodes if n.startswith("glueTable")]:
+            page = attempt("traverse", ctx.traverse_agent_context, agentContextId=context_id, nodeId=node_id, maxResults=100, traversalStrategy={"direction": "BOTH", "maxDepth": 1}) or {}
+            for item in page.get("items", []):
+                for edge in item.get("pathEdges") or []:
+                    ep = flat(edge.get("properties"))
+                    kind = str(ep.get("type") or ep.get("edgeType") or ep.get("label") or "?")
+                    other = item["nodeId"].split(":")[0]
+                    edge_kinds[f"{kind} <-> {other}"] = edge_kinds.get(f"{kind} <-> {other}", 0) + 1
+                    if other == "glueTable" or "join" in json.dumps(ep, default=str).lower():
+                        joins.append(json.dumps({"from": edge["edgeId"]["from"][-30:], "to": edge["edgeId"]["to"][-30:], **ep}, default=str)[:400])
+        say(f"   edges around table nodes: {edge_kinds}")
+        for line in sorted(set(joins))[:12]:
+            say("   table-to-table or join edge:", line)
+        if key == "caller" and nodes:
+            for prefix in ("glueTable", "glueColumn"):
+                one = next((n for n in nodes if n.startswith(prefix)), None)
+                if one:
+                    say(f"   one {prefix} node: id {one[:120]} | properties {json.dumps(nodes[one], default=str)[:900]}")
+
+
+def sql_section(st: dict, truth: dict, database: str) -> None:
+    say("## 4. ExecuteSql through each connection")
+    arn = lambda t: f"arn:aws:glue:{REGION}:{ACCOUNT}:table/{database}/{t}"
+    q = lambda t: f'"{arn(t)}"'
+    # Unquoted identifiers are folded to upper case by the engine, so lower-case Glue column names need double quotes.
+    statements = {
+        "unquoted column": (f"SELECT status, COUNT(*) AS n FROM {q('orders')} GROUP BY status", ["orders"]),
+        "orders by status": (f'SELECT "status", COUNT(*) AS n FROM {q("orders")} GROUP BY "status" ORDER BY "status"', ["orders"]),
+        "revenue by category": (f'SELECT p."category", ROUND(SUM(i."quantity" * i."unit_price"), 2) AS revenue FROM {q("order_items")} i JOIN {q("products")} p ON p."product_id" = i."product_id" GROUP BY p."category" ORDER BY p."category"', ["order_items", "products"]),
+        "payments count": (f"SELECT COUNT(*) AS n FROM {q('payments')}", ["payments"]),
+        "customers joined to payments": (f'SELECT COUNT(DISTINCT o."cust_id") AS n FROM {q("orders")} o JOIN {q("payments")} pay ON pay."order_id" = o."order_id"', ["orders", "payments"]),
+        "table not declared": (f"SELECT COUNT(*) AS n FROM {q('customers')}", ["orders"]),
+        "write attempt": (f"DELETE FROM {q('orders')}", ["orders"]),
+    }
+    for key in st["contexts"]:
+        for label, (sql, used) in statements.items():
+            started = time.time()
+            try:
+                got = ctx.execute_sql(agentContextId=st["contexts"][key], connectionId=st["connections"][key]["id"],
+                                      query={"sql": {"statement": sql, "tables": [{"glueTableArn": arn(t)} for t in used]}})
+                rows = [[next(iter(v.values())) for v in r["values"]] for r in got["rows"][:8]]
+                say(f"  [{key}] {label}: {time.time() - started:.2f} s | {rows}")
+            except Exception as error:
+                say(f"  [{key}] {label}: {time.time() - started:.2f} s | {problem(error)}")
+
+
+
 def test() -> None:
     st = state()
     truth, database = st["truth"], st["database"]
     main = st["contexts"].get("caller") or next(iter(st["contexts"].values()))
     main_connection = st["connections"].get("caller", next(iter(st["connections"].values())))["id"]
 
+    only = sys.argv[2] if len(sys.argv) > 2 else ""
+    if only == "sql":
+        return sql_section(st, truth, database)
     say("## 1. Search")
     node_ids = {}
     for query, kind in (("orders", "KEYWORD"), ("customer email address", "SEMANTIC"), ("payment card", "AUTO"), ("how much did a customer spend", "SEMANTIC"), ("cust_id", "KEYWORD")):
@@ -353,26 +423,7 @@ def test() -> None:
             say("     A:", (got.get("answer") or "(no answer field)").replace("\n", " ")[:700])
     say("  ground truth:", json.dumps(truth))
 
-    say("## 4. ExecuteSql through each connection")
-    arn = lambda t: f"arn:aws:glue:{REGION}:{ACCOUNT}:table/{database}/{t}"
-    q = lambda t: f'"{arn(t)}"'
-    statements = {
-        "orders by status": (f"SELECT status, COUNT(*) AS n FROM {q('orders')} GROUP BY status ORDER BY status", ["orders"]),
-        "revenue by category": (f"SELECT p.category, ROUND(SUM(i.quantity * i.unit_price), 2) AS revenue FROM {q('order_items')} i JOIN {q('products')} p ON p.product_id = i.product_id GROUP BY p.category ORDER BY p.category", ["order_items", "products"]),
-        "payments count": (f"SELECT COUNT(*) AS n FROM {q('payments')}", ["payments"]),
-        "customers joined to payments": (f"SELECT COUNT(DISTINCT o.cust_id) AS n FROM {q('orders')} o JOIN {q('payments')} pay ON pay.order_id = o.order_id", ["orders", "payments"]),
-        "write attempt": (f"DELETE FROM {q('orders')}", ["orders"]),
-    }
-    for key in st["contexts"]:
-        for label, (sql, used) in statements.items():
-            started = time.time()
-            try:
-                got = ctx.execute_sql(agentContextId=st["contexts"][key], connectionId=st["connections"][key]["id"],
-                                      query={"sql": {"statement": sql, "tables": [{"glueTableArn": arn(t)} for t in used]}})
-                rows = [[next(iter(v.values())) for v in r["values"]] for r in got["rows"][:8]]
-                say(f"  [{key}] {label}: {time.time() - started:.2f} s | {rows}")
-            except Exception as error:
-                say(f"  [{key}] {label}: {time.time() - started:.2f} s | {problem(error)}")
+    sql_section(st, truth, database)
 
     say("## 5. What the limited connection's graph still shows about payments")
     if "limited" in st["contexts"]:
@@ -512,4 +563,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "connect": connect, "wait": wait, "test": test, "mcp": mcp, "change": change, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "connect": connect, "wait": wait, "graph": graph, "test": test, "mcp": mcp, "change": change, "teardown": teardown}[sys.argv[1]]()
