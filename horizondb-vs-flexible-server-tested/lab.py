@@ -52,10 +52,16 @@ def connect(target: str, autocommit: bool = True, timeout: int = 10) -> psycopg.
 
 
 def vectors(count: int, seed: int) -> np.ndarray:
-    """Clustered unit vectors, so that nearest-neighbour search has structure to find."""
+    """Unit vectors with low intrinsic dimension, like text embeddings: a 16-dimensional mixture of 64 clusters projected
+    into 384 dimensions, plus a little noise. The projection and the cluster centres are fixed, so data (seed 7) and
+    queries (seed 99) come from the same distribution. Isotropic noise in all 384 dimensions, which I used first, makes
+    every point in a cluster nearly equidistant and gives HNSW recall of 0.2 to 0.4, which tells you about the data."""
+    shared = np.random.default_rng(1)
+    projection = shared.normal(size=(16, DIMS)).astype(np.float32)
+    centres = 3.0 * shared.normal(size=(64, 16)).astype(np.float32)
     rng = np.random.default_rng(seed)
-    centres = rng.normal(size=(64, DIMS)).astype(np.float32)
-    data = centres[rng.integers(0, 64, size=count)] + 0.35 * rng.normal(size=(count, DIMS)).astype(np.float32)
+    latent = centres[rng.integers(0, 64, size=count)] + rng.normal(size=(count, 16)).astype(np.float32)
+    data = latent @ projection + 0.05 * rng.normal(size=(count, DIMS)).astype(np.float32)
     return data / np.linalg.norm(data, axis=1, keepdims=True)
 
 
