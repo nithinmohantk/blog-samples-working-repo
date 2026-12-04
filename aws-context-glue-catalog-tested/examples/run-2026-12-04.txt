@@ -1,0 +1,84 @@
+Recorded output of lab.py, eu-west-1, 4 December 2026, boto3 1.44.18, signed in as the account root user.
+Transcribed from the terminal; long lines are shortened with "...". The account ID is shown as 111122223333 and the
+bucket as amzn-s3-demo-bucket. Elapsed-minute labels printed by "graph" were off by a few minutes because I set the
+creation time by hand after a failed first attempt; the times below are corrected from the wall clock.
+
+== setup (about 14:14 UTC) ==
+[    0 s] boto3 1.44.18 | Region eu-west-1 | caller type: root
+[    0 s] Glue databases already in the catalog before the lab: 1
+[    2 s] 5 tables written: {'customers': 200, 'products': 40, 'orders': 1000, 'order_items': 2454, 'payments': 482}
+[    3 s] roles: ingestion (Glue assumes it), data-full (all five tables), data-limited (no Glue or S3 access to payments)
+[    3 s] Glue catalog auto-discovery was OPTED_OUT -> now OPTED_IN | errors: []
+[   24 s] connection ...-caller with scope ['glueService', 'database']: HTTP 400 ValidationException: scope.selectors[0].path[1].level 'database' is not valid for connection type GLUE_DATA_CATALOG. Allowed levels: [glueRegistry, mskConnector, mskCluster, elasticacheServerlessCache, rdsInstance, glueCatalog, kinesisStream, sagemakerModelGroup, rdsDatabase, redshiftNamespace, athenaWorkGroup, rdsSchema, ...
+[   24 s] connection ...-caller: ACTIVE | scope levels ['glueService', 'glueDatabase'] | data access role: none (caller credentials)
+(agent context with no ontology mapping: "Invalid length for parameter connectionMappings[0].ontologyMappings, value: 0, valid min length: 1")
+(agent context with ontologyId "data": HTTP 400 ValidationException: Custom ontologies are supported only on Bedrock Knowledge Base connections, but connection ... is type GLUE_DATA_CATALOG.)
+(get_ontology("data") -> arn:aws:context:eu-west-1::ontology/data, version 2.2.13; that ARN as ontologyId was accepted)
+[    0 s] agent context ...-full: CREATING | entity resolution {'status': 'ENABLED'} | MCP URL present: False
+[    0 s] agent context ...-limited: CREATING | entity resolution {'status': 'ENABLED'} | MCP URL present: False
+[    0 s] search 'orders': HTTP 409 ConflictException: The context graph is being allocated and is not ready yet. Retry shortly.
+(14:28 UTC, six to seven minutes after creation: all three contexts ACTIVE)
+
+== test (14:29 UTC) ==
+## 1. Search
+  KEYWORD 'orders': 3 items in 0.29 s: ['AWS::CONTEXT::JOB:<db>.orders (0.75)', 'AWS::CONTEXT::LINEAGE_DATASET:s3://amzn-s3-demo-bucket/orders (0.55)', 'AWS::CONTEXT::TABLE:payments (0.13)']
+  SEMANTIC 'customer email address': 8 items in 0.40 s: ['AWS::CONTEXT::TABLE:customers (1.27)', 'AWS::CONTEXT::JOB:<db>.customers (1.24)', 'AWS::CONTEXT::COLUMN:email (1.16)', 'AWS::CONTEXT::COLUMN:customer_id (1.11)', ...]
+  SEMANTIC 'how much did a customer spend': 8 items in 0.26 s: ['AWS::CONTEXT::TABLE:customers (1.26)', ..., 'AWS::CONTEXT::TABLE:payments (1.18)', 'AWS::CONTEXT::COLUMN:amount (1.12)', ...]
+  KEYWORD 'cust_id': 0 items in 0.20 s: []        (the orders columns were not in this graph yet)
+## 2. Traverse from the orders lineage job, both directions, depth 2
+  2 nodes reached; edge kinds: {'AWS::CONTEXT::CONSUMES': 1, 'AWS::CONTEXT::PRODUCES': 1}
+## 3. Agentic retrieval
+  Q: Which tables and columns do I join to get revenue by product category? | 14.5 s | context items 49 | citations 10
+     A: Join `order_items` to `products` to get revenue by product category. No relationship between the two tables is defined in your context, so I inferred the join key from matching column names. ...
+  Q: How many orders have the status SHIPPED? | context items 18 | citations 2
+     A: 250 orders have the status SHIPPED. I counted rows in the `orders` table where `status` = 'SHIPPED'. ...
+  Q: Which column links an order to the customer who placed it? | 9.3 s | context items 13 | citations 3
+     A: The `cust_id` column in the `orders` table links an order to its customer. ... It most likely matches `customer_id`, the primary key of the `customers` table. The context doesn't define a join relationship between `orders` and `customers` ... I found `cust_id` by sampling the table. The `cust_id` to `customer_id` match is my inference from the column names and sample values. I didn't test that the values line up.
+  Q: Which tables hold personal or payment data?
+     A: ... `customers` holds personal data. Its `email` column is described as "Contact email address (personal data)". ... `payments` holds payment data. ... I found no personal or payment markings on `orders`, `order_items` or `products`. `orders` had no column details in what I retrieved, so I couldn't check it
+  ground truth: {"orders_by_status": {"NEW": 243, "PAID": 232, "SHIPPED": 250, "CANCELLED": 275}, "revenue_by_category": {"books": 109635.71, "garden": 106000.27, "kitchen": 98276.41, "audio": 83342.72}, "payments": 482, "customers": 200}
+## 4. ExecuteSql through each connection (second run, with quoted identifiers)
+  [caller] unquoted column: 0.40 s | HTTP 400 ValidationException: The query was rejected: org.apache.calcite.runtime.CalciteContextException: From line 1, column 8 to line 1, column 13: Column 'STATUS' not found in any table; did you mean 'status'?
+  [caller] orders by status: 1.02 s | [['CANCELLED', 275], ['NEW', 243], ['PAID', 232], ['SHIPPED', 250]]
+  [caller] revenue by category: 1.08 s | [['audio', 83342.72], ['books', 109635.71], ['garden', 106000.27], ['kitchen', 98276.41]]
+  [caller] payments count: 0.90 s | [[482]]
+  [caller] customers joined to payments: 0.98 s | [[180]]
+  [caller] table not declared: 0.39 s | HTTP 400 ValidationException: The query was rejected: ... Object 'arn:aws:glue:eu-west-1:111122223333:table/<db>/customers' not found ...
+  [caller] write attempt: HTTP 400 ValidationException: Only read-only SELECT or WITH statements are supported; the statement must start with SELECT or WITH.
+  [full] the same results as [caller], 0.76 to 1.11 s
+  [limited] orders by status: 0.83 s | correct     [limited] revenue by category: 0.87 s | correct
+  [limited] payments count: 0.39 s | HTTP 400 ValidationException: The query was rejected: Failed to resolve the Glue table <db>.payments: User: arn:aws:sts::111122223333:assumed-role/<lab>-data-limited/context-query-sql-<n> is not authorized to perform: glue:GetTable on resource: ...
+  [limited] customers joined to payments: 0.36 s | the same refusal
+## 5. What the limited connection's graph still shows about payments
+  search 'payments' in the limited context: 2 items: ['AWS::CONTEXT::JOB:<db>.payments (1.02)', 'AWS::CONTEXT::LINEAGE_DATASET:s3://amzn-s3-demo-bucket/payments (0.44)']
+  search 'card_last4' in the limited context: ['AWS::CONTEXT::COLUMN:card_last4 (1.33)'] | properties: {"dataType": "string", "description": "Last four digits of the payment card", "tableNodeId": "glueTable:arn%3Aaws%3Aglue...", ...}
+  agentic answer in the limited context: The payments table has three columns, but I couldn't get the number of payments. ... **Payment count:** my row-count query on the payments table failed. The role used for q...
+
+== graph ==
+(14:31 UTC, about 10 min) [caller] 34 nodes: {'glueColumn': 18, 'glueDatabase': 1, 'glueLineageDataset': 5, 'glueLineageJob': 5, 'glueTable': 5}
+   edges around table nodes: {'AWS::CONTEXT::HAS_COLUMN <-> glueColumn': 18, 'AWS::CONTEXT::HAS_TABLE <-> glueDatabase': 4, 'AWS::CONTEXT::PRODUCES <-> glueLineageJob': 5}
+(14:31 UTC) [full] and [limited] 39 nodes: {'glueColumn': 23, 'glueDatabase': 1, 'glueLineageDataset': 5, 'glueLineageJob': 5, 'glueTable': 5}; HAS_COLUMN 23, HAS_TABLE 4, PRODUCES 5
+(14:42 UTC, about 20 min, after "change") all three: 45 nodes: {'glueColumn': 27, 'glueDatabase': 1, 'glueLineageDataset': 5, 'glueLineageJob': 6, 'glueTable': 6}; HAS_COLUMN 27, HAS_TABLE 6, PRODUCES 6
+(14:57 UTC, about 35 min) all three: the same counts and edge kinds; no table-to-table or join edge
+(14:58 UTC) Q: Is a join relationship between orders and customers defined in the context, or would you have to infer it?
+   A: ...[no relationship between] orders and customers is defined in the context, so you would have to infer it. The orders table has no edge to customers, only to its columns, its schema and its lineage job. The likely key pair is `orders.cust_id` and `customers.customer_id` (the customer primary key), but that match rests on the column names and types and isn't stated anywhere.
+
+== mcp (14:33 UTC) ==
+endpoint https://context-mcp.eu-west-1.api.aws/mcp | SigV4 signing name context-mcp
+unsigned request: HTTP 401 {"jsonrpc":"2.0","id":0,"error":{"code":-32001,"message":"Authentication failed"}}
+initialize: HTTP 200 in 0.04 s | protocol 2025-03-26 | server {'name': 'ContextMcpGateway', 'version': '1.0.0'} | capabilities ['tools'] | session header: False | content type application/json
+tools/list page 1: HTTP 200 | 4 tools: ['context___AcceptCurationProposal', 'context___AgenticRetrieve', 'context___AgenticRetrieveStream', 'context___CreateChangeSet'] | nextCursor: True
+  first tool input schema keys: ['curationProposalId', 'agentContextId', 'revisionId', 'clientToken', 'Region']
+tools/list page 2: HTTP 200 | 14 tools: ['context___ExecuteSql', 'context___GetAgentContext', 'context___GetChangeSet', 'context___GetCurationProposal', 'context___ListAgentContexts', ..., 'context___SearchAgentContext', 'context___TraverseAgentContext', 'context___UpdateChangeSet'] | nextCursor: False
+18 tools over 2 pages
+tools/call context___SearchAgentContext: HTTP 200 in 0.22 s | isError False | content blocks 1 | 2803 characters
+tools/call context___AgenticRetrieve: HTTP 200 in 9.49 s | isError False | content blocks 1 | 25148 characters
+
+== change (14:33:52 UTC) ==
+[    0 s] added column customers.loyalty_tier_zq and table refunds_zq in Glue; polling the graph
+[   21 s]   'loyalty_tier_zq' found in the graph 21 s after the Glue change
+[   41 s]   'refunds_zq' found in the graph 41 s after the Glue change
+
+== teardown (14:58 UTC) ==
+[   21 s] Glue auto-discovery put back to OPTED_OUT
+[   23 s] teardown done; what remains: {'agent contexts': 0, 'connections': 0, 'roles': 0, 'Glue databases': 0, 'buckets': 0, 'Glue auto-discovery': 'OPTED_OUT'}
