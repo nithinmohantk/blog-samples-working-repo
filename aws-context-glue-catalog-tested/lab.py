@@ -3,6 +3,7 @@ retrieval and ExecuteSql answer, what a restricted data access role changes, and
 
     pip install -q -U boto3 pyarrow
     python3 lab.py setup        # bucket, 5 Parquet tables, Glue database, roles, auto-discovery, connections, agent contexts
+    python3 lab.py connect      # only the connections and agent contexts (setup calls it; use it to resume)
     python3 lab.py wait         # poll until the graph answers a search; prints the elapsed time
     python3 lab.py test         # search, traverse, agentic retrieval, SQL against known answers, permissions
     python3 lab.py mcp          # JSON-RPC against the MCP endpoint, signed with SigV4
@@ -168,8 +169,7 @@ def connection(name: str, database: str, ingestion_arn: str, access_arn: str | N
             "ingestionConfig": {"roleArn": ingestion_arn}, "tags": {"lab": "aws-context"}}
     if access_arn:
         base["accessConfig"] = {"iamRole": {"roleArn": access_arn}}
-    scopes = [[{"level": "glueService", "id": "GLUE"}, {"level": level, "id": database}] for level in ("database", "glueDatabase", "databaseName")]
-    scopes.append([{"level": "glueService", "id": "GLUE"}])
+    scopes = [[{"level": "glueService", "id": "GLUE"}, {"level": "glueDatabase", "id": database}]]   # the lab database only
     for path in scopes:
         for wait in (0, 15, 30):                     # new IAM roles take a moment to become usable
             time.sleep(wait)
@@ -185,21 +185,37 @@ def connection(name: str, database: str, ingestion_arn: str, access_arn: str | N
 
 
 def agent_context(name: str, connection_id: str) -> str | None:
-    for mappings in ([], None):
-        if mappings is None:
-            found = attempt("list ontologies", ctx.list_ontologies) or {}
-            say("ontologies in the account:", [(o.get("name"), o.get("status")) for o in found.get("items", [])])
-            if not found.get("items"):
-                return None
-            mappings = [{"ontologyId": found["items"][0]["id"]}]
-        try:
-            made = ctx.create_agent_context(name=name, description="Lab: five related shop tables",
-                                            connectionMappings=[{"connectionId": connection_id, "ontologyMappings": mappings}], clientToken=str(uuid.uuid4()), tags={"lab": "aws-context"})
-            say(f"agent context {name}: {made['status']} | ontology mappings {len(mappings)} | entity resolution {made.get('entityResolutionConfig')} | MCP URL present: {bool(made.get('mcpServerUrl'))}")
-            return made["id"]
-        except ClientError as error:
-            say(f"agent context {name} with {len(mappings)} ontology mappings:", problem(error))
-    return None
+    """A structured source uses the built-in Data ontology, whose ID in API requests is "data". At least one is required."""
+    try:
+        made = ctx.create_agent_context(name=name, description="Lab: five related shop tables",
+                                        connectionMappings=[{"connectionId": connection_id, "ontologyMappings": [{"ontologyId": "data"}]}],
+                                        clientToken=str(uuid.uuid4()), tags={"lab": "aws-context"})
+        say(f"agent context {name}: {made['status']} | entity resolution {made.get('entityResolutionConfig')} | MCP URL present: {bool(made.get('mcpServerUrl'))}")
+        return made["id"]
+    except Exception as error:
+        say(f"agent context {name}:", problem(error))
+        return None
+
+
+def connect() -> None:
+    """Create the three connections and agent contexts. Safe to run again: it skips what the state file already has."""
+    st = state()
+    name, database = st["name"], st["database"]
+    arn = lambda suffix: f"arn:aws:iam::{ACCOUNT}:role/{name}-{suffix}"
+    connections, contexts = st.get("connections", {}), st.get("contexts", {})
+    for key, access in (("caller", None), ("full", arn("data-full")), ("limited", arn("data-limited"))):
+        if key not in connections:
+            made = connection(f"{name}-{key}", database, arn("ingest"), access)
+            if not made:
+                continue
+            connections[key] = made
+            save(connections=connections)
+        if key not in contexts:
+            context_id = agent_context(f"{name}-{key}", connections[key]["id"])
+            if context_id:
+                contexts[key] = context_id
+                save(contexts=contexts, created_at=state().get("created_at") or time.time())
+    say("connections and agent contexts ready:", sorted(contexts), "| next: python3 lab.py wait")
 
 
 def setup() -> None:
@@ -248,17 +264,7 @@ def setup() -> None:
         say("Glue catalog auto-discovery was", before, "-> now", changed.get("Mode"), "| errors:", changed.get("Errors"))
     time.sleep(20)
 
-    connections, contexts = {}, {}
-    for key, access in (("caller", None), ("full", full), ("limited", limited)):
-        made = connection(f"{name}-{key}", database, ingestion, access)
-        if made:
-            connections[key] = made
-            save(connections=connections)
-            context_id = agent_context(f"{name}-{key}", made["id"])
-            if context_id:
-                contexts[key] = context_id
-                save(contexts=contexts, created_at=state().get("created_at") or time.time())
-    say("setup done. Next: python3 lab.py wait")
+    connect()
 
 
 # ---------------------------------------------------------------- reading the graph
@@ -278,7 +284,7 @@ def describe(item: dict) -> str:
 def wait() -> None:
     st = state()
     for key, context_id in st["contexts"].items():
-        got = attempt("get agent context", ctx.get_agent_context, id=context_id) or attempt("get agent context", ctx.get_agent_context, agentContextId=context_id) or {}
+        got = attempt("get agent context", ctx.get_agent_context, agentContextId=context_id) or {}
         say(f"context {key}: status {got.get('status')}")
     first = next(iter(st["contexts"].values()))
     for _ in range(90):
@@ -472,14 +478,14 @@ def change() -> None:
 def teardown() -> None:
     st = state()
     for key, context_id in (st.get("contexts") or {}).items():
-        attempt(f"delete context {key}", ctx.delete_agent_context, id=context_id) or attempt(f"delete context {key}", ctx.delete_agent_context, agentContextId=context_id)
+        attempt(f"delete context {key}", ctx.delete_agent_context, agentContextId=context_id)
     for _ in range(40):
         left = [c for c in (attempt("list contexts", ctx.list_agent_contexts) or {}).get("items", []) if st.get("name", "\0") in str(c.get("name"))]
         if not left:
             break
         time.sleep(15)
     for key, made in (st.get("connections") or {}).items():
-        attempt(f"delete connection {key}", ctx.delete_connection, id=made["id"]) or attempt(f"delete connection {key}", ctx.delete_connection, connectionId=made["id"])
+        attempt(f"delete connection {key}", ctx.delete_connection, connectionId=made["id"], deletionMode="DELETE")
     time.sleep(20)
     if st.get("discovery_before") and st["discovery_before"] != "OPTED_IN":
         back = attempt("restore auto-discovery", glue.put_catalog_discovery, Mode=st["discovery_before"])
@@ -505,4 +511,4 @@ def teardown() -> None:
 
 
 if __name__ == "__main__":
-    {"setup": setup, "wait": wait, "test": test, "mcp": mcp, "change": change, "teardown": teardown}[sys.argv[1]]()
+    {"setup": setup, "connect": connect, "wait": wait, "test": test, "mcp": mcp, "change": change, "teardown": teardown}[sys.argv[1]]()
