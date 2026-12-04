@@ -46,7 +46,9 @@ def connect(target: str, autocommit: bool = True, timeout: int = 10) -> psycopg.
     host_key, password_key, _ = TARGETS[target]
     return psycopg.connect(host=os.environ[host_key], port=5432, dbname=os.environ.get("PGDATABASE_LAB", "postgres"), user=USER,
                            password=os.environ[password_key], sslmode="require", connect_timeout=timeout, autocommit=autocommit,
-                           application_name="hdb-vs-flex-lab")
+                           application_name="hdb-vs-flex-lab", prepare_threshold=None)
+    # prepare_threshold=None: no server-side prepared statements. With them, the plan cached while index scans were
+    # switched off for the exact baseline was reused for the "approximate" runs, which then reported recall 1.000.
 
 
 def vectors(count: int, seed: int) -> np.ndarray:
@@ -155,16 +157,24 @@ def query() -> None:
                             say(f"  setting {name}: {str(error).strip()[:160]}")
                             conn.rollback()
                             continue
-                        times, hits, returned = [], 0, 0
+                        times, hits, returned, server, scans = [], 0, 0, [], set()
                         for i in range(QUERIES):
                             started = time.perf_counter()
                             rows = cur.execute(f"select id from lab_items {where} order by embedding <=> %s::vector limit {K}", (*params(i), literal(probes[i]))).fetchall()
                             times.append((time.perf_counter() - started) * 1000)
                             returned += len(rows)
                             hits += len({r[0] for r in rows} & exact[i])
+                        for i in range(40):          # server-side execution time, which leaves the network out
+                            plan = cur.execute(f"explain (analyze, format json) select id from lab_items {where} order by embedding <=> %s::vector limit {K}", (*params(i), literal(probes[i]))).fetchone()[0][0]
+                            server.append(plan["Execution Time"])
+                            node = plan["Plan"]
+                            while node.get("Plans"):
+                                node = node["Plans"][0]
+                            scans.add(f"{node['Node Type']}{' on ' + node['Index Name'] if node.get('Index Name') else ''}")
                         ordered = sorted(times)
                         say(f"  {label} | {name} {value} | iterative scan {mode} | recall@{K} {hits / (QUERIES * K):.3f} | rows returned {returned / QUERIES:.1f} | "
-                            f"latency median {statistics.median(times):.1f} ms, p95 {ordered[int(QUERIES * 0.95) - 1]:.1f} ms")
+                            f"client median {statistics.median(times):.1f} ms, p95 {ordered[int(QUERIES * 0.95) - 1]:.1f} ms | "
+                            f"server median {statistics.median(server):.2f} ms, max {max(server):.2f} ms | scan: {sorted(scans)}")
             plan = cur.execute(f"explain (analyze, buffers, format text) select id from lab_items order by embedding <=> %s::vector limit {K}", (literal(probes[0]),)).fetchall()
             say("  plan (server side):", " | ".join(r[0].strip() for r in plan if "Scan" in r[0] or "Execution Time" in r[0])[:400])
 
