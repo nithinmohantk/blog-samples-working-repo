@@ -1,0 +1,77 @@
+Recorded output of lab.py, eu-west-1, 4 December 2026, boto3 1.44.18, EKS Auto Mode, Kubernetes 1.37.
+Lines are shortened where marked with "...". The account ID is shown as 111122223333, the bucket as amzn-s3-demo-bucket,
+and UUIDs in session names are cut. Nothing here is a credential or a token.
+
+== setup (first run stopped at the attestation policy; resumed with "identities", then "podtemplate") ==
+[    0 s] boto3 1.44.18 | Region eu-west-1
+[   17 s] cluster requested (EKS Auto Mode); waiting
+[  541 s] cluster ACTIVE 526 s after the create call; Kubernetes 1.37
+[  543 s] provider created; trust domain 111122223333.aws.internal | JWT signers ['RS256', 'ES384'] | X.509 signers 0
+[  543 s] template from the EKS definition; path pattern: {aws:RequestedRegion}/eks/{ClusterName}/ns/{Namespace}/sa/{ServiceAccount}
+[    0 s] its attestation policy ( dict ): {"Version": "2012-10-17", "Statement": [{"Sid": "OnlyEksWorkload", "Effect": "Allow", "Principal": {"Service": "pods.eks.amazonaws.com"}, "Action": "sts:IssueWorkloadIdentityContext", "Condition": {"StringEquals": {"aws:SourceAccount": "111122223333"}}}]}
+[   13 s] one shared role for every workload (no S3 permissions of its own) and one role to chain into
+[   19 s] pods applied; waiting for nodes and for the pods to be ready (Auto Mode starts nodes on demand)
+[   78 s] pods ready after 58 s: {'agent-a': 1, 'agent-b': 1, 'agent-plain': 1, 'agent-pod': 2} | nodes: 1
+[    0 s] second template with the pod name in the path: {aws:RequestedRegion}/eks/{ClusterName}/ns/{Namespace}/sa/{ServiceAccount}/pod/{PodName}
+[    7 s] agent-pod association recreated with the per-pod template
+
+== test ==
+[    3 s] ## 1. Who the pods are to AWS (all three service accounts use the same IAM role)
+[    4 s]   agent-a: OK {"arn": "arn:aws:sts::111122223333:assumed-role/agent-id-lab-1e42cc0f-shared/eks-agent-id-l-agent-a-7f-35b6d763-..."}
+[    6 s]   agent-b: OK {"arn": "arn:aws:sts::111122223333:assumed-role/agent-id-lab-1e42cc0f-shared/eks-agent-id-l-agent-b-7c-1c5bd491-..."}
+[    7 s]   agent-plain: OK {"arn": "arn:aws:sts::111122223333:assumed-role/agent-id-lab-1e42cc0f-shared/eks-agent-id-l-agent-plai-56b1b42c-..."}
+[    7 s] ## 2. A bucket policy that names one workload
+[    8 s]   agent-a s3:GetObject: OK {"body": "hello from the bucket only agent-a may read"}
+[   10 s]   agent-b s3:GetObject: DENIED AccessDenied: User: arn:aws:sts::111122223333:assumed-role/agent-id-lab-1e42cc0f-shared/eks-agent-id-l-agent-b-7c-... is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::amzn-s3-demo-bucket/reports/hello.txt" because no identity-based policy allows the s3:GetObject action
+[   11 s]   agent-plain s3:GetObject: DENIED AccessDenied: ... (same message)
+[   11 s] ## 3. JWT-SVID: requested, verified against the provider's published keys, and decoded inside the pod
+[   12 s]   agent-a RS256: verified True | claim names ['aud', 'exp', 'iat', 'iss', 'jti', 'sub'] | lifetime 300 s | token length 828 | {"sub": "spiffe://111122223333.aws.internal/eu-west-1/eks/agent-id-lab-1e42cc0f/ns/agents/sa/agent-a", "aud": "https://api.example.com", "iss": "https://<issuer-id>.workloads.tokens.sts.global.api.aws", ...}
+[   14 s]   agent-a ES384: verified True | claim names ['aud', 'exp', 'iat', 'iss', 'jti', 'sub'] | lifetime 300 s | token length 614 | {"sub": ".../sa/agent-a", ...}
+[   15 s]   agent-b RS256: verified True | ... | token length 828 | {"sub": ".../sa/agent-b", ...}
+[   16 s]   agent-plain RS256: DENIED AccessDenied: ... is not authorized to perform: sts:GetWebIdentityToken on resource: arn:aws:sts::111122223333:self because no identity-based ...
+[   16 s] ## 4. Role chaining: the pod assumes a second role, then reads the object
+[   18 s]   agent-a: OK {"arn": "arn:aws:sts::111122223333:assumed-role/agent-id-lab-1e42cc0f-chained/chained-from-pod"} | then s3:GetObject: OK {"body": "hello from the bucket only agent-a may read"}
+[   19 s]   agent-b: OK {"arn": ".../agent-id-lab-1e42cc0f-chained/chained-from-pod"} | then s3:GetObject: DENIED AccessDenied: ...
+[   19 s] ## 5. A template with the pod name in the path: two replicas of one deployment
+[   22 s]   replica: sub spiffe://111122223333.aws.internal/eu-west-1/eks/agent-id-lab-1e42cc0f/ns/agents/sa/agent-pod/pod/<this pod's name> | ends with its own pod name: True
+[   23 s]   replica s3:GetObject: DENIED AccessDenied: ...
+[   26 s]   replica: sub .../sa/agent-pod/pod/<this pod's name> | ends with its own pod name: True
+[   29 s]   replica s3:GetObject: DENIED AccessDenied: ...
+[   29 s] ## 6. A wildcard in the policy: allow every service account in the namespace
+[   46 s]   agent-a s3:GetObject: OK
+[   48 s]   agent-b s3:GetObject: OK
+[   49 s]   agent-plain s3:GetObject: DENIED AccessDenied: ...
+[   51 s]   agent-pod s3:GetObject: OK
+[   51 s] bucket policy put back to agent-a only
+
+== disable, then recheck ==
+[    2 s] agent-a before: OK {"body": "hello from the bucket only agent-a may read"}
+[    3 s] workload identity disabled on agent-a's association; the pod is NOT restarted yet
+[   34 s] agent-a, same pod, 30 s later: OK {"body": "hello from the bucket only agent-a may read"}
+(The "new pod" lines of this first run came from the old pod while it was terminating: the script chose it by mistake.
+ That pod could still read the object and obtain a JWT-SVID about 55 s after the change. The script now skips pods
+ that are being deleted, and "recheck" below is the corrected reading.)
+[    0 s] agent-a association now: workloadIdentityConfig {'enabled': False, 'templateArn': 'agent-id-lab-1e42cc0f-sa', 'providerArn': 'agent-id-lab-1e42cc0f'}
+[    1 s] agent-a-b5766b8df-pv6q5   1/1   Running   0     95s
+[    5 s] agent-a, pod created after the change: whoami OK {"arn": ".../agent-id-lab-1e42cc0f-shared/eks-agent-id-l-agent-a-b5-7c542740-..."} | s3:GetObject: DENIED AccessDenied: ...
+[    6 s] agent-a, pod created after the change, JWT-SVID: DENIED AccessDenied: ... is not authorized to perform: sts:GetWebIdentityToken ...
+
+== trail (run about 4 minutes after test) ==
+[    0 s] ## IssueWorkloadIdentityContext: 4 events mention this lab
+[    0 s]    {"type": "AWSService", "invokedBy": "pods.eks.amazonaws.com", "onBehalfOf": null, ...}
+[    1 s] ## AssumeRole: 31 events mention this lab
+[    1 s]    {"type": "AssumedRole", "invokedBy": "pods.eks.amazonaws.com", "onBehalfOf": {"workloadIdentityTemplateArn": "arn:aws:iam::111122223333:workload-identity-template/agent-id-lab-1e42cc0f-sa", "subject": "spiffe://111122223333.aws.internal/eu-west-1/eks/agent-id-lab-1e42cc0f/ns/agents/sa/agent-a", "subjectType": "workload", "issuer": "arn:aws:iam::111122223333:workload-identity-provider/agent-id-lab-1e42cc0f"}, "role": "agent-id-lab-1e42cc0f-shared", "errorCode": null, "additionalEventData": {"sourceAccount": "111122223333", "sourceArn": "arn:aws:eks:eu-west-1:111122223333:cluster/agent-id-lab-1e42cc0f", ...}}
+[    1 s]    {"type": "AssumedRole", "invokedBy": null, "onBehalfOf": {... "subject": ".../sa/agent-a", ...}, "role": "agent-id-lab-1e42cc0f-chained", ...}
+[    1 s]    {"type": "AssumedRole", "invokedBy": "pods.eks.amazonaws.com", "onBehalfOf": {"workloadIdentityTemplateArn": ".../agent-id-lab-1e42cc0f-pod", "subject": ".../sa/agent-pod/pod/agent-pod-5676d56f67-dnx7l", ...}, "role": "agent-id-lab-1e42cc0f-shared", ...}
+[    1 s] ## GetWebIdentityToken: 7 events mention this lab
+[    1 s]    {"type": "AssumedRole", "invokedBy": null, "onBehalfOf": {...}, ...}
+[    1 s]    {"type": "AssumedRole", "invokedBy": null, "onBehalfOf": null, "role": null, "errorCode": "AccessDenied", ...}
+
+One IssueWorkloadIdentityContext event, read separately with the AWS CLI (values shortened):
+  userIdentity: {"type": "AWSService", "invokedBy": "pods.eks.amazonaws.com"}
+  requestParameters.attestedFacts: aws:WorkloadAttestation/aws/eks/ClusterName, ServiceAccount, PodUid, NodeName, PodName, Namespace, ClusterArn
+  requestParameters: workloadIdentityTemplateArn, attestationDocument, targetRoleArn, sessionDurationSeconds 21600
+  responseElements: subjectType "workload", workloadIdentityTemplateArn, issuer, ...
+
+== teardown ==
+teardown done; what remains: {'clusters': 0, 'roles': 0, 'workload identity providers': 0, 'buckets': 0, 'VPCs': 0, 'instances': 0}
