@@ -1,0 +1,7 @@
+{"items": [
+ {"metadata": {"name": "pool-a-1"}, "status": {"nodeInfo": {"kubeletVersion": "v1.37.0", "containerRuntimeVersion": "containerd://2.3.4"}}},
+ {"metadata": {"name": "pool-b-1"}, "status": {"nodeInfo": {"kubeletVersion": "v1.37.0", "containerRuntimeVersion": "containerd://1.7.36"}}},
+ {"metadata": {"name": "pool-c-1"}, "status": {"nodeInfo": {"kubeletVersion": "v1.30.9", "containerRuntimeVersion": "containerd://1.7.20"}}},
+ {"metadata": {"name": "pool-d-1"}, "status": {"nodeInfo": {"kubeletVersion": "v1.37.0", "containerRuntimeVersion": "cri-o://1.37.5"}}},
+ {"metadata": {"name": "pool-e-1"}, "status": {"nodeInfo": {"kubeletVersion": "v1.37.0", "containerRuntimeVersion": "docker://29.1.0"}}}
+]}

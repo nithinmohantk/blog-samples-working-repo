@@ -1,0 +1,118 @@
+name: Kubernetes 1.38 cgroup driver readiness
+
+on:
+  push:
+    paths:
+      - "k8s-138-cgroup-driver-readiness/**"
+      - ".github/workflows/k8s-138-cgroup-driver.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+concurrency:
+  group: k8s-138-cgroup-driver-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBELET_VERSION: v1.38.0-rc.0
+  SAMPLE: k8s-138-cgroup-driver-readiness
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Unit tests and the offline fixture
+        id: unit
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          pip install -q pytest
+          cd "$SAMPLE"
+          python -m pytest -q tests > "$GITHUB_WORKSPACE/out/pytest.txt" 2>&1
+          python nodecheck.py --from-dir tests/fixtures/mixed > "$GITHUB_WORKSPACE/out/fixture-mixed.txt" 2>&1; echo "exit=$?" >> "$GITHUB_WORKSPACE/out/fixture-mixed.txt"
+          tail -3 "$GITHUB_WORKSPACE/out/pytest.txt"
+
+      - name: Release candidate kubelet and stable kubectl
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSLo "$HOME/bin/kubelet" "https://dl.k8s.io/release/${KUBELET_VERSION}/bin/linux/amd64/kubelet"
+          curl -fsSLo "$HOME/bin/kubectl" "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x "$HOME/bin/kubelet" "$HOME/bin/kubectl"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Runtime matrix with the release candidate kubelet
+        id: matrix
+        continue-on-error: true
+        run: sudo env "PATH=$PATH" KUBELET="$HOME/bin/kubelet" "./$SAMPLE/lab/runtime-matrix.sh" "$GITHUB_WORKSPACE/out/matrix-rc"
+
+      - name: Node check against two kind clusters
+        id: kind
+        continue-on-error: true
+        run: "./$SAMPLE/lab/kind-check.sh \"$GITHUB_WORKSPACE/out/kind\""
+
+      - name: Build the kubelet from the pull request that removes the fallback
+        id: prbuild
+        continue-on-error: true
+        run: |
+          work="$RUNNER_TEMP/pr"
+          mkdir -p "$work"
+          git init -q "$work/kubernetes" && git -C "$work/kubernetes" remote add origin https://github.com/kubernetes/kubernetes.git
+          git -C "$work/kubernetes" fetch -q --depth 1 origin pull/136731/head && git -C "$work/kubernetes" checkout -q FETCH_HEAD
+          echo "go=$(cat "$work/kubernetes/.go-version")" >> "$GITHUB_OUTPUT"
+          echo "work=$work" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v5
+        if: steps.prbuild.outcome == 'success'
+        continue-on-error: true
+        with:
+          go-version: ${{ steps.prbuild.outputs.go }}
+          cache: false
+
+      - name: Runtime matrix with the pull request kubelet (containerd only)
+        id: prmatrix
+        if: steps.prbuild.outcome == 'success'
+        continue-on-error: true
+        run: |
+          work="${{ steps.prbuild.outputs.work }}"
+          bin="$("./$SAMPLE/lab/pr-kubelet.sh" "$work" 136731 | tail -1)"
+          mkdir -p out/matrix-pr && cp "$work/pr-head.txt" out/matrix-pr/ && tail -30 "$work/build.log" > out/matrix-pr/build-tail.txt
+          sudo env "PATH=$PATH" KUBELET="$bin" "./$SAMPLE/lab/runtime-matrix.sh" "$GITHUB_WORKSPACE/out/matrix-pr" 'containerd-(1\.7-mismatch|1\.7-matching|2\.4-mismatch)'
+
+      - name: Publish the results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo chown -R "$USER" out
+          find out -name 'metrics.txt' -delete
+          find out -name '*.log' -size +400k -exec sh -c 'tail -c 400000 "$1" > "$1.tail" && rm "$1"' _ {} \;
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "unit: ${{ steps.unit.outcome }}"
+            echo "matrix: ${{ steps.matrix.outcome }}"
+            echo "kind: ${{ steps.kind.outcome }}"
+            echo "pr build: ${{ steps.prbuild.outcome }}"
+            echo "pr matrix: ${{ steps.prmatrix.outcome }}"
+          } > out/run.txt
+          publish="$RUNNER_TEMP/publish"
+          rm -rf "$publish" && mkdir -p "$publish" && cp -r out/. "$publish/"
+          cd "$publish"
+          git init -q -b ci-results-k8s-138-cgroup-driver
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-k8s-138-cgroup-driver
+
+      - name: Fail the build if the unit tests failed
+        if: steps.unit.outcome != 'success'
+        run: exit 1
