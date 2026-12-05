@@ -1,0 +1,25 @@
+[docker-probe] exit 0 in 0.5 s | docker version --format {{.Server.Version}}
+      29.9.3
+## net: DNS, outbound HTTPS and a published port, from inside a container (run it once on and once off the VPN)
+[wslc dns+https] exit 0 in 6.7 s | wslc run --rm debian:stable-slim bash -c "getent hosts mcr.microsoft.com > /dev/null && echo \"DNS ok\" || echo \"DNS FAILED\"; (exec 3<>/dev/tcp/mcr.microsoft.com/443) 2>/dev/null && echo \"TCP 443 ok\" || echo \"TCP 443 FAILED\"; cat /etc/resolv.conf | grep -c nameserver | sed \"s/^/nameserver lines: /\""
+      DNS ok
+      TCP 443 ok
+      nameserver lines: 1
+[wslc port] exit 0 in 0.8 s | wslc run -d --rm -p 18090:80 --name wslclab-web nginx:stable
+      ef1e13e170690915ac354dc8b35c56ffb0f4218d8beb11dbe8c296c6e767b5d8
+      http://localhost:18090 answered: True after 2.34 s
+      the same port through this PC's LAN address answered: False
+[wslc stop web] exit 0 in 0.8 s | wslc container stop wslclab-web
+      wslclab-web
+[docker dns+https] exit 0 in 15.1 s | docker run --rm debian:stable-slim bash -c "getent hosts mcr.microsoft.com > /dev/null && echo \"DNS ok\" || echo \"DNS FAILED\"; (exec 3<>/dev/tcp/mcr.microsoft.com/443) 2>/dev/null && echo \"TCP 443 ok\" || echo \"TCP 443 FAILED\"; cat /etc/resolv.conf | grep -c nameserver | sed \"s/^/nameserver lines: /\""
+      DNS ok
+      TCP 443 ok
+      nameserver lines: 1
+[docker port] exit 0 in 1.8 s | docker run -d --rm -p 18090:80 --name wslclab-web nginx:stable
+      21261c384f27c912f16a6fd18a913dfa8ec73f0f8bed21a8e0b54fbe65d5ac4a
+      http://localhost:18090 answered: True after 0.28 s
+      the same port through this PC's LAN address answered: True
+[docker stop web] exit 0 in 1.2 s | docker container stop wslclab-web
+      wslclab-web
+results written to results-<timestamp>.txt
+Run again with -Cleanup to remove the lab images, containers and volumes.

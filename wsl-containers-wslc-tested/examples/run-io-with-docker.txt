@@ -1,0 +1,228 @@
+[docker-probe] exit 0 in 0.4 s | docker version --format {{.Server.Version}}
+      29.9.3
+## io: 5000 small files written, listed and read, then one 512 MiB file written and read, on each kind of storage
+[wslc volume create named] exit 1 in 6.4 s | wslc volume create wslclab-named
+      If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+[wslc volume create vhd] exit 1 in 0.2 s | wslc volume create --driver vhd -o SizeBytes=4294967296 wslclab-vhd
+      Error code: ERROR_ALREADY_EXISTS
+      If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+[wslc io | container scratch layer | round 1] exit 0 in 3.1 s | wslc run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.57 s | list 0.03 s | read 0.23 s
+      large write 0.92 s | read 0.17 s
+[wslc io | container scratch layer | round 2] exit 0 in 3.2 s | wslc run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.29 s | list 0.03 s | read 0.12 s
+      large write 1.09 s | read 0.13 s
+[wslc io | container scratch layer | round 3] exit 0 in 3.2 s | wslc run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.35 s | list 0.05 s | read 0.22 s
+      large write 1.26 s | read 0.16 s
+[wslc io | Windows folder mounted in | round 1] exit 0 in 163.5 s | wslc run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 46.06 s | list 34.47 s | read 44.15 s
+      large write 3.09 s | read 2.36 s
+[wslc io | Windows folder mounted in | round 2] exit 0 in 160.2 s | wslc run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 43.18 s | list 35.35 s | read 42.31 s
+      large write 2.90 s | read 2.23 s
+[wslc io | Windows folder mounted in | round 3] exit 0 in 162.2 s | wslc run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 45.85 s | list 35.16 s | read 41.59 s
+      large write 2.83 s | read 2.20 s
+[wslc io | named volume | round 1] exit 0 in 2.8 s | wslc run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.29 s | list 0.03 s | read 0.23 s
+      large write 0.85 s | read 0.10 s
+[wslc io | named volume | round 2] exit 0 in 2.8 s | wslc run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.30 s | list 0.03 s | read 0.30 s
+      large write 1.01 s | read 0.10 s
+[wslc io | named volume | round 3] exit 0 in 2.1 s | wslc run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.26 s | list 0.03 s | read 0.13 s
+      large write 0.55 s | read 0.15 s
+[docker volume create named] exit 0 in 12.3 s | docker volume create wslclab-named
+      wslclab-named
+[docker io | container scratch layer | round 1] exit 0 in 3.5 s | docker run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.39 s | list 0.04 s | read 0.25 s
+      large write 0.83 s | read 0.14 s
+[docker io | container scratch layer | round 2] exit 0 in 2.8 s | docker run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.36 s | list 0.03 s | read 0.17 s
+      large write 0.89 s | read 0.11 s
+[docker io | container scratch layer | round 3] exit 0 in 3.1 s | docker run --rm --name wslclab-io debian:stable-slim bash -c "mkdir -p /data; set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.47 s | list 0.04 s | read 0.15 s
+      large write 0.79 s | read 0.17 s
+[docker io | Windows folder mounted in | round 1] exit 0 in 272.7 s | docker run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 74.11 s | list 73.74 s | read 62.59 s
+      large write 15.74 s | read 11.85 s
+[docker io | Windows folder mounted in | round 2] exit 0 in 253.4 s | docker run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 78.13 s | list 62.26 s | read 62.67 s
+      large write 14.29 s | read 9.08 s
+[docker io | Windows folder mounted in | round 3] exit 0 in 149.5 s | docker run --rm --name wslclab-io -v C:\Users\<user>\AppData\Local\Temp\wslc-lab\bind:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 49.59 s | list 36.15 s | read 32.50 s
+      large write 5.88 s | read 3.94 s
+[docker io | named volume | round 1] exit 0 in 1.3 s | docker run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.15 s | list 0.01 s | read 0.06 s
+      large write 0.36 s | read 0.05 s
+[docker io | named volume | round 2] exit 0 in 1.2 s | docker run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.13 s | list 0.01 s | read 0.07 s
+      large write 0.20 s | read 0.05 s
+[docker io | named volume | round 3] exit 0 in 1.0 s | docker run --rm --name wslclab-io -v wslclab-named:/data debian:stable-slim bash -c "set -e; d=/data/bench; rm -rf $d; mkdir -p $d; cd $d
+t() { s=$(date +%s.%N); \"$@\"; e=$(date +%s.%N); awk -v s=$s -v e=$e 'BEGIN{printf \"%.2f\", e-s}'; }
+w() { i=0; while [ $i -lt 5000 ]; do echo \"row $i 0123456789012345678901234567890123456789\" > f$i.txt; i=$((i+1)); done; sync; }
+r() { cat f*.txt > /dev/null; }
+l() { ls -l > /dev/null; }
+echo \"small write $(t w) s | list $(t l) s | read $(t r) s\"
+bw() { dd if=/dev/zero of=big.bin bs=1M count=512 conv=fsync 2>/dev/null; }
+br() { dd if=big.bin of=/dev/null bs=1M 2>/dev/null; }
+echo \"large write $(t bw) s | read $(t br) s\"
+rm -rf $d"
+      small write 0.14 s | list 0.01 s | read 0.06 s
+      large write 0.17 s | read 0.05 s
+results written to results-<timestamp>.txt
+Run again with -Cleanup to remove the lab images, containers and volumes.

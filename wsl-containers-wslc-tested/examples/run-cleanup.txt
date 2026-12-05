@@ -1,0 +1,27 @@
+[docker-probe] exit 0 in 0.1 s | docker version --format {{.Server.Version}}
+      29.9.3
+[cleanup-wslc] exit 0 in 2.3 s | wslc container rm -f wslclab-dotnet
+[cleanup-wslc] exit 0 in 0.1 s | wslc container rm -f wslclab-python
+[cleanup-wslc] exit 0 in 0.1 s | wslc container rm -f wslclab-web
+[cleanup-wslc] exit 0 in 0.1 s | wslc container rm -f wslclab-io
+[cleanup-wslc] exit 0 in 0.1 s | wslc image rm wslclab-dotnet
+      Deleted: sha256:82ce8842391b7f3937b08fe18a084059da4c6e6ded1ef6b267356b2591800bc1
+[cleanup-wslc] exit 0 in 0.1 s | wslc image rm wslclab-python
+      Deleted: sha256:a4338860cd6e8a7abc3e47a0d6f7dbf05cc31bbc9c3511a15b9c8202ee0c0762
+[cleanup-wslc] exit 0 in 0.1 s | wslc volume rm wslclab-named
+      wslclab-named
+[cleanup-wslc] exit 0 in 0.1 s | wslc volume rm wslclab-vhd
+      wslclab-vhd
+[cleanup-docker] exit 0 in 6.5 s | docker container rm -f wslclab-dotnet
+[cleanup-docker] exit 0 in 0.2 s | docker container rm -f wslclab-python
+[cleanup-docker] exit 0 in 0.2 s | docker container rm -f wslclab-web
+[cleanup-docker] exit 0 in 0.2 s | docker container rm -f wslclab-io
+[cleanup-docker] exit 0 in 0.5 s | docker image rm wslclab-dotnet
+      Deleted: sha256:44b9e395aa31e90e7918c50cf51877cf6fa96bc44f790bef36ca1eb3cb8346d8
+[cleanup-docker] exit 0 in 0.9 s | docker image rm wslclab-python
+      Deleted: sha256:ebfa2936b4600320f43f98d1ca116ee0eed1a8276face3f075e5ef846bf6127d
+[cleanup-docker] exit 0 in 0.3 s | docker volume rm wslclab-named
+      wslclab-named
+[cleanup-docker] exit 1 in 0.2 s | docker volume rm wslclab-vhd
+      Error response from daemon: get wslclab-vhd: no such volume
+cleanup finished
