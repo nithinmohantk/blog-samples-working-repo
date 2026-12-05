@@ -1,0 +1,86 @@
+Recorded output of lab.py against Azure HorizonDB and Azure Database for PostgreSQL flexible server, Sweden Central,
+client in Azure Cloud Shell (West Europe). Transcribed from the terminal. Server addresses are removed.
+
+== info ==
+## Flexible server
+  version: PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit
+  available: {'pg_diskann': '0.6.6', 'pg_stat_statements': '1.11', 'vector': '0.8.7'}
+  max_connections: 859 | shared_buffers: 262144 8kB | effective_cache_size: 786432 8kB | work_mem: 4096 kB
+  maintenance_work_mem: 216064 kB | max_parallel_maintenance_workers: 2 | max_wal_size: 4096 MB | synchronous_commit: on
+  in recovery: False
+  round trip for select 1: median 24.6 ms, p95 25.1 ms
+## Azure HorizonDB
+  version: PostgreSQL 17.11 (Azure HorizonDB (6fe523d18ab)(release)) on x86_64-pc-linux-gnu, compiled ...
+  available: {'pg_diskann': '0.7.6', 'pg_stat_statements': '1.11', 'vector': '0.8.7'}
+  max_connections: 128 | shared_buffers: 1233280 8kB | effective_cache_size: 1233280 8kB | work_mem: 2048 kB
+  maintenance_work_mem: 131072 kB | max_parallel_maintenance_workers: 2 | max_wal_size: 12288 MB | synchronous_commit: on
+  in recovery: False
+  round trip for select 1: median 25.2 ms, p95 27.2 ms
+
+== load, index hnsw ==
+Azure HorizonDB: 100000 rows x 384 dimensions loaded with COPY in 40.0 s (2500 rows/s); table 159 MB
+Flexible server: 100000 rows x 384 dimensions loaded with COPY in 43.7 s (2286 rows/s); table 159 MB
+Azure HorizonDB: hnsw index built in 21.9 s; index 195 MB
+Flexible server: hnsw index built in 29.4 s; index 195 MB
+
+== query (hnsw) ==
+## Azure HorizonDB | index: hnsw | 200 queries, k = 10
+  unfiltered | hnsw.ef_search 40 | iterative scan off | recall@10 0.978 | rows returned 10.0 | client median 26.3 ms, p95 27.3 ms | server median 0.63 ms, max 1.12 ms | scan: ['Index Scan on lab_items_ann']
+  unfiltered | hnsw.ef_search 100 | iterative scan off | recall@10 0.983 | rows returned 10.0 | client median 26.6 ms, p95 28.3 ms | server median 1.01 ms, max 1.49 ms
+  unfiltered | hnsw.ef_search 400 | iterative scan off | recall@10 0.988 | rows returned 10.0 | client median 27.4 ms, p95 28.9 ms | server median 1.77 ms, max 3.51 ms
+  one tenant of 50 | hnsw.ef_search 40 | iterative scan off | recall@10 0.088 | rows returned 0.9 | client median 26.3 ms, p95 26.9 ms | server median 0.66 ms, max 1.16 ms
+  one tenant of 50 | hnsw.ef_search 40 | iterative scan relaxed_order | recall@10 0.985 | rows returned 10.0 | client median 28.1 ms, p95 29.7 ms | server median 2.60 ms, max 3.84 ms
+  one tenant of 50 | hnsw.ef_search 100 | iterative scan off | recall@10 0.215 | rows returned 2.2 | client median 26.6 ms, p95 27.8 ms | server median 1.06 ms, max 1.66 ms
+  one tenant of 50 | hnsw.ef_search 100 | iterative scan relaxed_order | recall@10 0.986 | rows returned 10.0 | client median 28.1 ms, p95 29.3 ms | server median 2.61 ms, max 4.47 ms
+  one tenant of 50 | hnsw.ef_search 400 | iterative scan off | recall@10 0.744 | rows returned 7.5 | client median 27.7 ms, p95 29.6 ms | server median 2.10 ms, max 3.81 ms
+  one tenant of 50 | hnsw.ef_search 400 | iterative scan relaxed_order | recall@10 0.987 | rows returned 10.0 | client median 28.4 ms, p95 30.3 ms | server median 2.83 ms, max 5.29 ms
+## Flexible server | index: hnsw | 200 queries, k = 10
+  unfiltered | hnsw.ef_search 40 | iterative scan off | recall@10 0.988 | rows returned 10.0 | client median 29.3 ms, p95 30.5 ms | server median 0.73 ms, max 1.05 ms
+  unfiltered | hnsw.ef_search 100 | iterative scan off | recall@10 0.993 | rows returned 10.0 | client median 29.7 ms, p95 31.4 ms | server median 1.10 ms, max 1.42 ms
+  unfiltered | hnsw.ef_search 400 | iterative scan off | recall@10 0.993 | rows returned 10.0 | client median 30.8 ms, p95 32.7 ms | server median 2.15 ms, max 3.30 ms
+  one tenant of 50 | hnsw.ef_search 40 | iterative scan off | recall@10 0.089 | rows returned 0.9 | client median 29.3 ms, p95 31.2 ms | server median 0.75 ms, max 1.11 ms
+  one tenant of 50 | hnsw.ef_search 40 | iterative scan relaxed_order | recall@10 0.992 | rows returned 10.0 | client median 31.7 ms, p95 33.7 ms | server median 3.09 ms, max 5.39 ms
+  one tenant of 50 | hnsw.ef_search 100 | iterative scan off | recall@10 0.216 | rows returned 2.2 | client median 29.8 ms, p95 31.5 ms | server median 1.21 ms, max 1.33 ms
+  one tenant of 50 | hnsw.ef_search 100 | iterative scan relaxed_order | recall@10 0.993 | rows returned 10.0 | client median 31.6 ms, p95 33.4 ms | server median 2.99 ms, max 4.91 ms
+  one tenant of 50 | hnsw.ef_search 400 | iterative scan off | recall@10 0.750 | rows returned 7.5 | client median 31.0 ms, p95 32.3 ms | server median 2.55 ms, max 3.52 ms
+  one tenant of 50 | hnsw.ef_search 400 | iterative scan relaxed_order | recall@10 0.993 | rows returned 10.0 | client median 32.1 ms, p95 33.8 ms | server median 3.37 ms, max 4.70 ms
+
+== index diskann, query ==
+Azure HorizonDB: diskann index built in 33.6 s; index 178 MB
+Flexible server: diskann index built in 21.8 s; index 178 MB
+## Azure HorizonDB | index: diskann | 200 queries, k = 10
+  unfiltered | diskann.l_value_is 40 | recall@10 1.000 | rows returned 10.0 | client median 26.6 ms, p95 27.6 ms | server median 1.00 ms, max 1.19 ms | scan: ['Index Scan on lab_items_ann']
+  unfiltered | diskann.l_value_is 100 | recall@10 1.000 | rows returned 10.0 | client median 27.1 ms, p95 28.4 ms | server median 1.50 ms, max 1.80 ms
+  unfiltered | diskann.l_value_is 400 | recall@10 1.000 | rows returned 10.0 | client median 28.1 ms, p95 29.1 ms | server median 2.50 ms, max 3.24 ms
+  one tenant of 50 | diskann.l_value_is 40 | recall@10 1.000 | rows returned 10.0 | client median 29.1 ms, p95 30.4 ms | server median 3.43 ms, max 4.93 ms | scan: ['Custom Scan']
+  one tenant of 50 | diskann.l_value_is 100 | recall@10 1.000 | rows returned 10.0 | client median 29.5 ms, p95 31.4 ms | server median 3.70 ms, max 4.97 ms | scan: ['Custom Scan']
+  one tenant of 50 | diskann.l_value_is 400 | recall@10 1.000 | rows returned 10.0 | client median 30.2 ms, p95 32.0 ms | server median 4.64 ms, max 7.04 ms | scan: ['Custom Scan']
+## Flexible server | index: diskann | 200 queries, k = 10
+  unfiltered | diskann.l_value_is 40 | recall@10 1.000 | rows returned 10.0 | client median 31.1 ms, p95 39.2 ms | server median 0.84 ms, max 1.23 ms
+  unfiltered | diskann.l_value_is 100 | recall@10 1.000 | rows returned 10.0 | client median 30.8 ms, p95 32.3 ms | server median 1.32 ms, max 1.66 ms
+  unfiltered | diskann.l_value_is 400 | recall@10 1.000 | rows returned 10.0 | client median 31.9 ms, p95 33.8 ms | server median 2.36 ms, max 2.92 ms
+  one tenant of 50 | diskann.l_value_is 40 | recall@10 0.999 | rows returned 10.0 | client median 32.8 ms, p95 34.6 ms | server median 3.32 ms, max 4.43 ms | scan: ['Index Scan on lab_items_ann']
+  one tenant of 50 | diskann.l_value_is 100 | recall@10 1.000 | rows returned 10.0 | client median 32.8 ms, p95 34.1 ms | server median 3.41 ms, max 6.50 ms
+  one tenant of 50 | diskann.l_value_is 400 | recall@10 1.000 | rows returned 10.0 | client median 33.2 ms, p95 34.4 ms | server median 3.59 ms, max 5.13 ms
+
+== probe: flexible server, forced failover (az postgres flexible-server restart --failover Forced; the command returned after 5 min 13 s) ==
+[  39.8 s] first failure at write 159: OperationalError: consuming input failed: SSL error: unexpected eof while reading
+[  44.6 s]   still failing after 5 s: OperationalError: connection failed: ... server closed the connection unexpectedly
+[  73.6 s]   still failing after 34 s: ConnectionTimeout: connection timeout expired
+[  76.9 s] write 160 succeeded again; no successful write for 37.3 s; 81 failed attempts; in recovery: False
+[ 330.6 s] Flexible server: attempted 1164 writes, 1163 rows stored, highest 1164; outages seen: [37.3]
+second forced run: no successful write for 36.7 s; 74 failed attempts; attempted 294, 293 rows stored (command returned after 5 min 11 s)
+planned run (--failover Planned): no successful write for 34.4 s; 56 failed attempts; attempted 304, 303 rows stored (command returned after 5 min 10 s)
+
+== probe: HorizonDB, portal "Fail over to standby node" ==
+[  24.4 s] first failure at write 85: OperationalError: consuming input failed: SSL error: unexpected eof while reading
+[  31.3 s] write 91 succeeded again; no successful write for 9.9 s; 16 failed attempts; in recovery: False
+[ 301.0 s] Azure HorizonDB: attempted 1168 writes, 1162 rows stored, highest 1168; outages seen: [9.9]
+second run:
+[  29.2 s] first failure at write 99: OperationalError: consuming input failed: SSL error: unexpected eof while reading
+[  35.0 s] write 100 succeeded again; no successful write for 8.7 s; 12 failed attempts; in recovery: False
+[ 200.8 s] Azure HorizonDB: attempted 762 writes, 761 rows stored, highest 762; outages seen: [8.7]
+
+== discarded runs (kept for the record) ==
+First query run, before prepare_threshold=None: recall@10 1.000 and about 70 ms on every unfiltered line (a cached sequential-scan plan).
+First data set (isotropic noise): HorizonDB HNSW unfiltered recall 0.226 / 0.299 / 0.418 at ef_search 40 / 100 / 400.
