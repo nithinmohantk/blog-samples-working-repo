@@ -79,5 +79,5 @@ Metric label by kubelet version: v1.34.0 and v1.35.0 `1.36.0`, v1.36.0 `1.37.0`,
 - The `FALLBACK` verdict through the API server proxy was exercised with the fixture only: no kind node image
   combines a v1.34 or later kubelet with containerd 1.7. The metric itself was read from the standalone kubelet.
 - Not tested: cgroup v1 hosts, Windows nodes, managed services, CRI-O before 1.37, cri-dockerd before 0.3.26.
-- The runtime thresholds in `nodecheck.py` (containerd 2.0, CRI-O 1.28) come from this lab for containerd and from
-  the Kubernetes documentation for CRI-O.
+- The runtime thresholds in `nodecheck.py` (containerd 2.0, CRI-O 1.28) are the ones KEP-4033 names. The lab
+  confirms the containerd one; CRI-O was run at 1.37.5 only.

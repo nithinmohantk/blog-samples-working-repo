@@ -35,7 +35,7 @@ GATE_DEFAULT_ON = (1, 31)
 # so on those versions a missing metric proves nothing.
 METRIC_SINCE = (1, 34)
 # First release of each runtime that answers RuntimeConfig. containerd: 2.0 (1.6 and 1.7 answered
-# Unimplemented in this sample's lab). CRI-O: 1.28, from the Kubernetes container runtime docs.
+# Unimplemented in this sample's lab). Both thresholds are the ones KEP-4033 names.
 RUNTIME_SUPPORT = {"containerd": (2, 0), "cri-o": (1, 28)}
 
 FALLBACK, OK, LIKELY_FALLBACK, LIKELY_OK, UNKNOWN = "FALLBACK", "OK", "LIKELY-FALLBACK", "LIKELY-OK", "UNKNOWN"
