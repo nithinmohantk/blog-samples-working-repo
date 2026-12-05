@@ -1,0 +1,14 @@
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+containerRuntimeEndpoint: unix:///run/lab/rt/containerd.sock
+staticPodPath: /var/lib/lab/manifests
+address: 127.0.0.1
+failSwapOn: false
+authentication:
+  anonymous:
+    enabled: true
+  webhook:
+    enabled: false
+authorization:
+  mode: AlwaysAllow
+cgroupDriver: systemd

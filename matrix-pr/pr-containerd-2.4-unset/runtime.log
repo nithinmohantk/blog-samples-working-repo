@@ -1,0 +1,142 @@
+time="2026-12-05T15:43:57Z" level=warning msg="Configuration migrated from version 2, use `containerd config migrate` to avoid migration" t="10.075µs"
+time="2026-12-05T15:43:57.007676766Z" level=info msg="starting containerd" revision=4c315d1b6e22360ebab31214e9e4302f503988df version=v2.4.3
+time="2026-12-05T15:43:57.007773433Z" level=info msg="loading plugin" id=io.containerd.content.v1.content type=io.containerd.content.v1
+time="2026-12-05T15:43:57.007938503Z" level=warning msg="failed check for fsverity support" error="enable fsverity failed: operation not supported" path=/var/lib/lab/rt/io.containerd.content.v1.content
+time="2026-12-05T15:43:57.007949930Z" level=info msg="loading plugin" id=io.containerd.image-verifier.v1.bindir type=io.containerd.image-verifier.v1
+time="2026-12-05T15:43:57.007956540Z" level=info msg="loading plugin" id=io.containerd.internal.v1.opt type=io.containerd.internal.v1
+time="2026-12-05T15:43:57.007979786Z" level=info msg="loading plugin" id=io.containerd.warning.v1.deprecations type=io.containerd.warning.v1
+time="2026-12-05T15:43:57.007984703Z" level=info msg="loading plugin" id=io.containerd.event.v1.exchange type=io.containerd.event.v1
+time="2026-12-05T15:43:57.008015369Z" level=info msg="loading plugin" id=io.containerd.mount-handler.v1.erofs type=io.containerd.mount-handler.v1
+time="2026-12-05T15:43:57.008021318Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.blockfile type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008073928Z" level=info msg="skip loading plugin" error="no scratch file generator: skip plugin" id=io.containerd.snapshotter.v1.blockfile type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008081720Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.btrfs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008223845Z" level=info msg="skip loading plugin" error="path /var/lib/lab/rt/io.containerd.snapshotter.v1.btrfs (ext4) must be a btrfs filesystem to be used with the btrfs snapshotter: skip plugin" id=io.containerd.snapshotter.v1.btrfs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008231687Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.devmapper type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008242504Z" level=info msg="skip loading plugin" error="devmapper not configured: skip plugin" id=io.containerd.snapshotter.v1.devmapper type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008248843Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.native type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008301343Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.overlayfs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008443839Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.zfs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008491321Z" level=info msg="skip loading plugin" error="lstat /var/lib/lab/rt/io.containerd.snapshotter.v1.zfs: no such file or directory: skip plugin" id=io.containerd.snapshotter.v1.zfs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008499293Z" level=info msg="loading plugin" id=io.containerd.monitor.task.v1.cgroups type=io.containerd.monitor.task.v1
+time="2026-12-05T15:43:57.008626045Z" level=info msg="loading plugin" id=io.containerd.snapshotter.v1.erofs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008749943Z" level=info msg="skip loading plugin" error="EROFS unsupported, please `modprobe erofs`: skip plugin" id=io.containerd.snapshotter.v1.erofs type=io.containerd.snapshotter.v1
+time="2026-12-05T15:43:57.008758716Z" level=info msg="loading plugin" id=io.containerd.metadata.v1.bolt type=io.containerd.metadata.v1
+time="2026-12-05T15:43:57.008800129Z" level=info msg="metadata content store policy set" policy=shared
+time="2026-12-05T15:43:57.010187848Z" level=info msg="loading plugin" id=io.containerd.gc.v1.scheduler type=io.containerd.gc.v1
+time="2026-12-05T15:43:57.010235830Z" level=info msg="loading plugin" id=io.containerd.server.v1.metrics type=io.containerd.server.v1
+time="2026-12-05T15:43:57.010254829Z" level=info msg="skip loading plugin" error="skip plugin" id=io.containerd.server.v1.metrics type=io.containerd.server.v1
+time="2026-12-05T15:43:57.010263753Z" level=info msg="loading plugin" id=io.containerd.tracing.processor.v1.otlp type=io.containerd.tracing.processor.v1
+time="2026-12-05T15:43:57.010273067Z" level=info msg="skip loading plugin" error="skip plugin: tracing endpoint not configured" id=io.containerd.tracing.processor.v1.otlp type=io.containerd.tracing.processor.v1
+time="2026-12-05T15:43:57.010277293Z" level=info msg="loading plugin" id=io.containerd.internal.v1.tracing type=io.containerd.internal.v1
+time="2026-12-05T15:43:57.010282241Z" level=info msg="skip loading plugin" error="skip plugin: tracing endpoint not configured" id=io.containerd.internal.v1.tracing type=io.containerd.internal.v1
+time="2026-12-05T15:43:57.010286257Z" level=info msg="loading plugin" id=io.containerd.nri.v1.nri type=io.containerd.nri.v1
+time="2026-12-05T15:43:57.010351115Z" level=info msg="built-in NRI default validator is disabled"
+time="2026-12-05T15:43:57.010358476Z" level=info msg="runtime interface created"
+time="2026-12-05T15:43:57.010362883Z" level=info msg="created NRI interface"
+time="2026-12-05T15:43:57.010367760Z" level=info msg="loading plugin" id=io.containerd.ttrpc.v1.otelttrpc type=io.containerd.ttrpc.v1
+time="2026-12-05T15:43:57.010373519Z" level=info msg="loading plugin" id=io.containerd.service.v1.containers-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010379719Z" level=info msg="loading plugin" id=io.containerd.service.v1.content-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010384736Z" level=info msg="loading plugin" id=io.containerd.differ.v1.erofs type=io.containerd.differ.v1
+time="2026-12-05T15:43:57.010461783Z" level=info msg="skip loading plugin" error="failed to check mkfs.erofs availability: failed to run mkfs.erofs --help: exec: \"mkfs.erofs\": executable file not found in $PATH: skip plugin" id=io.containerd.differ.v1.erofs type=io.containerd.differ.v1
+time="2026-12-05T15:43:57.010473971Z" level=info msg="loading plugin" id=io.containerd.mount-manager.v1.bolt type=io.containerd.mount-manager.v1
+time="2026-12-05T15:43:57.010612972Z" level=info msg="loading plugin" id=io.containerd.differ.v1.walking type=io.containerd.differ.v1
+time="2026-12-05T15:43:57.010627634Z" level=info msg="loading plugin" id=io.containerd.service.v1.diff-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010634555Z" level=info msg="loading plugin" id=io.containerd.service.v1.images-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010640344Z" level=info msg="loading plugin" id=io.containerd.service.v1.introspection-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010645892Z" level=info msg="loading plugin" id=io.containerd.service.v1.namespaces-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010650759Z" level=info msg="loading plugin" id=io.containerd.service.v1.snapshots-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010655917Z" level=info msg="loading plugin" id=io.containerd.shim.v1.manager type=io.containerd.shim.v1
+time="2026-12-05T15:43:57.010662637Z" level=info msg="loading plugin" id=io.containerd.runtime.v2.task type=io.containerd.runtime.v2
+time="2026-12-05T15:43:57.010725292Z" level=info msg="loading plugin" id=io.containerd.service.v1.tasks-service type=io.containerd.service.v1
+time="2026-12-05T15:43:57.010733475Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.containers type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010745042Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.content type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010752283Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.diff type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010760095Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.events type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010766284Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.images type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010776550Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.introspection type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010782209Z" level=info msg="loading plugin" id=io.containerd.lease.v1.manager type=io.containerd.lease.v1
+time="2026-12-05T15:43:57.010794597Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.leases type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010800897Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.mounts type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010805213Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.namespaces type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.010811182Z" level=info msg="loading plugin" id=io.containerd.sandbox.store.v1.local type=io.containerd.sandbox.store.v1
+time="2026-12-05T15:43:57.010815699Z" level=info msg="loading plugin" id=io.containerd.transfer.v1.local type=io.containerd.transfer.v1
+time="2026-12-05T15:43:57.010841939Z" level=info msg="loading plugin" id=io.containerd.cri.v1.images type=io.containerd.cri.v1
+time="2026-12-05T15:43:57.010912506Z" level=info msg="Get image filesystem path \"/var/lib/lab/rt/io.containerd.snapshotter.v1.overlayfs\" for snapshotter \"overlayfs\""
+time="2026-12-05T15:43:57.010919436Z" level=info msg="Start snapshots syncer"
+time="2026-12-05T15:43:57.010942071Z" level=info msg="loading plugin" id=io.containerd.cri.v1.runtime type=io.containerd.cri.v1
+time="2026-12-05T15:43:57.011237599Z" level=info msg="starting cri plugin" config="{\"containerd\":{\"defaultRuntimeName\":\"runc\",\"runtimes\":{\"runc\":{\"runtimeType\":\"io.containerd.runc.v2\",\"runtimePath\":\"\",\"PodAnnotations\":null,\"ContainerAnnotations\":null,\"options\":{\"BinaryName\":\"\",\"CriuImagePath\":\"\",\"CriuWorkPath\":\"\",\"IoGid\":0,\"IoUid\":0,\"NoNewKeyring\":false,\"Root\":\"\",\"ShimCgroup\":\"\",\"SystemdCgroup\":true},\"privileged_without_host_devices\":false,\"privileged_without_host_devices_all_devices_allowed\":false,\"cgroupWritable\":false,\"baseRuntimeSpec\":\"\",\"cniConfDir\":\"\",\"cniMaxConfNum\":0,\"snapshotter\":\"\",\"sandboxer\":\"podsandbox\",\"disablePauseImagePull\":false,\"io_type\":\"\"}},\"ignoreBlockIONotEnabledErrors\":false,\"ignoreRdtNotEnabledErrors\":false},\"cni\":{\"binDirs\":[\"/opt/cni/bin\"],\"confDir\":\"/etc/cni/net.d\",\"maxConfNum\":1,\"setupSerially\":false,\"confTemplate\":\"\",\"ipPref\":\"\",\"useInternalLoopback\":false},\"enableSelinux\":false,\"selinuxCategoryRange\":1024,\"maxContainerLogLineSize\":16384,\"disableApparmor\":false,\"restrictOOMScoreAdj\":false,\"disableProcMount\":false,\"unsetSeccompProfile\":\"\",\"tolerateMissingHugetlbController\":true,\"disableHugetlbController\":true,\"device_ownership_from_security_context\":false,\"ignoreImageDefinedVolumes\":false,\"netnsMountsUnderStateDir\":false,\"enableUnprivilegedPorts\":true,\"enableUnprivilegedICMP\":true,\"cdiSpecDirs\":[\"/etc/cdi\",\"/var/run/cdi\"],\"drainExecSyncIOTimeout\":\"0s\",\"ignoreDeprecationWarnings\":null,\"statsCollectPeriod\":\"\",\"statsRetentionPeriod\":\"\",\"enableCRIU\":true,\"containerdRootDir\":\"/var/lib/lab/rt\",\"containerdEndpoint\":\"/run/lab/rt/containerd.sock\",\"rootDir\":\"/var/lib/lab/rt/io.containerd.grpc.v1.cri\",\"stateDir\":\"/run/lab/rt/state/io.containerd.grpc.v1.cri\"}"
+time="2026-12-05T15:43:57.011284600Z" level=info msg="loading plugin" id=io.containerd.podsandbox.controller.v1.podsandbox type=io.containerd.podsandbox.controller.v1
+time="2026-12-05T15:43:57.011318521Z" level=info msg="loading plugin" id=io.containerd.sandbox.controller.v1.shim type=io.containerd.sandbox.controller.v1
+time="2026-12-05T15:43:57.011402689Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.sandbox-controllers type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011423000Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.sandboxes type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011441858Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.snapshots type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011450371Z" level=info msg="loading plugin" id=io.containerd.streaming.v1.manager type=io.containerd.streaming.v1
+time="2026-12-05T15:43:57.011455629Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.streaming type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011470191Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.tasks type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011475199Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.transfer type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011480547Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.version type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011484723Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.healthcheck type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011489300Z" level=info msg="loading plugin" id=io.containerd.grpc.v1.cri type=io.containerd.grpc.v1
+time="2026-12-05T15:43:57.011497583Z" level=info msg="Connect containerd service"
+time="2026-12-05T15:43:57.011513927Z" level=info msg="using experimental NRI integration - disable nri plugin to prevent this"
+time="2026-12-05T15:43:57.011857107Z" level=warning msg="failed to load cni during init, please check CRI plugin status before setting up network for pods" error="cni config load failed: no network config found in /etc/cni/net.d: cni plugin not initialized: failed to load cni config"
+time="2026-12-05T15:43:57.020578158Z" level=info msg="loading plugin" id=io.containerd.server.v1.ttrpc type=io.containerd.server.v1
+time="2026-12-05T15:43:57.020675556Z" level=info msg="loading plugin" id=io.containerd.monitor.container.v1.restart type=io.containerd.monitor.container.v1
+time="2026-12-05T15:43:57.020732152Z" level=info msg="loading plugin" id=io.containerd.metrics.v1.grpc-prometheus type=io.containerd.metrics.v1
+time="2026-12-05T15:43:57.020731321Z" level=info msg="Start subscribing containerd event"
+time="2026-12-05T15:43:57.020769589Z" level=info msg="loading plugin" id=io.containerd.metrics.v1.grpc-otel type=io.containerd.metrics.v1
+time="2026-12-05T15:43:57.020770680Z" level=info msg="Start stats collector"
+time="2026-12-05T15:43:57.020791822Z" level=info msg="Start recovering state"
+time="2026-12-05T15:43:57.020804421Z" level=info msg="loading plugin" id=io.containerd.server.v1.grpc type=io.containerd.server.v1
+time="2026-12-05T15:43:57.020880126Z" level=info msg="Start event monitor"
+time="2026-12-05T15:43:57.020892325Z" level=info msg="Start cni network conf syncer for default"
+time="2026-12-05T15:43:57.020898053Z" level=info msg="Start streaming server"
+time="2026-12-05T15:43:57.020904603Z" level=info msg="Registered namespace \"k8s.io\" with NRI"
+time="2026-12-05T15:43:57.020910482Z" level=info msg="runtime interface starting up..."
+time="2026-12-05T15:43:57.020915119Z" level=info msg="starting plugins..."
+time="2026-12-05T15:43:57.020922400Z" level=info msg="Synchronizing NRI (plugin) with current runtime state"
+time="2026-12-05T15:43:57.024555121Z" level=info msg="loading plugin" id=io.containerd.server.v1.grpc-tcp type=io.containerd.server.v1
+time="2026-12-05T15:43:57.024576403Z" level=info msg="skip loading plugin" error="skip plugin" id=io.containerd.server.v1.grpc-tcp type=io.containerd.server.v1
+time="2026-12-05T15:43:57.024582662Z" level=info msg="loading plugin" id=io.containerd.http.v1.pprof type=io.containerd.http.v1
+time="2026-12-05T15:43:57.024619228Z" level=info msg="loading plugin" id=io.containerd.server.v1.debug type=io.containerd.server.v1
+time="2026-12-05T15:43:57.024624706Z" level=info msg="skip loading plugin" error="skip plugin" id=io.containerd.server.v1.debug type=io.containerd.server.v1
+time="2026-12-05T15:43:57.024688703Z" level=info msg=serving... address=/run/lab/rt/containerd.sock.ttrpc
+time="2026-12-05T15:43:57.024699509Z" level=info msg="starting GRPC server" address=/run/lab/rt/containerd.sock gid=0 uid=0
+time="2026-12-05T15:43:57.024729034Z" level=info msg=serving... address=/run/lab/rt/containerd.sock
+time="2026-12-05T15:43:57.024741273Z" level=info msg="containerd successfully booted in 0.017681s"
+time="2026-12-05T15:43:57.702019112Z" level=info msg="RunPodSandbox for name:\"probe-runnervm5g69j\"  uid:\"2e53670289e326edddb25a0066f08e1d\"  namespace:\"default\""
+time="2026-12-05T15:43:58.128897992Z" level=info msg="ImageCreate event name:\"registry.k8s.io/pause:3.10\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:43:58.129104741Z" level=info msg="stop pulling image registry.k8s.io/pause:3.10: active requests=0, bytes read=0"
+time="2026-12-05T15:43:58.129536392Z" level=info msg="ImageCreate event name:\"sha256:873ed75102791e5b0b8a7fcd41606c92fcec98d56d05ead4ac5131650004c136\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:43:58.130348662Z" level=info msg="ImageCreate event name:\"registry.k8s.io/pause@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:43:58.130664066Z" level=info msg="Pulled image \"registry.k8s.io/pause:3.10\" with image id \"sha256:873ed75102791e5b0b8a7fcd41606c92fcec98d56d05ead4ac5131650004c136\", repo tag \"registry.k8s.io/pause:3.10\", repo digest \"registry.k8s.io/pause@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a\", size \"320368\" in 427.11239ms"
+time="2026-12-05T15:43:58.141192880Z" level=info msg="connecting to shim 8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64" address="unix:///run/containerd/s/149cdd39ae1b3395550e88d3e80a051e81312ebf247a37d694d4cee6e367370c" namespace=k8s.io protocol=ttrpc version=3
+time="2026-12-05T15:43:58.197374250Z" level=info msg="RunPodSandbox for name:\"probe-runnervm5g69j\"  uid:\"2e53670289e326edddb25a0066f08e1d\"  namespace:\"default\" returns sandbox id \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\""
+time="2026-12-05T15:43:58.201151235Z" level=info msg="CreateContainer within sandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" for container name:\"pause\""
+time="2026-12-05T15:43:58.205710780Z" level=info msg="CreateContainer within sandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" for name:\"pause\" returns container id \"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\""
+time="2026-12-05T15:43:58.206099361Z" level=info msg="StartContainer for \"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\""
+time="2026-12-05T15:43:58.206648405Z" level=info msg="connecting to shim 44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842" address="unix:///run/containerd/s/149cdd39ae1b3395550e88d3e80a051e81312ebf247a37d694d4cee6e367370c" protocol=ttrpc version=3
+time="2026-12-05T15:43:58.239716410Z" level=info msg="StartContainer for \"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\" returns successfully"
+time="2026-12-05T15:44:01.685693212Z" level=info msg="StopPodSandbox for \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\""
+time="2026-12-05T15:44:01.686030005Z" level=info msg="Kill container \"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\""
+time="2026-12-05T15:44:01.692481755Z" level=info msg="received container exit event container_id:\"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\"  id:\"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\"  pid:33914  exit_status:137  exited_at:{seconds:1796485441  nanos:692143816}"
+time="2026-12-05T15:44:04.114628103Z" level=info msg="shim disconnected" id=44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842
+time="2026-12-05T15:44:04.114665030Z" level=info msg="cleaning up after shim disconnected" id=44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842
+time="2026-12-05T15:44:04.114675425Z" level=info msg="cleaning up dead shim" id=44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842
+time="2026-12-05T15:44:04.130118070Z" level=info msg="received sandbox exit event container_id:\"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\"  id:\"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\"  exit_status:137  exited_at:{seconds:1796485444  nanos:129895031}" monitor_name=podsandbox
+time="2026-12-05T15:44:04.144736388Z" level=info msg="shim disconnected" id=8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64 namespace=k8s.io
+time="2026-12-05T15:44:04.144769038Z" level=info msg="cleaning up after shim disconnected" id=8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64 namespace=k8s.io
+time="2026-12-05T15:44:04.144777510Z" level=info msg="cleaning up dead shim" id=8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64 namespace=k8s.io
+time="2026-12-05T15:44:04.152896913Z" level=info msg="received sandbox container exit event sandbox_id:\"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\"  exit_status:137  exited_at:{seconds:1796485444  nanos:129895031}" monitor_name=criService
+time="2026-12-05T15:44:04.153409276Z" level=info msg="TearDown network for sandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" successfully"
+time="2026-12-05T15:44:04.153436297Z" level=info msg="StopPodSandbox for \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" returns successfully"
+time="2026-12-05T15:44:04.166199622Z" level=info msg="RemovePodSandbox for \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\""
+time="2026-12-05T15:44:04.166242117Z" level=info msg="Forcibly stopping sandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\""
+time="2026-12-05T15:44:04.166278712Z" level=info msg="Container to stop \"44eb15dd5283fb0ebd8b230cf49677124e6ad1ab1780e053b3906ca60e7cf842\" must be in running or unknown state, current state \"CONTAINER_EXITED\""
+time="2026-12-05T15:44:04.166476172Z" level=info msg="TearDown network for sandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" successfully"
+time="2026-12-05T15:44:04.169252689Z" level=info msg="Ensure that sandbox 8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64 in task-service has been cleanup successfully"
+time="2026-12-05T15:44:04.170122981Z" level=info msg="RemovePodSandbox \"8775ebfa581af3aa394b9b1b1bfaa03593130af9d208cfb6f75bc27b99bcba64\" returns successfully"
+time="2026-12-05T15:44:04.172196951Z" level=info msg="Stop CRI service"
+time="2026-12-05T15:44:04.172320679Z" level=info msg="Stop CRI service"
+time="2026-12-05T15:44:04.172370250Z" level=info msg="Event monitor stopped"
+time="2026-12-05T15:44:04.172381287Z" level=info msg="Stream server stopped"

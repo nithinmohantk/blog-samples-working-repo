@@ -1,0 +1,3 @@
+time="2026-12-05T15:37:51Z" level=warning msg="Config \"/etc/crictl.yaml\" does not exist, trying next: \"/var/lib/lab/dl/crictl.yaml\""
+E1205 15:37:51.382809    4623 remote_runtime.go:1359] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+time="2026-12-05T15:37:51Z" level=error msg="get runtime config: call RuntimeConfig RPC: rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"

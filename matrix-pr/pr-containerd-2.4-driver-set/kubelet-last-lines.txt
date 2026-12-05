@@ -1,0 +1,5 @@
+I1205 15:43:55.933550   33709 flags.go:64] FLAG: --vmodule=""
+I1205 15:43:55.933553   33709 flags.go:64] FLAG: --volume-plugin-dir="/usr/libexec/kubernetes/kubelet-plugins/volume/exec/"
+I1205 15:43:55.933556   33709 flags.go:64] FLAG: --volume-stats-agg-period="1m0s"
+I1205 15:43:55.933671   33709 feature_gate.go:477] "Updated" featureGates={}
+E1205 15:43:55.933752   33709 run.go:72] "command failed" err="failed to validate kubelet configuration, error: invalid configuration: cgroupDriver (--cgroup-driver) must be empty unless the LegacyCgroupDriverFallback feature gate is enabled, path: &TypeMeta{Kind:,APIVersion:,}"

@@ -1,0 +1,474 @@
+I1205 15:37:51.414961    4635 server.go:260] "Effective KubeletConfiguration" config=<
+	address: 127.0.0.1
+	apiVersion: kubelet.config.k8s.io/v1beta1
+	authentication:
+	  anonymous:
+	    enabled: true
+	  webhook:
+	    cacheTTL: 2m0s
+	    enabled: false
+	  x509: {}
+	authorization:
+	  mode: AlwaysAllow
+	  webhook:
+	    cacheAuthorizedTTL: 5m0s
+	    cacheUnauthorizedTTL: 30s
+	cgroupDriver: cgroupfs
+	cgroupsPerQOS: true
+	clientCertificateKeyAlgorithm: ECDSA-P256
+	configMapAndSecretChangeDetectionStrategy: Watch
+	containerLogMaxFiles: 5
+	containerLogMaxSize: 10Mi
+	containerLogMaxWorkers: 1
+	containerLogMonitorInterval: 10s
+	containerRuntimeEndpoint: unix:///run/lab/rt/containerd.sock
+	contentType: application/vnd.kubernetes.protobuf
+	cpuCFSQuota: true
+	cpuCFSQuotaPeriod: 100ms
+	cpuManagerPolicy: none
+	cpuManagerReconcilePeriod: 10s
+	crashLoopBackOff:
+	  maxContainerRestartPeriod: 5m0s
+	enableControllerAttachDetach: true
+	enableDebugFlagsHandler: true
+	enableDebuggingHandlers: true
+	enableProfilingHandler: true
+	enableServer: true
+	enableSystemLogHandler: true
+	enableSystemLogQuery: false
+	enforceNodeAllocatable:
+	- pods
+	eventBurst: 100
+	eventRecordQPS: 50
+	evictionHard:
+	  imagefs.available: 15%
+	  imagefs.inodesFree: 5%
+	  memory.available: 100Mi
+	  nodefs.available: 10%
+	  nodefs.inodesFree: 5%
+	evictionPressureTransitionPeriod: 5m0s
+	failCgroupV1: true
+	failSwapOn: false
+	fileCheckFrequency: 20s
+	hairpinMode: promiscuous-bridge
+	healthzBindAddress: 127.0.0.1
+	healthzPort: 10248
+	httpCheckFrequency: 20s
+	imageGCHighThresholdPercent: 85
+	imageGCLowThresholdPercent: 80
+	imageMaximumGCAge: 0s
+	imageMinimumGCAge: 2m0s
+	imagePullCredentialsVerificationPolicy: NeverVerifyPreloadedImages
+	iptablesDropBit: 15
+	iptablesMasqueradeBit: 14
+	kind: KubeletConfiguration
+	kubeAPIBurst: 100
+	kubeAPIQPS: 50
+	localStorageCapacityIsolation: true
+	logging:
+	  flushFrequency: 5s
+	  format: text
+	  options:
+	    json:
+	      infoBufferSize: "0"
+	    text:
+	      infoBufferSize: "0"
+	  verbosity: 2
+	makeIPTablesUtilChains: true
+	maxOpenFiles: 1000000
+	maxPods: 110
+	memoryManagerPolicy: None
+	memoryReservationPolicy: None
+	memorySwap: {}
+	mergeDefaultEvictionSettings: false
+	nodeLeaseDurationSeconds: 40
+	nodeStatusMaxImages: 50
+	nodeStatusReportFrequency: 5m0s
+	nodeStatusUpdateFrequency: 10s
+	oomScoreAdj: -999
+	podLogsDir: /var/log/pods
+	podPidsLimit: -1
+	port: 10250
+	registerNode: true
+	registryBurst: 10
+	registryPullQPS: 5
+	resolvConf: /etc/resolv.conf
+	runtimeRequestTimeout: 2m0s
+	seccompDefault: false
+	serializeImagePulls: true
+	serverCertificateKeyAlgorithm: ECDSA-P256
+	shutdownGracePeriod: 0s
+	shutdownGracePeriodCriticalPods: 0s
+	staticPodPath: /var/lib/lab/manifests
+	streamingConnectionIdleTimeout: 4h0m0s
+	syncFrequency: 1m0s
+	topologyManagerPolicy: none
+	topologyManagerScope: container
+	volumePluginDir: /usr/libexec/kubernetes/kubelet-plugins/volume/exec/
+	volumeStatsAggPeriod: 1m0s
+ >
+I1205 15:37:51.415093    4635 flags.go:64] FLAG: --address="0.0.0.0"
+I1205 15:37:51.415102    4635 flags.go:64] FLAG: --allowed-unsafe-sysctls="[]"
+I1205 15:37:51.415109    4635 flags.go:64] FLAG: --anonymous-auth="true"
+I1205 15:37:51.415117    4635 flags.go:64] FLAG: --authentication-token-webhook="false"
+I1205 15:37:51.415120    4635 flags.go:64] FLAG: --authentication-token-webhook-cache-ttl="2m0s"
+I1205 15:37:51.415125    4635 flags.go:64] FLAG: --authorization-mode="AlwaysAllow"
+I1205 15:37:51.415129    4635 flags.go:64] FLAG: --authorization-webhook-cache-authorized-ttl="5m0s"
+I1205 15:37:51.415132    4635 flags.go:64] FLAG: --authorization-webhook-cache-unauthorized-ttl="30s"
+I1205 15:37:51.415135    4635 flags.go:64] FLAG: --bootstrap-kubeconfig=""
+I1205 15:37:51.415137    4635 flags.go:64] FLAG: --cert-dir="/var/lib/lab/kubelet/pki"
+I1205 15:37:51.415142    4635 flags.go:64] FLAG: --cgroup-driver="cgroupfs"
+I1205 15:37:51.415145    4635 flags.go:64] FLAG: --cgroup-root=""
+I1205 15:37:51.415151    4635 flags.go:64] FLAG: --cgroups-per-qos="true"
+I1205 15:37:51.415155    4635 flags.go:64] FLAG: --client-ca-file=""
+I1205 15:37:51.415158    4635 flags.go:64] FLAG: --cloud-provider=""
+I1205 15:37:51.415167    4635 flags.go:64] FLAG: --cluster-dns="[]"
+I1205 15:37:51.415174    4635 flags.go:64] FLAG: --cluster-domain=""
+I1205 15:37:51.415178    4635 flags.go:64] FLAG: --config="/home/runner/work/blog-samples-working-repo/blog-samples-working-repo/out/matrix-rc/containerd-1.7-unset/kubelet-config.yaml"
+I1205 15:37:51.415183    4635 flags.go:64] FLAG: --config-dir=""
+I1205 15:37:51.415186    4635 flags.go:64] FLAG: --container-log-max-files="5"
+I1205 15:37:51.415191    4635 flags.go:64] FLAG: --container-log-max-size="10Mi"
+I1205 15:37:51.415198    4635 flags.go:64] FLAG: --container-runtime-endpoint="unix:///run/containerd/containerd.sock"
+I1205 15:37:51.415202    4635 flags.go:64] FLAG: --contention-profiling="false"
+I1205 15:37:51.415206    4635 flags.go:64] FLAG: --cpu-cfs-quota="true"
+I1205 15:37:51.415209    4635 flags.go:64] FLAG: --cpu-cfs-quota-period="100ms"
+I1205 15:37:51.415212    4635 flags.go:64] FLAG: --cpu-manager-policy="none"
+I1205 15:37:51.415214    4635 flags.go:64] FLAG: --cpu-manager-policy-options=""
+I1205 15:37:51.415224    4635 flags.go:64] FLAG: --cpu-manager-reconcile-period="10s"
+I1205 15:37:51.415226    4635 flags.go:64] FLAG: --enable-controller-attach-detach="true"
+I1205 15:37:51.415229    4635 flags.go:64] FLAG: --enable-debugging-handlers="true"
+I1205 15:37:51.415231    4635 flags.go:64] FLAG: --enable-server="true"
+I1205 15:37:51.415234    4635 flags.go:64] FLAG: --enforce-node-allocatable="[pods]"
+I1205 15:37:51.415245    4635 flags.go:64] FLAG: --event-burst="100"
+I1205 15:37:51.415248    4635 flags.go:64] FLAG: --event-qps="50"
+I1205 15:37:51.415261    4635 flags.go:64] FLAG: --eviction-hard=""
+I1205 15:37:51.415270    4635 flags.go:64] FLAG: --eviction-max-pod-grace-period="0"
+I1205 15:37:51.415274    4635 flags.go:64] FLAG: --eviction-minimum-reclaim=""
+I1205 15:37:51.415278    4635 flags.go:64] FLAG: --eviction-pressure-transition-period="5m0s"
+I1205 15:37:51.415284    4635 flags.go:64] FLAG: --eviction-soft=""
+I1205 15:37:51.415288    4635 flags.go:64] FLAG: --eviction-soft-grace-period=""
+I1205 15:37:51.415292    4635 flags.go:64] FLAG: --exit-on-lock-contention="false"
+I1205 15:37:51.415301    4635 flags.go:64] FLAG: --experimental-allocatable-ignore-eviction="false"
+I1205 15:37:51.415314    4635 flags.go:64] FLAG: --experimental-mounter-path=""
+I1205 15:37:51.415319    4635 flags.go:64] FLAG: --fail-cgroupv1="true"
+I1205 15:37:51.415323    4635 flags.go:64] FLAG: --fail-swap-on="true"
+I1205 15:37:51.415327    4635 flags.go:64] FLAG: --feature-gates=""
+I1205 15:37:51.415332    4635 flags.go:64] FLAG: --file-check-frequency="20s"
+I1205 15:37:51.415337    4635 flags.go:64] FLAG: --hairpin-mode="promiscuous-bridge"
+I1205 15:37:51.415340    4635 flags.go:64] FLAG: --healthz-bind-address="127.0.0.1"
+I1205 15:37:51.415344    4635 flags.go:64] FLAG: --healthz-port="10248"
+I1205 15:37:51.415357    4635 flags.go:64] FLAG: --help="false"
+I1205 15:37:51.415360    4635 flags.go:64] FLAG: --hostname-override=""
+I1205 15:37:51.415368    4635 flags.go:64] FLAG: --housekeeping-interval="10s"
+I1205 15:37:51.415372    4635 flags.go:64] FLAG: --http-check-frequency="20s"
+I1205 15:37:51.415376    4635 flags.go:64] FLAG: --image-credential-provider-bin-dir=""
+I1205 15:37:51.415380    4635 flags.go:64] FLAG: --image-credential-provider-config=""
+I1205 15:37:51.415383    4635 flags.go:64] FLAG: --image-gc-high-threshold="85"
+I1205 15:37:51.415387    4635 flags.go:64] FLAG: --image-gc-low-threshold="80"
+I1205 15:37:51.415390    4635 flags.go:64] FLAG: --image-service-endpoint=""
+I1205 15:37:51.415394    4635 flags.go:64] FLAG: --kernel-memcg-notification="false"
+I1205 15:37:51.415405    4635 flags.go:64] FLAG: --kube-api-burst="100"
+I1205 15:37:51.415411    4635 flags.go:64] FLAG: --kube-api-content-type="application/vnd.kubernetes.protobuf"
+I1205 15:37:51.415416    4635 flags.go:64] FLAG: --kube-api-qps="50"
+I1205 15:37:51.415435    4635 flags.go:64] FLAG: --kube-reserved=""
+I1205 15:37:51.415454    4635 flags.go:64] FLAG: --kube-reserved-cgroup=""
+I1205 15:37:51.415506    4635 flags.go:64] FLAG: --kubeconfig=""
+I1205 15:37:51.415530    4635 flags.go:64] FLAG: --kubelet-cgroups=""
+I1205 15:37:51.415537    4635 flags.go:64] FLAG: --local-storage-capacity-isolation="true"
+I1205 15:37:51.415541    4635 flags.go:64] FLAG: --lock-file=""
+I1205 15:37:51.415544    4635 flags.go:64] FLAG: --log-flush-frequency="5s"
+I1205 15:37:51.415546    4635 flags.go:64] FLAG: --log-json-info-buffer-size="0"
+I1205 15:37:51.415558    4635 flags.go:64] FLAG: --log-json-split-stream="false"
+I1205 15:37:51.415560    4635 flags.go:64] FLAG: --log-text-info-buffer-size="0"
+I1205 15:37:51.415563    4635 flags.go:64] FLAG: --log-text-split-stream="false"
+I1205 15:37:51.415565    4635 flags.go:64] FLAG: --logging-format="text"
+I1205 15:37:51.415567    4635 flags.go:64] FLAG: --make-iptables-util-chains="true"
+I1205 15:37:51.415570    4635 flags.go:64] FLAG: --manifest-url=""
+I1205 15:37:51.415572    4635 flags.go:64] FLAG: --manifest-url-header=""
+I1205 15:37:51.415576    4635 flags.go:64] FLAG: --max-open-files="1000000"
+I1205 15:37:51.415579    4635 flags.go:64] FLAG: --max-pods="110"
+I1205 15:37:51.415582    4635 flags.go:64] FLAG: --maximum-dead-containers="-1"
+I1205 15:37:51.415584    4635 flags.go:64] FLAG: --maximum-dead-containers-per-container="1"
+I1205 15:37:51.415587    4635 flags.go:64] FLAG: --memory-manager-policy="None"
+I1205 15:37:51.415592    4635 flags.go:64] FLAG: --minimum-container-ttl-duration="0s"
+I1205 15:37:51.415596    4635 flags.go:64] FLAG: --minimum-image-ttl-duration="2m0s"
+I1205 15:37:51.415599    4635 flags.go:64] FLAG: --node-ip=""
+I1205 15:37:51.415602    4635 flags.go:64] FLAG: --node-labels=""
+I1205 15:37:51.415607    4635 flags.go:64] FLAG: --node-status-max-images="50"
+I1205 15:37:51.415609    4635 flags.go:64] FLAG: --node-status-update-frequency="10s"
+I1205 15:37:51.415612    4635 flags.go:64] FLAG: --oom-score-adj="-999"
+I1205 15:37:51.415615    4635 flags.go:64] FLAG: --pod-cidr=""
+I1205 15:37:51.415617    4635 flags.go:64] FLAG: --pod-manifest-path=""
+I1205 15:37:51.415619    4635 flags.go:64] FLAG: --pod-max-pids="-1"
+I1205 15:37:51.415622    4635 flags.go:64] FLAG: --pods-per-core="0"
+I1205 15:37:51.415624    4635 flags.go:64] FLAG: --port="10250"
+I1205 15:37:51.415627    4635 flags.go:64] FLAG: --protect-kernel-defaults="false"
+I1205 15:37:51.415629    4635 flags.go:64] FLAG: --provider-id=""
+I1205 15:37:51.415631    4635 flags.go:64] FLAG: --qos-reserved=""
+I1205 15:37:51.415634    4635 flags.go:64] FLAG: --read-only-port="10255"
+I1205 15:37:51.415636    4635 flags.go:64] FLAG: --register-node="true"
+I1205 15:37:51.415639    4635 flags.go:64] FLAG: --register-with-taints=""
+I1205 15:37:51.415642    4635 flags.go:64] FLAG: --registry-burst="10"
+I1205 15:37:51.415644    4635 flags.go:64] FLAG: --registry-qps="5"
+I1205 15:37:51.415647    4635 flags.go:64] FLAG: --reserved-cpus=""
+I1205 15:37:51.415649    4635 flags.go:64] FLAG: --reserved-memory=""
+I1205 15:37:51.415652    4635 flags.go:64] FLAG: --resolv-conf="/etc/resolv.conf"
+I1205 15:37:51.415655    4635 flags.go:64] FLAG: --root-dir="/var/lib/lab/kubelet"
+I1205 15:37:51.415657    4635 flags.go:64] FLAG: --rotate-certificates="false"
+I1205 15:37:51.415660    4635 flags.go:64] FLAG: --rotate-server-certificates="false"
+I1205 15:37:51.415662    4635 flags.go:64] FLAG: --runonce="false"
+I1205 15:37:51.415664    4635 flags.go:64] FLAG: --runtime-cgroups=""
+I1205 15:37:51.415666    4635 flags.go:64] FLAG: --runtime-request-timeout="2m0s"
+I1205 15:37:51.415669    4635 flags.go:64] FLAG: --seccomp-default="false"
+I1205 15:37:51.415671    4635 flags.go:64] FLAG: --serialize-image-pulls="true"
+I1205 15:37:51.415674    4635 flags.go:64] FLAG: --streaming-connection-idle-timeout="4h0m0s"
+I1205 15:37:51.415676    4635 flags.go:64] FLAG: --sync-frequency="1m0s"
+I1205 15:37:51.415679    4635 flags.go:64] FLAG: --system-cgroups=""
+I1205 15:37:51.415681    4635 flags.go:64] FLAG: --system-reserved=""
+I1205 15:37:51.415683    4635 flags.go:64] FLAG: --system-reserved-cgroup=""
+I1205 15:37:51.415686    4635 flags.go:64] FLAG: --tls-cert-file=""
+I1205 15:37:51.415691    4635 flags.go:64] FLAG: --tls-cipher-suites="[]"
+I1205 15:37:51.415695    4635 flags.go:64] FLAG: --tls-min-version=""
+I1205 15:37:51.415697    4635 flags.go:64] FLAG: --tls-private-key-file=""
+I1205 15:37:51.415700    4635 flags.go:64] FLAG: --topology-manager-policy="none"
+I1205 15:37:51.415702    4635 flags.go:64] FLAG: --topology-manager-policy-options=""
+I1205 15:37:51.415704    4635 flags.go:64] FLAG: --topology-manager-scope="container"
+I1205 15:37:51.415707    4635 flags.go:64] FLAG: --v="2"
+I1205 15:37:51.415711    4635 flags.go:64] FLAG: --version="false"
+I1205 15:37:51.415714    4635 flags.go:64] FLAG: --vmodule=""
+I1205 15:37:51.415717    4635 flags.go:64] FLAG: --volume-plugin-dir="/usr/libexec/kubernetes/kubelet-plugins/volume/exec/"
+I1205 15:37:51.415720    4635 flags.go:64] FLAG: --volume-stats-agg-period="1m0s"
+I1205 15:37:51.415842    4635 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:51.419850    4635 server.go:548] "Kubelet version" kubeletVersion="v1.38.0-rc.0"
+I1205 15:37:51.419867    4635 server.go:550] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+I1205 15:37:51.419886    4635 watchdog_linux.go:94] "Systemd watchdog is not enabled"
+I1205 15:37:51.419889    4635 watchdog_linux.go:137] "Systemd watchdog is not enabled or the interval is invalid, so health checking will not be started."
+I1205 15:37:51.419945    4635 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:51.420078    4635 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:51.420176    4635 server.go:744] "Standalone mode, no API client"
+I1205 15:37:51.422114    4635 remote_runtime.go:260] "Validated CRI v1 runtime API"
+I1205 15:37:51.422922    4635 remote_image.go:225] "Validated CRI v1 image API"
+E1205 15:37:51.423102    4635 remote_runtime.go:1380] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+I1205 15:37:51.423126    4635 server.go:1514] "CRI implementation should be updated to support RuntimeConfig. Falling back to using cgroupDriver from kubelet config."
+I1205 15:37:51.423502    4635 fs.go:119] Filesystem UUIDs: map[3312e900-936e-4190-941c-35a3a1610664:/dev/nvme0n1p13 5353-05B6:/dev/nvme0n1p15 e35d8284-eb05-4a00-98b3-487a131894eb:/dev/nvme0n1p1]
+I1205 15:37:51.423540    4635 fs.go:120] Filesystem partitions: map[/dev/nvme0n1p13:{mountpoint:/boot major:259 minor:2 fsType:ext4 blockSize:0} /dev/nvme0n1p15:{mountpoint:/boot/efi major:259 minor:4 fsType:vfat blockSize:0} /dev/root:{mountpoint:/ major:259 minor:1 fsType:ext4 blockSize:0} /dev/shm:{mountpoint:/dev/shm major:0 minor:27 fsType:tmpfs blockSize:0} /run:{mountpoint:/run major:0 minor:29 fsType:tmpfs blockSize:0} /run/credentials/getty@tty1.service:{mountpoint:/run/credentials/getty@tty1.service major:0 minor:56 fsType:tmpfs blockSize:0} /run/credentials/serial-getty@ttyS0.service:{mountpoint:/run/credentials/serial-getty@ttyS0.service major:0 minor:55 fsType:tmpfs blockSize:0} /run/credentials/systemd-journald.service:{mountpoint:/run/credentials/systemd-journald.service major:0 minor:36 fsType:tmpfs blockSize:0} /run/credentials/systemd-networkd.service:{mountpoint:/run/credentials/systemd-networkd.service major:0 minor:45 fsType:tmpfs blockSize:0} /run/credentials/systemd-resolved.service:{mountpoint:/run/credentials/systemd-resolved.service major:0 minor:39 fsType:tmpfs blockSize:0} /run/user/1001:{mountpoint:/run/user/1001 major:0 minor:53 fsType:tmpfs blockSize:0}]
+I1205 15:37:51.426086    4635 manager.go:229] Machine: {Timestamp:2026-12-05 15:37:51.425887302 +0000 UTC m=+0.030912230 CPUVendorID:AuthenticAMD NumCores:4 NumPhysicalCores:2 NumSockets:1 NumBooks:0 NumDrawers:0 CpuFrequency:3693712 MemoryCapacity:16759431168 SwapCapacity:3221221376 MemoryByType:map[] NVMInfo:{MemoryModeCapacity:0 AppDirectModeCapacity:0 AvgPowerBudget:0} HugePages:[{PageSize:1048576 NumPages:0} {PageSize:2048 NumPages:0}] MachineID:88bf76acbc8c4b1db5b59f7a17812259 SystemUUID:17339626-6b62-4321-b623-2f6ab4543343 BootID:ab8785e4-38b7-466c-b61f-92debacf46f0 Filesystems:[{Device:/dev/shm DeviceMajor:0 DeviceMinor:27 Capacity:8379715584 Type:vfs Inodes:2045829 HasInodes:true} {Device:/run DeviceMajor:0 DeviceMinor:29 Capacity:3351887872 Type:vfs Inodes:819200 HasInodes:true} {Device:/run/credentials/systemd-journald.service DeviceMajor:0 DeviceMinor:36 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/run/credentials/systemd-resolved.service DeviceMajor:0 DeviceMinor:39 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/dev/nvme0n1p13 DeviceMajor:259 DeviceMinor:2 Capacity:1036431360 Type:vfs Inodes:65536 HasInodes:true} {Device:/run/credentials/systemd-networkd.service DeviceMajor:0 DeviceMinor:45 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/run/user/1001 DeviceMajor:0 DeviceMinor:53 Capacity:1675939840 Type:vfs Inodes:409165 HasInodes:true} {Device:/run/credentials/serial-getty@ttyS0.service DeviceMajor:0 DeviceMinor:55 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/dev/root DeviceMajor:259 DeviceMinor:1 Capacity:154993672192 Type:vfs Inodes:18690560 HasInodes:true} {Device:/dev/nvme0n1p15 DeviceMajor:259 DeviceMinor:4 Capacity:109395456 Type:vfs Inodes:0 HasInodes:true} {Device:/run/credentials/getty@tty1.service DeviceMajor:0 DeviceMinor:56 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true}] DiskMap:map[259:0:{Name:nvme0n1 Major:259 Minor:0 Size:161061273600 Scheduler:none}] NetworkDevices:[{Name:enP48616s1 MacAddress:00:22:48:c1:bc:7b Speed:100000 Mtu:1500} {Name:eth0 MacAddress:00:22:48:c1:bc:7b Speed:100000 Mtu:1500}] Topology:[{Id:0 Memory:16759431168 HugePages:[{PageSize:1048576 NumPages:0} {PageSize:2048 NumPages:0}] Cores:[{Id:0 Threads:[0 1] Caches:[{Id:0 Size:32768 Type:Data Level:1} {Id:0 Size:32768 Type:Instruction Level:1} {Id:0 Size:1048576 Type:Unified Level:2}] UncoreCaches:[] SocketID:0 BookID: DrawerID:} {Id:1 Threads:[2 3] Caches:[{Id:1 Size:32768 Type:Data Level:1} {Id:1 Size:32768 Type:Instruction Level:1} {Id:1 Size:1048576 Type:Unified Level:2}] UncoreCaches:[] SocketID:0 BookID: DrawerID:}] Caches:[{Id:0 Size:33554432 Type:Unified Level:3}] Distances:[10]}] CloudProvider:Unknown InstanceType:Unknown InstanceID:}
+I1205 15:37:51.426170    4635 manager.go:253] Version: {KernelVersion:7.0.0-1020-azure ContainerOsVersion:Ubuntu 26.04.1 LTS DockerVersion: DockerAPIVersion: CadvisorVersion: CadvisorRevision:}
+I1205 15:37:51.426207    4635 server.go:633] "No api server defined - no events will be sent to API server"
+I1205 15:37:51.426213    4635 server.go:861] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1205 15:37:51.426225    4635 server.go:921] "NoSwap is set due to memorySwapBehavior not specified" memorySwapBehavior="" FailSwapOn=false
+I1205 15:37:51.426289    4635 swap_util.go:119] "Swap is on" /proc/swaps contents=<
+	Filename				Type		Size		Used		Priority
+	/swapfile                               file		3145724		0		-1
+ >
+I1205 15:37:51.426553    4635 container_manager_linux.go:292] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1205 15:37:51.426573    4635 container_manager_linux.go:297] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"runnervm5g69j","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"cgroupfs","KubeletRootDir":"/var/lib/lab/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"memory.available","Operator":"LessThan","Value":{"Quantity":"100Mi","Percentage":0},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.1},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.inodesFree","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.15},"GracePeriod":0,"MinReclaim":null},{"Signal":"imagefs.inodesFree","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"MemoryReservationPolicy":"None","MemoryThrottlingFactor":null,"MemorySwapBehavior":"","PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2,"CgroupNsdelegate":true}
+I1205 15:37:51.426711    4635 topology_manager.go:247] "Creating topology manager with none policy"
+I1205 15:37:51.426716    4635 container_manager_linux.go:330] "Creating device plugin manager"
+I1205 15:37:51.426730    4635 manager.go:156] "Creating Device Plugin manager" path="/var/lib/kubelet/device-plugins/kubelet.sock"
+I1205 15:37:51.426743    4635 server.go:74] "Creating device plugin registration server" version="v1beta1" socket="/var/lib/kubelet/device-plugins/kubelet.sock"
+I1205 15:37:51.426755    4635 container_manager_linux.go:338] "Creating Dynamic Resource Allocation (DRA) manager"
+I1205 15:37:51.427397    4635 state_mem.go:45] "Initialized" logger="CPUManager state memory"
+I1205 15:37:51.427496    4635 server.go:1315] "Using root directory" path="/var/lib/lab/kubelet"
+I1205 15:37:51.427505    4635 kubelet.go:546] "Kubelet is running in standalone mode, will skip API server sync"
+I1205 15:37:51.427511    4635 kubelet.go:413] "Adding static pod path" path="/var/lib/lab/manifests"
+I1205 15:37:51.427551    4635 file.go:67] "Watching path" path="/var/lib/lab/manifests"
+I1205 15:37:51.427646    4635 state_mem.go:57] "Initialized new in-memory state store for pod resource information tracking"
+I1205 15:37:51.427748    4635 state_mem.go:57] "Initialized new in-memory state store for pod resource information tracking"
+I1205 15:37:51.428102    4635 kuberuntime_manager.go:328] "Container runtime initialized" containerRuntime="containerd" version="v1.7.36" apiVersion="v1"
+I1205 15:37:51.428599    4635 dynamic_serving_content.go:120] "Loaded a new cert/key pair" name="kubelet-server-cert-files::/var/lib/lab/kubelet/pki/kubelet.crt::/var/lib/lab/kubelet/pki/kubelet.key"
+I1205 15:37:51.428691    4635 kubelet.go:1073] "Not starting ClusterTrustBundle informer because we are in static kubelet mode or the ClusterTrustBundleProjection featuregate is disabled"
+I1205 15:37:51.428711    4635 kubelet.go:1101] "Not starting PodCertificateRequest manager because we are in static kubelet mode or the PodCertificateProjection feature gate is disabled"
+I1205 15:37:51.428719    4635 volume_host.go:77] "KubeClient is nil. Skip initialization of CSIDriverLister"
+I1205 15:37:51.428802    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/empty-dir"
+I1205 15:37:51.428810    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/git-repo"
+I1205 15:37:51.428816    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/host-path"
+I1205 15:37:51.428822    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/nfs"
+I1205 15:37:51.428827    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/secret"
+I1205 15:37:51.428837    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/iscsi"
+I1205 15:37:51.428843    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/downward-api"
+I1205 15:37:51.428849    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/fc"
+I1205 15:37:51.428860    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/configmap"
+I1205 15:37:51.428877    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/projected"
+I1205 15:37:51.428883    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/local-volume"
+W1205 15:37:51.428912    4635 csi_plugin.go:384] kubernetes.io/csi: kubeclient not set, assuming standalone kubelet
+W1205 15:37:51.428919    4635 csi_plugin.go:468] Skipping CSINode initialization, kubelet running in standalone mode
+I1205 15:37:51.428924    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/csi"
+I1205 15:37:51.428930    4635 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/image"
+I1205 15:37:51.431316    4635 server.go:1343] "Started kubelet"
+I1205 15:37:51.431340    4635 kubelet.go:2070] "No API server defined - no node status update will be sent"
+I1205 15:37:51.431370    4635 server.go:197] "Starting to listen" address="127.0.0.1" port=10250
+I1205 15:37:51.431531    4635 ratelimit.go:66] "Setting rate limiting for endpoint" service="podresources" qps=100 burstTokens=10
+I1205 15:37:51.431579    4635 server_v1.go:49] "podresources" method="list" useActivePods=true
+I1205 15:37:51.431647    4635 server.go:299] "Starting to serve the pods API" endpoint="unix:/var/lib/lab/kubelet/pods-api/pods-api.sock"
+I1205 15:37:51.431689    4635 server.go:268] "Starting to serve the podresources API" endpoint="unix:/var/lib/lab/kubelet/pod-resources/kubelet.sock"
+I1205 15:37:51.431885    4635 remote_image.go:276] "StreamImages not implemented, falling back to ListImages" filter="<nil>"
+I1205 15:37:51.431945    4635 remote_runtime.go:630] "StreamContainers not implemented, falling back to ListContainers" filter=""
+I1205 15:37:51.432463    4635 server.go:371] "Adding debug handlers to kubelet server"
+I1205 15:37:51.432739    4635 fs_resource_analyzer.go:74] "Starting FS ResourceAnalyzer"
+I1205 15:37:51.433158    4635 dynamic_serving_content.go:139] "Starting controller" name="kubelet-server-cert-files::/var/lib/lab/kubelet/pki/kubelet.crt::/var/lib/lab/kubelet/pki/kubelet.key"
+I1205 15:37:51.433633    4635 volume_manager.go:364] "The desired_state_of_world populator starts"
+I1205 15:37:51.433656    4635 volume_manager.go:366] "Starting Kubelet Volume Manager"
+I1205 15:37:51.433723    4635 desired_state_of_world_populator.go:154] "Desired state populator starts to run"
+I1205 15:37:51.433769    4635 reconstruct.go:150] "Volume reconstruction finished"
+I1205 15:37:51.433774    4635 reconciler.go:29] "Reconciler: start to sync state"
+I1205 15:37:51.435232    4635 cri_stats_provider.go:554] "Failed to get the info of the filesystem with mountpoint" mountpoint="/var/lib/lab/rt/io.containerd.snapshotter.v1.overlayfs" err="unable to find data in memory cache"
+E1205 15:37:51.435252    4635 kubelet.go:1903] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1205 15:37:51.435535    4635 factory.go:55] Registering systemd factory
+I1205 15:37:51.435549    4635 factory.go:222] Registration of the systemd container factory successfully
+I1205 15:37:51.435642    4635 factory.go:220] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+I1205 15:37:51.436384    4635 factory.go:148] Registering containerd factory
+I1205 15:37:51.436392    4635 factory.go:222] Registration of the containerd container factory successfully
+I1205 15:37:51.436412    4635 factory.go:105] Registering Raw factory
+I1205 15:37:51.436580    4635 manager.go:363] Starting recovery of all containers
+I1205 15:37:51.439959    4635 manager.go:368] Recovery completed
+I1205 15:37:51.441288    4635 kubelet_network_linux.go:55] "Initialized iptables rules." protocol="IPv4"
+I1205 15:37:51.443096    4635 kubelet_network_linux.go:55] "Initialized iptables rules." protocol="IPv6"
+I1205 15:37:51.443111    4635 status_manager.go:297] "Kubernetes client is nil, not starting status manager"
+I1205 15:37:51.443125    4635 kubelet.go:2915] "Starting kubelet main sync loop"
+E1205 15:37:51.443159    4635 kubelet.go:2939] "Skipping pod synchronization" err="[container runtime status check may not have completed yet, PLEG is not healthy: pleg has yet to be successful]"
+I1205 15:37:51.445293    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:51.448795    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:51.448817    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:51.448824    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:51.449583    4635 cpu_manager.go:249] "Starting" policy="none"
+I1205 15:37:51.449593    4635 cpu_manager.go:250] "Reconciling" reconcilePeriod="10s"
+I1205 15:37:51.449607    4635 state_mem.go:45] "Initialized" logger="CPUManager state checkpoint.CPUManager state memory"
+I1205 15:37:51.449614    4635 state_checkpoint.go:191] "trying to load v4 CPU manager checkpoint" logger="CPUManager state checkpoint"
+I1205 15:37:51.450260    4635 policy_none.go:51] "Start"
+I1205 15:37:51.450275    4635 memory_manager.go:213] "Starting memorymanager" policy="None"
+I1205 15:37:51.450283    4635 state_mem.go:39] "Initializing new in-memory state store" logger="Memory Manager state checkpoint"
+I1205 15:37:51.450751    4635 policy_none.go:47] "Start"
+I1205 15:37:51.451258    4635 manager.go:400] "Starting Device Plugin manager"
+E1205 15:37:51.451284    4635 manager.go:595] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+I1205 15:37:51.451292    4635 server.go:87] "Starting device plugin registration server"
+I1205 15:37:51.451407    4635 eviction_manager.go:196] "Eviction manager: starting control loop"
+I1205 15:37:51.451418    4635 container_log_manager.go:149] "Initializing container log rotate workers" workers=1 monitorPeriod="10s"
+I1205 15:37:51.451464    4635 plugin_watcher.go:53] "Plugin Watcher Start" path="/var/lib/lab/kubelet/plugins_registry"
+I1205 15:37:51.451530    4635 plugin_manager.go:119] "The desired_state_of_world populator (plugin watcher) starts"
+I1205 15:37:51.451536    4635 plugin_manager.go:121] "Starting Kubelet Plugin Manager"
+E1205 15:37:51.451996    4635 eviction_manager.go:283] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+I1205 15:37:51.452026    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:51.452374    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:51.452392    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:51.452397    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:51.543759    4635 kubelet.go:3002] "SyncLoop ADD" source="file" pods=["default/probe-runnervm5g69j"]
+I1205 15:37:51.543857    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:51.544483    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:51.544502    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:51.544509    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:51.545423    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:37:51.545462    4635 server.go:177] "Pod update broadcasted" podUID="e2720092d01a31f791536e497325b7be" type="ADDED"
+I1205 15:37:51.545577    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:51.546561    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:51.546590    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:51.546599    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:51.546614    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:37:51.547351    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:37:51.634841    4635 desired_state_of_world_populator.go:162] "Finished populating initial desired state of world"
+E1205 15:37:52.320247    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d\" instead: unknown"
+E1205 15:37:52.320329    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:37:52.320346    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:37:52.320429    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:38:01.457812    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:01.458231    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:01.458256    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:01.458267    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:05.443645    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:38:05.443859    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:05.444450    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:05.444476    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:05.444483    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:05.444515    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:38:05.444571    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:38:05.479301    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf\" instead: unknown"
+E1205 15:38:05.479357    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:05.479375    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:05.479459    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:38:11.463213    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:11.463633    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:11.463659    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:11.463671    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:19.443826    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:38:19.444009    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:19.444624    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:19.444650    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:19.444661    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:19.444682    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:38:19.444724    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:38:19.519724    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b\" instead: unknown"
+E1205 15:38:19.519776    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:19.519790    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:19.519855    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:38:21.467999    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:21.468434    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:21.468464    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:21.468476    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:31.473089    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:31.473545    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:31.473577    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:31.473586    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:34.443444    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:38:34.443653    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:34.444252    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:34.444277    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:34.444284    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:34.444315    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:38:34.444348    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:38:34.480372    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959\" instead: unknown"
+E1205 15:38:34.480438    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:34.480453    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:34.480533    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:38:41.478479    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:41.478983    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:41.479008    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:41.479015    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:49.443735    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:38:49.443901    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:49.444500    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:49.444543    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:49.444555    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:38:49.444575    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:38:49.444612    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:38:49.479370    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab\" instead: unknown"
+E1205 15:38:49.479429    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:49.479445    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:38:49.479510    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:38:51.484326    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:38:51.484795    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:38:51.484822    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:38:51.484829    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:39:01.489252    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:39:01.489918    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:39:01.489947    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:39:01.489953    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:39:02.443626    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:39:02.443820    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:39:02.444401    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:39:02.444423    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:39:02.444430    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:39:02.444448    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:39:02.444488    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:39:02.487850    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825\" instead: unknown"
+E1205 15:39:02.487920    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:39:02.487961    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:39:02.488027    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:39:11.495190    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:39:11.495879    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:39:11.495914    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:39:11.495925    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:39:14.443575    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:39:14.443780    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:39:14.444359    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:39:14.444387    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:39:14.444397    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:39:14.444418    4635 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:39:14.444448    4635 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+E1205 15:39:14.479151    4635 remote_runtime.go:326] "RunPodSandbox from runtime service failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02\" instead: unknown"
+E1205 15:39:14.479222    4635 kuberuntime_sandbox.go:75] "Failed to create sandbox for pod" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:39:14.479237    4635 kuberuntime_manager.go:2544] "CreatePodSandbox for pod failed" err="rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02\" instead: unknown" pod="default/probe-runnervm5g69j"
+E1205 15:39:14.479307    4635 pod_workers.go:1379] "Error syncing pod, skipping" err="failed to \"CreatePodSandbox\" for \"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\" with CreatePodSandboxError: \"Failed to create sandbox for pod \\\"probe-runnervm5g69j_default(e2720092d01a31f791536e497325b7be)\\\": rpc error: code = Unknown desc = failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \\\"slice:prefix:name\\\" for systemd cgroups, got \\\"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02\\\" instead: unknown\"" pod="default/probe-runnervm5g69j" podUID="e2720092d01a31f791536e497325b7be"
+I1205 15:39:21.500747    4635 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:39:21.501392    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:39:21.501415    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:39:21.501422    4635 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"

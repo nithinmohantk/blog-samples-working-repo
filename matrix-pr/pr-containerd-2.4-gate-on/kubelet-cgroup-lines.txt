@@ -1,0 +1,12 @@
+I1205 15:44:11.222051   34555 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:11.222422   34555 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+	cgroupDriver: cgroupfs
+	  LegacyCgroupDriverFallback: true
+I1205 15:44:11.224312   34555 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:11.224349   34555 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+I1205 15:44:11.228861   34555 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:11.228886   34555 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+I1205 15:44:11.228975   34555 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:11.228993   34555 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+I1205 15:44:11.232571   34555 server.go:1520] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="systemd"
+I1205 15:44:11.236625   34555 container_manager_linux.go:287] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"runnervm5g69j","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"systemd","KubeletRootDir":"/var/lib/lab/kubelet","ProtectKernelDefaul

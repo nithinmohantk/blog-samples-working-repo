@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "metadata": {
+    "name": "cg-new-control-plane"
+   },
+   "status": {
+    "nodeInfo": {
+     "kubeletVersion": "v1.37.0",
+     "containerRuntimeVersion": "containerd://2.3.4"
+    }
+   }
+  }
+ ]
+}

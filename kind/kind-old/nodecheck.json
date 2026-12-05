@@ -1,0 +1,11 @@
+[
+ {
+  "node": "cg-old-control-plane",
+  "kubelet": "v1.32.0",
+  "runtime": "containerd://1.7.24",
+  "cgroup_driver": "systemd",
+  "metric": "absent",
+  "verdict": "LIKELY-FALLBACK",
+  "reason": "kubelet v1.32.0 asks the runtime but has no fallback metric (added in v1.34); containerd before 2.0 does not answer RuntimeConfig"
+ }
+]

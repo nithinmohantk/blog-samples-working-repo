@@ -1,0 +1,7 @@
+7.0.0-1020-azure
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+cgroup: cgroup2fs
+Kubernetes v1.38.0-rc.0
+crictl version v1.37.0
+runc version 1.5.3
+docker 29.4.2

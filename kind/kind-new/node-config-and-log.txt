@@ -1,0 +1,16 @@
+/var/lib/kubelet/config.yaml:15:cgroupDriver: systemd
+/var/lib/kubelet/config.yaml-16-cgroupRoot: /kubelet
+/var/lib/kubelet/config.yaml-17-clusterDNS:
+/var/lib/kubelet/config.yaml-18-- 10.96.0.10
+--
+/etc/containerd/config.toml:24:    SystemdCgroup = true
+/etc/containerd/config.toml-25-
+/etc/containerd/config.toml-26-# Setup a runtime with the magic name ("test-handler") used for Kubernetes
+/etc/containerd/config.toml-27-# runtime class tests ...
+--
+/etc/containerd/config.toml:33:    SystemdCgroup = true
+/etc/containerd/config.toml-34-
+/etc/containerd/config.toml-35-[plugins."io.containerd.grpc.v1.cri"]
+/etc/containerd/config.toml-36-  # use fixed sandbox image
+Dec 05 15:40:30 cg-new-control-plane kubelet[243]: I1205 15:40:30.908009     243 server.go:1502] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="systemd"
+Dec 05 15:40:36 cg-new-control-plane kubelet[747]: I1205 15:40:36.289272     747 server.go:1502] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="systemd"

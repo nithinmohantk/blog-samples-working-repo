@@ -1,0 +1,5 @@
+time="2026-12-05T15:39:51Z" level=warning msg="Config \"/etc/crictl.yaml\" does not exist, trying next: \"/var/lib/lab/dl/crictl.yaml\""
+Version:  0.1.0
+RuntimeName:  cri-o
+RuntimeVersion:  1.37.5
+RuntimeApiVersion:  v1

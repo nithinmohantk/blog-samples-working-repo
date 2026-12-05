@@ -1,0 +1,378 @@
+I1205 15:37:46.524435    4318 server.go:260] "Effective KubeletConfiguration" config=<
+	address: 127.0.0.1
+	apiVersion: kubelet.config.k8s.io/v1beta1
+	authentication:
+	  anonymous:
+	    enabled: true
+	  webhook:
+	    cacheTTL: 2m0s
+	    enabled: false
+	  x509: {}
+	authorization:
+	  mode: AlwaysAllow
+	  webhook:
+	    cacheAuthorizedTTL: 5m0s
+	    cacheUnauthorizedTTL: 30s
+	cgroupDriver: systemd
+	cgroupsPerQOS: true
+	clientCertificateKeyAlgorithm: ECDSA-P256
+	configMapAndSecretChangeDetectionStrategy: Watch
+	containerLogMaxFiles: 5
+	containerLogMaxSize: 10Mi
+	containerLogMaxWorkers: 1
+	containerLogMonitorInterval: 10s
+	containerRuntimeEndpoint: unix:///run/lab/rt/containerd.sock
+	contentType: application/vnd.kubernetes.protobuf
+	cpuCFSQuota: true
+	cpuCFSQuotaPeriod: 100ms
+	cpuManagerPolicy: none
+	cpuManagerReconcilePeriod: 10s
+	crashLoopBackOff:
+	  maxContainerRestartPeriod: 5m0s
+	enableControllerAttachDetach: true
+	enableDebugFlagsHandler: true
+	enableDebuggingHandlers: true
+	enableProfilingHandler: true
+	enableServer: true
+	enableSystemLogHandler: true
+	enableSystemLogQuery: false
+	enforceNodeAllocatable:
+	- pods
+	eventBurst: 100
+	eventRecordQPS: 50
+	evictionHard:
+	  imagefs.available: 15%
+	  imagefs.inodesFree: 5%
+	  memory.available: 100Mi
+	  nodefs.available: 10%
+	  nodefs.inodesFree: 5%
+	evictionPressureTransitionPeriod: 5m0s
+	failCgroupV1: true
+	failSwapOn: false
+	fileCheckFrequency: 20s
+	hairpinMode: promiscuous-bridge
+	healthzBindAddress: 127.0.0.1
+	healthzPort: 10248
+	httpCheckFrequency: 20s
+	imageGCHighThresholdPercent: 85
+	imageGCLowThresholdPercent: 80
+	imageMaximumGCAge: 0s
+	imageMinimumGCAge: 2m0s
+	imagePullCredentialsVerificationPolicy: NeverVerifyPreloadedImages
+	iptablesDropBit: 15
+	iptablesMasqueradeBit: 14
+	kind: KubeletConfiguration
+	kubeAPIBurst: 100
+	kubeAPIQPS: 50
+	localStorageCapacityIsolation: true
+	logging:
+	  flushFrequency: 5s
+	  format: text
+	  options:
+	    json:
+	      infoBufferSize: "0"
+	    text:
+	      infoBufferSize: "0"
+	  verbosity: 2
+	makeIPTablesUtilChains: true
+	maxOpenFiles: 1000000
+	maxPods: 110
+	memoryManagerPolicy: None
+	memoryReservationPolicy: None
+	memorySwap: {}
+	mergeDefaultEvictionSettings: false
+	nodeLeaseDurationSeconds: 40
+	nodeStatusMaxImages: 50
+	nodeStatusReportFrequency: 5m0s
+	nodeStatusUpdateFrequency: 10s
+	oomScoreAdj: -999
+	podLogsDir: /var/log/pods
+	podPidsLimit: -1
+	port: 10250
+	registerNode: true
+	registryBurst: 10
+	registryPullQPS: 5
+	resolvConf: /etc/resolv.conf
+	runtimeRequestTimeout: 2m0s
+	seccompDefault: false
+	serializeImagePulls: true
+	serverCertificateKeyAlgorithm: ECDSA-P256
+	shutdownGracePeriod: 0s
+	shutdownGracePeriodCriticalPods: 0s
+	staticPodPath: /var/lib/lab/manifests
+	streamingConnectionIdleTimeout: 4h0m0s
+	syncFrequency: 1m0s
+	topologyManagerPolicy: none
+	topologyManagerScope: container
+	volumePluginDir: /usr/libexec/kubernetes/kubelet-plugins/volume/exec/
+	volumeStatsAggPeriod: 1m0s
+ >
+I1205 15:37:46.524509    4318 flags.go:64] FLAG: --address="0.0.0.0"
+I1205 15:37:46.524535    4318 flags.go:64] FLAG: --allowed-unsafe-sysctls="[]"
+I1205 15:37:46.524543    4318 flags.go:64] FLAG: --anonymous-auth="true"
+I1205 15:37:46.524546    4318 flags.go:64] FLAG: --authentication-token-webhook="false"
+I1205 15:37:46.524549    4318 flags.go:64] FLAG: --authentication-token-webhook-cache-ttl="2m0s"
+I1205 15:37:46.524552    4318 flags.go:64] FLAG: --authorization-mode="AlwaysAllow"
+I1205 15:37:46.524555    4318 flags.go:64] FLAG: --authorization-webhook-cache-authorized-ttl="5m0s"
+I1205 15:37:46.524557    4318 flags.go:64] FLAG: --authorization-webhook-cache-unauthorized-ttl="30s"
+I1205 15:37:46.524560    4318 flags.go:64] FLAG: --bootstrap-kubeconfig=""
+I1205 15:37:46.524562    4318 flags.go:64] FLAG: --cert-dir="/var/lib/lab/kubelet/pki"
+I1205 15:37:46.524565    4318 flags.go:64] FLAG: --cgroup-driver="cgroupfs"
+I1205 15:37:46.524567    4318 flags.go:64] FLAG: --cgroup-root=""
+I1205 15:37:46.524569    4318 flags.go:64] FLAG: --cgroups-per-qos="true"
+I1205 15:37:46.524578    4318 flags.go:64] FLAG: --client-ca-file=""
+I1205 15:37:46.524581    4318 flags.go:64] FLAG: --cloud-provider=""
+I1205 15:37:46.524588    4318 flags.go:64] FLAG: --cluster-dns="[]"
+I1205 15:37:46.524591    4318 flags.go:64] FLAG: --cluster-domain=""
+I1205 15:37:46.524594    4318 flags.go:64] FLAG: --config="/home/runner/work/blog-samples-working-repo/blog-samples-working-repo/out/matrix-rc/containerd-1.7-matching/kubelet-config.yaml"
+I1205 15:37:46.524597    4318 flags.go:64] FLAG: --config-dir=""
+I1205 15:37:46.524599    4318 flags.go:64] FLAG: --container-log-max-files="5"
+I1205 15:37:46.524607    4318 flags.go:64] FLAG: --container-log-max-size="10Mi"
+I1205 15:37:46.524609    4318 flags.go:64] FLAG: --container-runtime-endpoint="unix:///run/containerd/containerd.sock"
+I1205 15:37:46.524611    4318 flags.go:64] FLAG: --contention-profiling="false"
+I1205 15:37:46.524614    4318 flags.go:64] FLAG: --cpu-cfs-quota="true"
+I1205 15:37:46.524616    4318 flags.go:64] FLAG: --cpu-cfs-quota-period="100ms"
+I1205 15:37:46.524619    4318 flags.go:64] FLAG: --cpu-manager-policy="none"
+I1205 15:37:46.524621    4318 flags.go:64] FLAG: --cpu-manager-policy-options=""
+I1205 15:37:46.524624    4318 flags.go:64] FLAG: --cpu-manager-reconcile-period="10s"
+I1205 15:37:46.524626    4318 flags.go:64] FLAG: --enable-controller-attach-detach="true"
+I1205 15:37:46.524629    4318 flags.go:64] FLAG: --enable-debugging-handlers="true"
+I1205 15:37:46.524631    4318 flags.go:64] FLAG: --enable-server="true"
+I1205 15:37:46.524633    4318 flags.go:64] FLAG: --enforce-node-allocatable="[pods]"
+I1205 15:37:46.524636    4318 flags.go:64] FLAG: --event-burst="100"
+I1205 15:37:46.524639    4318 flags.go:64] FLAG: --event-qps="50"
+I1205 15:37:46.524641    4318 flags.go:64] FLAG: --eviction-hard=""
+I1205 15:37:46.524644    4318 flags.go:64] FLAG: --eviction-max-pod-grace-period="0"
+I1205 15:37:46.524647    4318 flags.go:64] FLAG: --eviction-minimum-reclaim=""
+I1205 15:37:46.524649    4318 flags.go:64] FLAG: --eviction-pressure-transition-period="5m0s"
+I1205 15:37:46.524651    4318 flags.go:64] FLAG: --eviction-soft=""
+I1205 15:37:46.524654    4318 flags.go:64] FLAG: --eviction-soft-grace-period=""
+I1205 15:37:46.524656    4318 flags.go:64] FLAG: --exit-on-lock-contention="false"
+I1205 15:37:46.524658    4318 flags.go:64] FLAG: --experimental-allocatable-ignore-eviction="false"
+I1205 15:37:46.524660    4318 flags.go:64] FLAG: --experimental-mounter-path=""
+I1205 15:37:46.524663    4318 flags.go:64] FLAG: --fail-cgroupv1="true"
+I1205 15:37:46.524665    4318 flags.go:64] FLAG: --fail-swap-on="true"
+I1205 15:37:46.524667    4318 flags.go:64] FLAG: --feature-gates=""
+I1205 15:37:46.524671    4318 flags.go:64] FLAG: --file-check-frequency="20s"
+I1205 15:37:46.524674    4318 flags.go:64] FLAG: --hairpin-mode="promiscuous-bridge"
+I1205 15:37:46.524676    4318 flags.go:64] FLAG: --healthz-bind-address="127.0.0.1"
+I1205 15:37:46.524678    4318 flags.go:64] FLAG: --healthz-port="10248"
+I1205 15:37:46.524681    4318 flags.go:64] FLAG: --help="false"
+I1205 15:37:46.524683    4318 flags.go:64] FLAG: --hostname-override=""
+I1205 15:37:46.524686    4318 flags.go:64] FLAG: --housekeeping-interval="10s"
+I1205 15:37:46.524689    4318 flags.go:64] FLAG: --http-check-frequency="20s"
+I1205 15:37:46.524691    4318 flags.go:64] FLAG: --image-credential-provider-bin-dir=""
+I1205 15:37:46.524693    4318 flags.go:64] FLAG: --image-credential-provider-config=""
+I1205 15:37:46.524695    4318 flags.go:64] FLAG: --image-gc-high-threshold="85"
+I1205 15:37:46.524698    4318 flags.go:64] FLAG: --image-gc-low-threshold="80"
+I1205 15:37:46.524700    4318 flags.go:64] FLAG: --image-service-endpoint=""
+I1205 15:37:46.524702    4318 flags.go:64] FLAG: --kernel-memcg-notification="false"
+I1205 15:37:46.524705    4318 flags.go:64] FLAG: --kube-api-burst="100"
+I1205 15:37:46.524707    4318 flags.go:64] FLAG: --kube-api-content-type="application/vnd.kubernetes.protobuf"
+I1205 15:37:46.524710    4318 flags.go:64] FLAG: --kube-api-qps="50"
+I1205 15:37:46.524713    4318 flags.go:64] FLAG: --kube-reserved=""
+I1205 15:37:46.524715    4318 flags.go:64] FLAG: --kube-reserved-cgroup=""
+I1205 15:37:46.524717    4318 flags.go:64] FLAG: --kubeconfig=""
+I1205 15:37:46.524722    4318 flags.go:64] FLAG: --kubelet-cgroups=""
+I1205 15:37:46.524725    4318 flags.go:64] FLAG: --local-storage-capacity-isolation="true"
+I1205 15:37:46.524727    4318 flags.go:64] FLAG: --lock-file=""
+I1205 15:37:46.524729    4318 flags.go:64] FLAG: --log-flush-frequency="5s"
+I1205 15:37:46.524731    4318 flags.go:64] FLAG: --log-json-info-buffer-size="0"
+I1205 15:37:46.524740    4318 flags.go:64] FLAG: --log-json-split-stream="false"
+I1205 15:37:46.524743    4318 flags.go:64] FLAG: --log-text-info-buffer-size="0"
+I1205 15:37:46.524745    4318 flags.go:64] FLAG: --log-text-split-stream="false"
+I1205 15:37:46.524747    4318 flags.go:64] FLAG: --logging-format="text"
+I1205 15:37:46.524750    4318 flags.go:64] FLAG: --make-iptables-util-chains="true"
+I1205 15:37:46.524752    4318 flags.go:64] FLAG: --manifest-url=""
+I1205 15:37:46.524754    4318 flags.go:64] FLAG: --manifest-url-header=""
+I1205 15:37:46.524758    4318 flags.go:64] FLAG: --max-open-files="1000000"
+I1205 15:37:46.524764    4318 flags.go:64] FLAG: --max-pods="110"
+I1205 15:37:46.524766    4318 flags.go:64] FLAG: --maximum-dead-containers="-1"
+I1205 15:37:46.524769    4318 flags.go:64] FLAG: --maximum-dead-containers-per-container="1"
+I1205 15:37:46.524771    4318 flags.go:64] FLAG: --memory-manager-policy="None"
+I1205 15:37:46.524773    4318 flags.go:64] FLAG: --minimum-container-ttl-duration="0s"
+I1205 15:37:46.524776    4318 flags.go:64] FLAG: --minimum-image-ttl-duration="2m0s"
+I1205 15:37:46.524778    4318 flags.go:64] FLAG: --node-ip=""
+I1205 15:37:46.524780    4318 flags.go:64] FLAG: --node-labels=""
+I1205 15:37:46.524784    4318 flags.go:64] FLAG: --node-status-max-images="50"
+I1205 15:37:46.524787    4318 flags.go:64] FLAG: --node-status-update-frequency="10s"
+I1205 15:37:46.524789    4318 flags.go:64] FLAG: --oom-score-adj="-999"
+I1205 15:37:46.524791    4318 flags.go:64] FLAG: --pod-cidr=""
+I1205 15:37:46.524794    4318 flags.go:64] FLAG: --pod-manifest-path=""
+I1205 15:37:46.524796    4318 flags.go:64] FLAG: --pod-max-pids="-1"
+I1205 15:37:46.524798    4318 flags.go:64] FLAG: --pods-per-core="0"
+I1205 15:37:46.524801    4318 flags.go:64] FLAG: --port="10250"
+I1205 15:37:46.524803    4318 flags.go:64] FLAG: --protect-kernel-defaults="false"
+I1205 15:37:46.524805    4318 flags.go:64] FLAG: --provider-id=""
+I1205 15:37:46.524808    4318 flags.go:64] FLAG: --qos-reserved=""
+I1205 15:37:46.524810    4318 flags.go:64] FLAG: --read-only-port="10255"
+I1205 15:37:46.524813    4318 flags.go:64] FLAG: --register-node="true"
+I1205 15:37:46.524815    4318 flags.go:64] FLAG: --register-with-taints=""
+I1205 15:37:46.524818    4318 flags.go:64] FLAG: --registry-burst="10"
+I1205 15:37:46.524820    4318 flags.go:64] FLAG: --registry-qps="5"
+I1205 15:37:46.524823    4318 flags.go:64] FLAG: --reserved-cpus=""
+I1205 15:37:46.524825    4318 flags.go:64] FLAG: --reserved-memory=""
+I1205 15:37:46.524828    4318 flags.go:64] FLAG: --resolv-conf="/etc/resolv.conf"
+I1205 15:37:46.524830    4318 flags.go:64] FLAG: --root-dir="/var/lib/lab/kubelet"
+I1205 15:37:46.524832    4318 flags.go:64] FLAG: --rotate-certificates="false"
+I1205 15:37:46.524835    4318 flags.go:64] FLAG: --rotate-server-certificates="false"
+I1205 15:37:46.524837    4318 flags.go:64] FLAG: --runonce="false"
+I1205 15:37:46.524839    4318 flags.go:64] FLAG: --runtime-cgroups=""
+I1205 15:37:46.524842    4318 flags.go:64] FLAG: --runtime-request-timeout="2m0s"
+I1205 15:37:46.524844    4318 flags.go:64] FLAG: --seccomp-default="false"
+I1205 15:37:46.524847    4318 flags.go:64] FLAG: --serialize-image-pulls="true"
+I1205 15:37:46.524849    4318 flags.go:64] FLAG: --streaming-connection-idle-timeout="4h0m0s"
+I1205 15:37:46.524851    4318 flags.go:64] FLAG: --sync-frequency="1m0s"
+I1205 15:37:46.524854    4318 flags.go:64] FLAG: --system-cgroups=""
+I1205 15:37:46.524856    4318 flags.go:64] FLAG: --system-reserved=""
+I1205 15:37:46.524858    4318 flags.go:64] FLAG: --system-reserved-cgroup=""
+I1205 15:37:46.524861    4318 flags.go:64] FLAG: --tls-cert-file=""
+I1205 15:37:46.524866    4318 flags.go:64] FLAG: --tls-cipher-suites="[]"
+I1205 15:37:46.524869    4318 flags.go:64] FLAG: --tls-min-version=""
+I1205 15:37:46.524871    4318 flags.go:64] FLAG: --tls-private-key-file=""
+I1205 15:37:46.524874    4318 flags.go:64] FLAG: --topology-manager-policy="none"
+I1205 15:37:46.524876    4318 flags.go:64] FLAG: --topology-manager-policy-options=""
+I1205 15:37:46.524878    4318 flags.go:64] FLAG: --topology-manager-scope="container"
+I1205 15:37:46.524881    4318 flags.go:64] FLAG: --v="2"
+I1205 15:37:46.524884    4318 flags.go:64] FLAG: --version="false"
+I1205 15:37:46.524887    4318 flags.go:64] FLAG: --vmodule=""
+I1205 15:37:46.524890    4318 flags.go:64] FLAG: --volume-plugin-dir="/usr/libexec/kubernetes/kubelet-plugins/volume/exec/"
+I1205 15:37:46.524893    4318 flags.go:64] FLAG: --volume-stats-agg-period="1m0s"
+I1205 15:37:46.525007    4318 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:46.530055    4318 server.go:548] "Kubelet version" kubeletVersion="v1.38.0-rc.0"
+I1205 15:37:46.530125    4318 server.go:550] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+I1205 15:37:46.530142    4318 watchdog_linux.go:94] "Systemd watchdog is not enabled"
+I1205 15:37:46.530146    4318 watchdog_linux.go:137] "Systemd watchdog is not enabled or the interval is invalid, so health checking will not be started."
+I1205 15:37:46.530194    4318 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:46.530300    4318 feature_gate.go:477] "Updated" featureGates={}
+I1205 15:37:46.530395    4318 server.go:744] "Standalone mode, no API client"
+I1205 15:37:46.531477    4318 remote_runtime.go:260] "Validated CRI v1 runtime API"
+I1205 15:37:46.532103    4318 remote_image.go:225] "Validated CRI v1 image API"
+E1205 15:37:46.532256    4318 remote_runtime.go:1380] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+I1205 15:37:46.532300    4318 server.go:1514] "CRI implementation should be updated to support RuntimeConfig. Falling back to using cgroupDriver from kubelet config."
+I1205 15:37:46.532689    4318 fs.go:119] Filesystem UUIDs: map[3312e900-936e-4190-941c-35a3a1610664:/dev/nvme0n1p13 5353-05B6:/dev/nvme0n1p15 e35d8284-eb05-4a00-98b3-487a131894eb:/dev/nvme0n1p1]
+I1205 15:37:46.532703    4318 fs.go:120] Filesystem partitions: map[/dev/nvme0n1p13:{mountpoint:/boot major:259 minor:2 fsType:ext4 blockSize:0} /dev/nvme0n1p15:{mountpoint:/boot/efi major:259 minor:4 fsType:vfat blockSize:0} /dev/root:{mountpoint:/ major:259 minor:1 fsType:ext4 blockSize:0} /dev/shm:{mountpoint:/dev/shm major:0 minor:27 fsType:tmpfs blockSize:0} /run:{mountpoint:/run major:0 minor:29 fsType:tmpfs blockSize:0} /run/credentials/getty@tty1.service:{mountpoint:/run/credentials/getty@tty1.service major:0 minor:56 fsType:tmpfs blockSize:0} /run/credentials/serial-getty@ttyS0.service:{mountpoint:/run/credentials/serial-getty@ttyS0.service major:0 minor:55 fsType:tmpfs blockSize:0} /run/credentials/systemd-journald.service:{mountpoint:/run/credentials/systemd-journald.service major:0 minor:36 fsType:tmpfs blockSize:0} /run/credentials/systemd-networkd.service:{mountpoint:/run/credentials/systemd-networkd.service major:0 minor:45 fsType:tmpfs blockSize:0} /run/credentials/systemd-resolved.service:{mountpoint:/run/credentials/systemd-resolved.service major:0 minor:39 fsType:tmpfs blockSize:0} /run/user/1001:{mountpoint:/run/user/1001 major:0 minor:53 fsType:tmpfs blockSize:0}]
+I1205 15:37:46.535267    4318 manager.go:229] Machine: {Timestamp:2026-12-05 15:37:46.5350778 +0000 UTC m=+0.031582586 CPUVendorID:AuthenticAMD NumCores:4 NumPhysicalCores:2 NumSockets:1 NumBooks:0 NumDrawers:0 CpuFrequency:3698313 MemoryCapacity:16759431168 SwapCapacity:3221221376 MemoryByType:map[] NVMInfo:{MemoryModeCapacity:0 AppDirectModeCapacity:0 AvgPowerBudget:0} HugePages:[{PageSize:1048576 NumPages:0} {PageSize:2048 NumPages:0}] MachineID:88bf76acbc8c4b1db5b59f7a17812259 SystemUUID:17339626-6b62-4321-b623-2f6ab4543343 BootID:ab8785e4-38b7-466c-b61f-92debacf46f0 Filesystems:[{Device:/dev/shm DeviceMajor:0 DeviceMinor:27 Capacity:8379715584 Type:vfs Inodes:2045829 HasInodes:true} {Device:/run/credentials/systemd-resolved.service DeviceMajor:0 DeviceMinor:39 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/run/credentials/systemd-networkd.service DeviceMajor:0 DeviceMinor:45 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/run/credentials/serial-getty@ttyS0.service DeviceMajor:0 DeviceMinor:55 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/run/credentials/getty@tty1.service DeviceMajor:0 DeviceMinor:56 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/dev/root DeviceMajor:259 DeviceMinor:1 Capacity:154993672192 Type:vfs Inodes:18690560 HasInodes:true} {Device:/run DeviceMajor:0 DeviceMinor:29 Capacity:3351887872 Type:vfs Inodes:819200 HasInodes:true} {Device:/run/credentials/systemd-journald.service DeviceMajor:0 DeviceMinor:36 Capacity:1048576 Type:vfs Inodes:1024 HasInodes:true} {Device:/dev/nvme0n1p13 DeviceMajor:259 DeviceMinor:2 Capacity:1036431360 Type:vfs Inodes:65536 HasInodes:true} {Device:/dev/nvme0n1p15 DeviceMajor:259 DeviceMinor:4 Capacity:109395456 Type:vfs Inodes:0 HasInodes:true} {Device:/run/user/1001 DeviceMajor:0 DeviceMinor:53 Capacity:1675939840 Type:vfs Inodes:409165 HasInodes:true}] DiskMap:map[259:0:{Name:nvme0n1 Major:259 Minor:0 Size:161061273600 Scheduler:none}] NetworkDevices:[{Name:enP48616s1 MacAddress:00:22:48:c1:bc:7b Speed:100000 Mtu:1500} {Name:eth0 MacAddress:00:22:48:c1:bc:7b Speed:100000 Mtu:1500}] Topology:[{Id:0 Memory:16759431168 HugePages:[{PageSize:1048576 NumPages:0} {PageSize:2048 NumPages:0}] Cores:[{Id:0 Threads:[0 1] Caches:[{Id:0 Size:32768 Type:Data Level:1} {Id:0 Size:32768 Type:Instruction Level:1} {Id:0 Size:1048576 Type:Unified Level:2}] UncoreCaches:[] SocketID:0 BookID: DrawerID:} {Id:1 Threads:[2 3] Caches:[{Id:1 Size:32768 Type:Data Level:1} {Id:1 Size:32768 Type:Instruction Level:1} {Id:1 Size:1048576 Type:Unified Level:2}] UncoreCaches:[] SocketID:0 BookID: DrawerID:}] Caches:[{Id:0 Size:33554432 Type:Unified Level:3}] Distances:[10]}] CloudProvider:Unknown InstanceType:Unknown InstanceID:}
+I1205 15:37:46.535350    4318 manager.go:253] Version: {KernelVersion:7.0.0-1020-azure ContainerOsVersion:Ubuntu 26.04.1 LTS DockerVersion: DockerAPIVersion: CadvisorVersion: CadvisorRevision:}
+I1205 15:37:46.535403    4318 server.go:633] "No api server defined - no events will be sent to API server"
+I1205 15:37:46.535410    4318 server.go:861] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1205 15:37:46.535430    4318 server.go:921] "NoSwap is set due to memorySwapBehavior not specified" memorySwapBehavior="" FailSwapOn=false
+I1205 15:37:46.535508    4318 swap_util.go:119] "Swap is on" /proc/swaps contents=<
+	Filename				Type		Size		Used		Priority
+	/swapfile                               file		3145724		0		-1
+ >
+I1205 15:37:46.535781    4318 container_manager_linux.go:292] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1205 15:37:46.535800    4318 container_manager_linux.go:297] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"runnervm5g69j","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"systemd","KubeletRootDir":"/var/lib/lab/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"imagefs.inodesFree","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"memory.available","Operator":"LessThan","Value":{"Quantity":"100Mi","Percentage":0},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.1},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.inodesFree","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.15},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"MemoryReservationPolicy":"None","MemoryThrottlingFactor":null,"MemorySwapBehavior":"","PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2,"CgroupNsdelegate":true}
+I1205 15:37:46.535941    4318 topology_manager.go:247] "Creating topology manager with none policy"
+I1205 15:37:46.535947    4318 container_manager_linux.go:330] "Creating device plugin manager"
+I1205 15:37:46.535956    4318 manager.go:156] "Creating Device Plugin manager" path="/var/lib/kubelet/device-plugins/kubelet.sock"
+I1205 15:37:46.535969    4318 server.go:74] "Creating device plugin registration server" version="v1beta1" socket="/var/lib/kubelet/device-plugins/kubelet.sock"
+I1205 15:37:46.535982    4318 container_manager_linux.go:338] "Creating Dynamic Resource Allocation (DRA) manager"
+I1205 15:37:46.536723    4318 state_mem.go:45] "Initialized" logger="CPUManager state memory"
+I1205 15:37:46.536814    4318 server.go:1315] "Using root directory" path="/var/lib/lab/kubelet"
+I1205 15:37:46.536821    4318 kubelet.go:546] "Kubelet is running in standalone mode, will skip API server sync"
+I1205 15:37:46.536828    4318 kubelet.go:413] "Adding static pod path" path="/var/lib/lab/manifests"
+I1205 15:37:46.536852    4318 file.go:67] "Watching path" path="/var/lib/lab/manifests"
+I1205 15:37:46.536949    4318 state_mem.go:57] "Initialized new in-memory state store for pod resource information tracking"
+I1205 15:37:46.537093    4318 state_mem.go:57] "Initialized new in-memory state store for pod resource information tracking"
+I1205 15:37:46.537379    4318 kuberuntime_manager.go:328] "Container runtime initialized" containerRuntime="containerd" version="v1.7.36" apiVersion="v1"
+I1205 15:37:46.537909    4318 dynamic_serving_content.go:120] "Loaded a new cert/key pair" name="kubelet-server-cert-files::/var/lib/lab/kubelet/pki/kubelet.crt::/var/lib/lab/kubelet/pki/kubelet.key"
+I1205 15:37:46.537991    4318 kubelet.go:1073] "Not starting ClusterTrustBundle informer because we are in static kubelet mode or the ClusterTrustBundleProjection featuregate is disabled"
+I1205 15:37:46.538011    4318 kubelet.go:1101] "Not starting PodCertificateRequest manager because we are in static kubelet mode or the PodCertificateProjection feature gate is disabled"
+I1205 15:37:46.538019    4318 volume_host.go:77] "KubeClient is nil. Skip initialization of CSIDriverLister"
+I1205 15:37:46.538104    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/empty-dir"
+I1205 15:37:46.538112    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/git-repo"
+I1205 15:37:46.538118    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/host-path"
+I1205 15:37:46.538123    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/nfs"
+I1205 15:37:46.538129    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/secret"
+I1205 15:37:46.538140    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/iscsi"
+I1205 15:37:46.538145    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/downward-api"
+I1205 15:37:46.538156    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/fc"
+I1205 15:37:46.538167    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/configmap"
+I1205 15:37:46.538175    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/projected"
+I1205 15:37:46.538182    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/local-volume"
+W1205 15:37:46.538214    4318 csi_plugin.go:384] kubernetes.io/csi: kubeclient not set, assuming standalone kubelet
+W1205 15:37:46.538220    4318 csi_plugin.go:468] Skipping CSINode initialization, kubelet running in standalone mode
+I1205 15:37:46.538225    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/csi"
+I1205 15:37:46.538230    4318 plugins.go:646] "Loaded volume plugin" pluginName="kubernetes.io/image"
+I1205 15:37:46.541212    4318 server.go:1343] "Started kubelet"
+I1205 15:37:46.541242    4318 kubelet.go:2070] "No API server defined - no node status update will be sent"
+I1205 15:37:46.541268    4318 server.go:197] "Starting to listen" address="127.0.0.1" port=10250
+I1205 15:37:46.541706    4318 remote_image.go:276] "StreamImages not implemented, falling back to ListImages" filter="<nil>"
+I1205 15:37:46.541909    4318 server.go:371] "Adding debug handlers to kubelet server"
+I1205 15:37:46.542308    4318 server.go:299] "Starting to serve the pods API" endpoint="unix:/var/lib/lab/kubelet/pods-api/pods-api.sock"
+I1205 15:37:46.542327    4318 fs_resource_analyzer.go:74] "Starting FS ResourceAnalyzer"
+I1205 15:37:46.542395    4318 ratelimit.go:66] "Setting rate limiting for endpoint" service="podresources" qps=100 burstTokens=10
+I1205 15:37:46.542419    4318 server_v1.go:49] "podresources" method="list" useActivePods=true
+I1205 15:37:46.542497    4318 server.go:268] "Starting to serve the podresources API" endpoint="unix:/var/lib/lab/kubelet/pod-resources/kubelet.sock"
+I1205 15:37:46.542574    4318 remote_runtime.go:468] "StreamPodSandboxes not implemented, falling back to ListPodSandbox" filter=""
+I1205 15:37:46.542620    4318 dynamic_serving_content.go:139] "Starting controller" name="kubelet-server-cert-files::/var/lib/lab/kubelet/pki/kubelet.crt::/var/lib/lab/kubelet/pki/kubelet.key"
+I1205 15:37:46.542633    4318 remote_runtime.go:630] "StreamContainers not implemented, falling back to ListContainers" filter=""
+I1205 15:37:46.542712    4318 volume_manager.go:364] "The desired_state_of_world populator starts"
+I1205 15:37:46.542739    4318 volume_manager.go:366] "Starting Kubelet Volume Manager"
+I1205 15:37:46.542779    4318 desired_state_of_world_populator.go:154] "Desired state populator starts to run"
+I1205 15:37:46.542829    4318 reconstruct.go:150] "Volume reconstruction finished"
+I1205 15:37:46.542834    4318 reconciler.go:29] "Reconciler: start to sync state"
+I1205 15:37:46.544040    4318 cri_stats_provider.go:554] "Failed to get the info of the filesystem with mountpoint" mountpoint="/var/lib/lab/rt/io.containerd.snapshotter.v1.overlayfs" err="unable to find data in memory cache"
+E1205 15:37:46.544080    4318 kubelet.go:1903] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1205 15:37:46.544998    4318 factory.go:148] Registering containerd factory
+I1205 15:37:46.545010    4318 factory.go:222] Registration of the containerd container factory successfully
+I1205 15:37:46.545015    4318 factory.go:55] Registering systemd factory
+I1205 15:37:46.545018    4318 factory.go:222] Registration of the systemd container factory successfully
+I1205 15:37:46.545075    4318 factory.go:220] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+I1205 15:37:46.545099    4318 factory.go:105] Registering Raw factory
+I1205 15:37:46.545247    4318 manager.go:363] Starting recovery of all containers
+I1205 15:37:46.547413    4318 manager.go:368] Recovery completed
+I1205 15:37:46.550754    4318 kubelet_network_linux.go:55] "Initialized iptables rules." protocol="IPv4"
+I1205 15:37:46.551989    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:46.552148    4318 kubelet_network_linux.go:55] "Initialized iptables rules." protocol="IPv6"
+I1205 15:37:46.552162    4318 status_manager.go:297] "Kubernetes client is nil, not starting status manager"
+I1205 15:37:46.552182    4318 kubelet.go:2915] "Starting kubelet main sync loop"
+E1205 15:37:46.552220    4318 kubelet.go:2939] "Skipping pod synchronization" err="[container runtime status check may not have completed yet, PLEG is not healthy: pleg has yet to be successful]"
+I1205 15:37:46.553158    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:46.553183    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:46.553192    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:46.555182    4318 cpu_manager.go:249] "Starting" policy="none"
+I1205 15:37:46.555193    4318 cpu_manager.go:250] "Reconciling" reconcilePeriod="10s"
+I1205 15:37:46.555213    4318 state_mem.go:45] "Initialized" logger="CPUManager state checkpoint.CPUManager state memory"
+I1205 15:37:46.555221    4318 state_checkpoint.go:191] "trying to load v4 CPU manager checkpoint" logger="CPUManager state checkpoint"
+I1205 15:37:46.556441    4318 policy_none.go:51] "Start"
+I1205 15:37:46.556459    4318 memory_manager.go:213] "Starting memorymanager" policy="None"
+I1205 15:37:46.556469    4318 state_mem.go:39] "Initializing new in-memory state store" logger="Memory Manager state checkpoint"
+I1205 15:37:46.556965    4318 policy_none.go:47] "Start"
+I1205 15:37:46.570952    4318 manager.go:400] "Starting Device Plugin manager"
+E1205 15:37:46.570985    4318 manager.go:595] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+I1205 15:37:46.570994    4318 server.go:87] "Starting device plugin registration server"
+I1205 15:37:46.571111    4318 eviction_manager.go:196] "Eviction manager: starting control loop"
+I1205 15:37:46.571122    4318 container_log_manager.go:149] "Initializing container log rotate workers" workers=1 monitorPeriod="10s"
+I1205 15:37:46.571160    4318 plugin_watcher.go:53] "Plugin Watcher Start" path="/var/lib/lab/kubelet/plugins_registry"
+I1205 15:37:46.571217    4318 plugin_manager.go:119] "The desired_state_of_world populator (plugin watcher) starts"
+I1205 15:37:46.571222    4318 plugin_manager.go:121] "Starting Kubelet Plugin Manager"
+E1205 15:37:46.571714    4318 eviction_manager.go:283] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+I1205 15:37:46.571741    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:46.572096    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:46.572121    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:46.572130    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:46.652829    4318 kubelet.go:3002] "SyncLoop ADD" source="file" pods=["default/probe-runnervm5g69j"]
+I1205 15:37:46.652935    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:46.653579    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:46.653605    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:46.653611    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:46.654553    4318 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:37:46.654587    4318 server.go:177] "Pod update broadcasted" podUID="e2720092d01a31f791536e497325b7be" type="ADDED"
+I1205 15:37:46.664600    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:46.664999    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:46.665020    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:46.665028    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:46.665046    4318 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"
+I1205 15:37:46.666815    4318 util.go:33] "No sandbox for pod can be found. Need to start a new one" pod="default/probe-runnervm5g69j"
+I1205 15:37:46.743045    4318 desired_state_of_world_populator.go:162] "Finished populating initial desired state of world"
+I1205 15:37:47.151634    4318 server.go:177] "Pod update broadcasted" podUID="e2720092d01a31f791536e497325b7be" type="MODIFIED"
+I1205 15:37:47.227404    4318 kubelet.go:3030] "SyncLoop (PLEG): event for pod" pod="default/probe-runnervm5g69j" event={"ID":"e2720092d01a31f791536e497325b7be","Type":"ContainerStarted","Data":"d3cea9e267d76876ba141a979934c8f0c7ad997c3348f19dfb833bac5b31e19b"}
+I1205 15:37:47.227460    4318 kubelet.go:3030] "SyncLoop (PLEG): event for pod" pod="default/probe-runnervm5g69j" event={"ID":"e2720092d01a31f791536e497325b7be","Type":"ContainerStarted","Data":"536f0566675e0f77d27ec848a5245aabf650010659853b36b6986c94ae09987e"}
+I1205 15:37:47.227645    4318 server.go:177] "Pod update broadcasted" podUID="e2720092d01a31f791536e497325b7be" type="MODIFIED"
+I1205 15:37:47.227724    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:47.228052    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:47.228075    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:47.228084    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:47.228114    4318 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"

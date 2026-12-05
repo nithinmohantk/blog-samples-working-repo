@@ -1,0 +1,5 @@
+I1205 15:40:03.145860    7171 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:40:03.145882    7171 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:40:03.145889    7171 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:40:03.206281    7171 kubelet.go:3002] "SyncLoop ADD" source="file" pods=[]
+I1205 15:40:03.289227    7171 desired_state_of_world_populator.go:162] "Finished populating initial desired state of world"

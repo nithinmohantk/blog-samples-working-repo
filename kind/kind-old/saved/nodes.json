@@ -1,0 +1,15 @@
+{
+ "items": [
+  {
+   "metadata": {
+    "name": "cg-old-control-plane"
+   },
+   "status": {
+    "nodeInfo": {
+     "kubeletVersion": "v1.32.0",
+     "containerRuntimeVersion": "containerd://1.7.24"
+    }
+   }
+  }
+ ]
+}

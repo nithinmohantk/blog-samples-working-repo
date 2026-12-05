@@ -1,0 +1,3 @@
+time="2026-12-05T15:44:10Z" level=warning msg="Config \"/etc/crictl.yaml\" does not exist, trying next: \"/var/lib/lab/dl/crictl.yaml\""
+POD ID              CREATED             STATE               NAME                  NAMESPACE           ATTEMPT             RUNTIME
+a7cc5edf3d2f5       3 seconds ago       Ready               probe-runnervm5g69j   default             0                   (default)

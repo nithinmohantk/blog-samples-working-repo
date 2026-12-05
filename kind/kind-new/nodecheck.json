@@ -1,0 +1,11 @@
+[
+ {
+  "node": "cg-new-control-plane",
+  "kubelet": "v1.37.0",
+  "runtime": "containerd://2.3.4",
+  "cgroup_driver": "systemd",
+  "metric": "absent",
+  "verdict": "OK",
+  "reason": "the kubelet asked the runtime and did not fall back"
+ }
+]

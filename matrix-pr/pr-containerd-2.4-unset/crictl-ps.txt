@@ -1,0 +1,3 @@
+time="2026-12-05T15:44:01Z" level=warning msg="Config \"/etc/crictl.yaml\" does not exist, trying next: \"/var/lib/lab/dl/crictl.yaml\""
+CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT             POD ID              POD                   NAMESPACE
+44eb15dd5283f       873ed75102791       3 seconds ago       Running             pause               0                   8775ebfa581af       probe-runnervm5g69j   default

@@ -1,0 +1,13 @@
+I1205 15:44:06.398235   34225 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:06.399046   34225 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+	cgroupDriver: systemd
+	  LegacyCgroupDriverFallback: true
+I1205 15:44:06.400411   34225 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:06.400434   34225 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+I1205 15:44:06.404699   34225 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:06.404723   34225 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+I1205 15:44:06.404852   34225 feature_gate.go:477] "Warning: setting deprecated feature gate. It will be removed in a future release." featureGate="LegacyCgroupDriverFallback" value=true
+I1205 15:44:06.404870   34225 feature_gate.go:477] "Updated" featureGates={"LegacyCgroupDriverFallback":true}
+E1205 15:44:06.407961   34225 remote_runtime.go:1380] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+I1205 15:44:06.407989   34225 server.go:1496] "Falling back to cgroupDriver from the kubelet configuration because LegacyCgroupDriverFallback is enabled. This fallback is deprecated; upgrade the container runtime to support RuntimeConfig. See https://kubernetes.io/docs/setup/production-environment/container-runtimes for details."
+I1205 15:44:06.411975   34225 container_manager_linux.go:287] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"runnervm5g69j","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"systemd","KubeletRootDir":"/var/lib/lab/kubelet","ProtectKernelDefaul

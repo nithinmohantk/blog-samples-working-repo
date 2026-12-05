@@ -1,0 +1,5 @@
+NODE                  KUBELET  RUNTIME             CGROUP DRIVER  METRIC  VERDICT
+cg-new-control-plane  v1.37.0  containerd://2.3.4  systemd        absent  OK
+
+1 nodes: 1 OK
+exit=0

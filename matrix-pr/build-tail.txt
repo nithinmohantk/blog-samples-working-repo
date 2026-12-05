@@ -1,0 +1,2 @@
++++ [1205 15:42:08] Building go targets for linux/amd64
+    k8s.io/kubernetes/cmd/kubelet (static)

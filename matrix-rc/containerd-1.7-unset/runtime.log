@@ -1,0 +1,135 @@
+time="2026-12-05T15:37:50.874010605Z" level=info msg="starting containerd" revision=2892c2042ee7fbd3be0e5bdc675e07b5acedb0bf version=v1.7.36
+time="2026-12-05T15:37:50.885014507Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.aufs\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.886877906Z" level=info msg="skip loading plugin \"io.containerd.snapshotter.v1.aufs\"..." error="aufs is not supported (modprobe aufs failed: exit status 1 \"modprobe: FATAL: Module aufs not found in directory /lib/modules/7.0.0-1020-azure\\n\"): skip plugin" type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.886895082Z" level=info msg="loading plugin \"io.containerd.event.v1.exchange\"..." type=io.containerd.event.v1
+time="2026-12-05T15:37:50.886904947Z" level=info msg="loading plugin \"io.containerd.internal.v1.opt\"..." type=io.containerd.internal.v1
+time="2026-12-05T15:37:50.886928752Z" level=info msg="loading plugin \"io.containerd.warning.v1.deprecations\"..." type=io.containerd.warning.v1
+time="2026-12-05T15:37:50.886936574Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.blockfile\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.886991747Z" level=info msg="skip loading plugin \"io.containerd.snapshotter.v1.blockfile\"..." error="no scratch file generator: skip plugin" type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.886998196Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.btrfs\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887114901Z" level=info msg="skip loading plugin \"io.containerd.snapshotter.v1.btrfs\"..." error="path /var/lib/lab/rt/io.containerd.snapshotter.v1.btrfs (ext4) must be a btrfs filesystem to be used with the btrfs snapshotter: skip plugin" type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887122162Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.devmapper\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887129353Z" level=info msg="skip loading plugin \"io.containerd.snapshotter.v1.devmapper\"..." error="devmapper not configured: skip plugin" type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887134380Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.native\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887213008Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.overlayfs\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887357294Z" level=info msg="loading plugin \"io.containerd.snapshotter.v1.zfs\"..." type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887442521Z" level=info msg="skip loading plugin \"io.containerd.snapshotter.v1.zfs\"..." error="path /var/lib/lab/rt/io.containerd.snapshotter.v1.zfs must be a zfs filesystem to be used with the zfs snapshotter: skip plugin" type=io.containerd.snapshotter.v1
+time="2026-12-05T15:37:50.887449361Z" level=info msg="loading plugin \"io.containerd.content.v1.content\"..." type=io.containerd.content.v1
+time="2026-12-05T15:37:50.887462581Z" level=info msg="loading plugin \"io.containerd.metadata.v1.bolt\"..." type=io.containerd.metadata.v1
+time="2026-12-05T15:37:50.887498685Z" level=info msg="metadata content store policy set" policy=shared
+time="2026-12-05T15:37:50.903303465Z" level=info msg="loading plugin \"io.containerd.gc.v1.scheduler\"..." type=io.containerd.gc.v1
+time="2026-12-05T15:37:50.903345207Z" level=info msg="loading plugin \"io.containerd.differ.v1.walking\"..." type=io.containerd.differ.v1
+time="2026-12-05T15:37:50.903356394Z" level=info msg="loading plugin \"io.containerd.lease.v1.manager\"..." type=io.containerd.lease.v1
+time="2026-12-05T15:37:50.903366339Z" level=info msg="loading plugin \"io.containerd.streaming.v1.manager\"..." type=io.containerd.streaming.v1
+time="2026-12-05T15:37:50.903375092Z" level=info msg="loading plugin \"io.containerd.runtime.v1.linux\"..." type=io.containerd.runtime.v1
+time="2026-12-05T15:37:50.903460720Z" level=info msg="loading plugin \"io.containerd.monitor.v1.cgroups\"..." type=io.containerd.monitor.v1
+time="2026-12-05T15:37:50.903822185Z" level=info msg="loading plugin \"io.containerd.runtime.v2.task\"..." type=io.containerd.runtime.v2
+time="2026-12-05T15:37:50.903979491Z" level=info msg="loading plugin \"io.containerd.runtime.v2.shim\"..." type=io.containerd.runtime.v2
+time="2026-12-05T15:37:50.903999691Z" level=info msg="loading plugin \"io.containerd.sandbox.store.v1.local\"..." type=io.containerd.sandbox.store.v1
+time="2026-12-05T15:37:50.904015845Z" level=info msg="loading plugin \"io.containerd.sandbox.controller.v1.local\"..." type=io.containerd.sandbox.controller.v1
+time="2026-12-05T15:37:50.904053081Z" level=info msg="loading plugin \"io.containerd.service.v1.containers-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904068203Z" level=info msg="loading plugin \"io.containerd.service.v1.content-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904082415Z" level=info msg="loading plugin \"io.containerd.service.v1.diff-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904094693Z" level=info msg="loading plugin \"io.containerd.service.v1.images-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904110417Z" level=info msg="loading plugin \"io.containerd.service.v1.introspection-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904223542Z" level=info msg="loading plugin \"io.containerd.service.v1.namespaces-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904304012Z" level=info msg="loading plugin \"io.containerd.service.v1.snapshots-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904314618Z" level=info msg="loading plugin \"io.containerd.service.v1.tasks-service\"..." type=io.containerd.service.v1
+time="2026-12-05T15:37:50.904327237Z" level=info msg="loading plugin \"io.containerd.grpc.v1.containers\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904336350Z" level=info msg="loading plugin \"io.containerd.grpc.v1.content\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904343942Z" level=info msg="loading plugin \"io.containerd.grpc.v1.diff\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904351443Z" level=info msg="loading plugin \"io.containerd.grpc.v1.events\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904358484Z" level=info msg="loading plugin \"io.containerd.grpc.v1.images\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904366506Z" level=info msg="loading plugin \"io.containerd.grpc.v1.introspection\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904373346Z" level=info msg="loading plugin \"io.containerd.grpc.v1.leases\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904385604Z" level=info msg="loading plugin \"io.containerd.grpc.v1.namespaces\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904397883Z" level=info msg="loading plugin \"io.containerd.grpc.v1.sandbox-controllers\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904406926Z" level=info msg="loading plugin \"io.containerd.grpc.v1.sandboxes\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904414027Z" level=info msg="loading plugin \"io.containerd.grpc.v1.snapshots\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904422409Z" level=info msg="loading plugin \"io.containerd.grpc.v1.streaming\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904436530Z" level=info msg="loading plugin \"io.containerd.grpc.v1.tasks\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904444442Z" level=info msg="loading plugin \"io.containerd.transfer.v1.local\"..." type=io.containerd.transfer.v1
+time="2026-12-05T15:37:50.904457622Z" level=info msg="loading plugin \"io.containerd.grpc.v1.transfer\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904469850Z" level=info msg="loading plugin \"io.containerd.grpc.v1.version\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904479665Z" level=info msg="loading plugin \"io.containerd.internal.v1.restart\"..." type=io.containerd.internal.v1
+time="2026-12-05T15:37:50.904533035Z" level=info msg="loading plugin \"io.containerd.tracing.processor.v1.otlp\"..." type=io.containerd.tracing.processor.v1
+time="2026-12-05T15:37:50.904548308Z" level=info msg="skip loading plugin \"io.containerd.tracing.processor.v1.otlp\"..." error="skip plugin: tracing endpoint not configured" type=io.containerd.tracing.processor.v1
+time="2026-12-05T15:37:50.904554066Z" level=info msg="loading plugin \"io.containerd.internal.v1.tracing\"..." type=io.containerd.internal.v1
+time="2026-12-05T15:37:50.904560636Z" level=info msg="skip loading plugin \"io.containerd.internal.v1.tracing\"..." error="skip plugin: tracing endpoint not configured" type=io.containerd.internal.v1
+time="2026-12-05T15:37:50.904565804Z" level=info msg="loading plugin \"io.containerd.grpc.v1.healthcheck\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904572935Z" level=info msg="loading plugin \"io.containerd.nri.v1.nri\"..." type=io.containerd.nri.v1
+time="2026-12-05T15:37:50.904579154Z" level=info msg="NRI interface is disabled by configuration."
+time="2026-12-05T15:37:50.904585393Z" level=info msg="loading plugin \"io.containerd.grpc.v1.cri\"..." type=io.containerd.grpc.v1
+time="2026-12-05T15:37:50.904813945Z" level=info msg="Start cri plugin with config {PluginConfig:{ContainerdConfig:{Snapshotter:overlayfs DefaultRuntimeName:runc DefaultRuntime:{Type: Path: Engine: PodAnnotations:[] ContainerAnnotations:[] Root: Options:map[] PrivilegedWithoutHostDevices:false PrivilegedWithoutHostDevicesAllDevicesAllowed:false BaseRuntimeSpec: NetworkPluginConfDir: NetworkPluginMaxConfNum:0 Snapshotter: SandboxMode:} UntrustedWorkloadRuntime:{Type: Path: Engine: PodAnnotations:[] ContainerAnnotations:[] Root: Options:map[] PrivilegedWithoutHostDevices:false PrivilegedWithoutHostDevicesAllDevicesAllowed:false BaseRuntimeSpec: NetworkPluginConfDir: NetworkPluginMaxConfNum:0 Snapshotter: SandboxMode:} Runtimes:map[runc:{Type:io.containerd.runc.v2 Path: Engine: PodAnnotations:[] ContainerAnnotations:[] Root: Options:map[SystemdCgroup:true] PrivilegedWithoutHostDevices:false PrivilegedWithoutHostDevicesAllDevicesAllowed:false BaseRuntimeSpec: NetworkPluginConfDir: NetworkPluginMaxConfNum:0 Snapshotter: SandboxMode:podsandbox}] NoPivot:false DisableSnapshotAnnotations:true DiscardUnpackedLayers:false IgnoreBlockIONotEnabledErrors:false IgnoreRdtNotEnabledErrors:false} CniConfig:{NetworkPluginBinDir:/opt/cni/bin NetworkPluginConfDir:/etc/cni/net.d NetworkPluginMaxConfNum:1 NetworkPluginSetupSerially:false NetworkPluginConfTemplate: IPPreference:} Registry:{ConfigPath: Mirrors:map[] Configs:map[] Auths:map[] Headers:map[]} ImageDecryption:{KeyModel:node} DisableTCPService:true StreamServerAddress:127.0.0.1 StreamServerPort:0 StreamIdleTimeout:4h0m0s EnableSelinux:false SelinuxCategoryRange:1024 SandboxImage:registry.k8s.io/pause:3.10 StatsCollectPeriod:10 SystemdCgroup:false EnableTLSStreaming:false X509KeyPairStreaming:{TLSCertFile: TLSKeyFile:} MaxContainerLogLineSize:16384 DisableCgroup:false DisableApparmor:false RestrictOOMScoreAdj:false MaxConcurrentDownloads:3 DisableProcMount:false UnsetSeccompProfile: TolerateMissingHugetlbController:true DisableHugetlbController:true DeviceOwnershipFromSecurityContext:false IgnoreImageDefinedVolumes:false NetNSMountsUnderStateDir:false EnableUnprivilegedPorts:false EnableUnprivilegedICMP:false EnableCDI:false CDISpecDirs:[/etc/cdi /var/run/cdi] ImagePullProgressTimeout:5m0s DrainExecSyncIOTimeout:0s ImagePullWithSyncFs:false IgnoreDeprecationWarnings:[]} ContainerdRootDir:/var/lib/lab/rt ContainerdEndpoint:/run/lab/rt/containerd.sock RootDir:/var/lib/lab/rt/io.containerd.grpc.v1.cri StateDir:/run/lab/rt/state/io.containerd.grpc.v1.cri}"
+time="2026-12-05T15:37:50.904842027Z" level=info msg="Connect containerd service"
+time="2026-12-05T15:37:50.904870840Z" level=info msg="using legacy CRI server"
+time="2026-12-05T15:37:50.904875017Z" level=info msg="using experimental NRI integration - disable nri plugin to prevent this"
+time="2026-12-05T15:37:50.904949398Z" level=info msg="Get image filesystem path \"/var/lib/lab/rt/io.containerd.snapshotter.v1.overlayfs\""
+time="2026-12-05T15:37:50.905250248Z" level=error msg="failed to load cni during init, please check CRI plugin status before setting up network for pods" error="cni config load failed: no network config found in /etc/cni/net.d: cni plugin not initialized: failed to load cni config"
+time="2026-12-05T15:37:50.905385104Z" level=info msg="Start subscribing containerd event"
+time="2026-12-05T15:37:50.905428369Z" level=info msg="Start recovering state"
+time="2026-12-05T15:37:50.905462145Z" level=info msg=serving... address=/run/lab/rt/containerd.sock.ttrpc
+time="2026-12-05T15:37:50.905475419Z" level=info msg="Start event monitor"
+time="2026-12-05T15:37:50.905481358Z" level=info msg="Start snapshots syncer"
+time="2026-12-05T15:37:50.905486616Z" level=info msg="Start cni network conf syncer for default"
+time="2026-12-05T15:37:50.905493426Z" level=info msg="Start streaming server"
+time="2026-12-05T15:37:50.905495766Z" level=info msg=serving... address=/run/lab/rt/containerd.sock
+time="2026-12-05T15:37:50.905534313Z" level=info msg="containerd successfully booted in 0.031905s"
+time="2026-12-05T15:37:51.548603965Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:37:52.275535712Z" level=info msg="ImageCreate event name:\"registry.k8s.io/pause:3.10\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:37:52.275649789Z" level=info msg="stop pulling image registry.k8s.io/pause:3.10: active requests=0, bytes read=321190"
+time="2026-12-05T15:37:52.276082241Z" level=info msg="ImageCreate event name:\"sha256:873ed75102791e5b0b8a7fcd41606c92fcec98d56d05ead4ac5131650004c136\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:37:52.277948058Z" level=info msg="ImageCreate event name:\"registry.k8s.io/pause@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a\"  labels:{key:\"io.cri-containerd.image\"  value:\"managed\"}  labels:{key:\"io.cri-containerd.pinned\"  value:\"pinned\"}"
+time="2026-12-05T15:37:52.279632798Z" level=info msg="Pulled image \"registry.k8s.io/pause:3.10\" with image id \"sha256:873ed75102791e5b0b8a7fcd41606c92fcec98d56d05ead4ac5131650004c136\", repo tag \"registry.k8s.io/pause:3.10\", repo digest \"registry.k8s.io/pause@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a\", size \"320368\" in 730.948933ms"
+time="2026-12-05T15:37:52.301296614Z" level=info msg="shim disconnected" id=46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d namespace=k8s.io
+time="2026-12-05T15:37:52.301329554Z" level=warning msg="cleaning up after shim disconnected" id=46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d namespace=k8s.io
+time="2026-12-05T15:37:52.301336244Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:37:52.310197934Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:37:52Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:37:52.310537923Z" level=error msg="copy shim log" error="read /proc/self/fd/19: file already closed" namespace=k8s.io
+time="2026-12-05T15:37:52.319996468Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/46a003fb78e9dc2936d1825a48953f0ee72c5b3fe4e94c61459482d06502341d\" instead: unknown"
+time="2026-12-05T15:38:05.445759551Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:38:05.468746315Z" level=info msg="shim disconnected" id=b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf namespace=k8s.io
+time="2026-12-05T15:38:05.468771663Z" level=warning msg="cleaning up after shim disconnected" id=b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf namespace=k8s.io
+time="2026-12-05T15:38:05.468780386Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:38:05.477382369Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:38:05Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:38:05.477717761Z" level=error msg="copy shim log" error="read /proc/self/fd/19: file already closed" namespace=k8s.io
+time="2026-12-05T15:38:05.479124097Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b593d07b25c705d984c0e80f4a6a92886096783c7eaaf53a1dd35e92e99e7bdf\" instead: unknown"
+time="2026-12-05T15:38:19.445860964Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:38:19.509213589Z" level=info msg="shim disconnected" id=3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b namespace=k8s.io
+time="2026-12-05T15:38:19.509241581Z" level=warning msg="cleaning up after shim disconnected" id=3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b namespace=k8s.io
+time="2026-12-05T15:38:19.509251806Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:38:19.517411936Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:38:19Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:38:19.517707288Z" level=error msg="copy shim log" error="read /proc/self/fd/19: file already closed" namespace=k8s.io
+time="2026-12-05T15:38:19.519495525Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/3f6b0537831a2f039f3dbf442ecffbcd5105319a37f89215d41b356b319c9c6b\" instead: unknown"
+time="2026-12-05T15:38:34.445417365Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:38:34.467160459Z" level=info msg="shim disconnected" id=ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959 namespace=k8s.io
+time="2026-12-05T15:38:34.467820144Z" level=warning msg="cleaning up after shim disconnected" id=ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959 namespace=k8s.io
+time="2026-12-05T15:38:34.467833203Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:38:34.476265379Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:38:34Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:38:34.476596203Z" level=error msg="copy shim log" error="read /proc/self/fd/13: file already closed" namespace=k8s.io
+time="2026-12-05T15:38:34.479429611Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/ca173467862984dec38bdc06378ac0e602bee9e322469d41a94cff81d4ba0959\" instead: unknown"
+time="2026-12-05T15:38:49.445685139Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:38:49.469121338Z" level=info msg="shim disconnected" id=b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab namespace=k8s.io
+time="2026-12-05T15:38:49.469144923Z" level=warning msg="cleaning up after shim disconnected" id=b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab namespace=k8s.io
+time="2026-12-05T15:38:49.469156270Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:38:49.477280139Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:38:49Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:38:49.477578515Z" level=error msg="copy shim log" error="read /proc/self/fd/13: file already closed" namespace=k8s.io
+time="2026-12-05T15:38:49.479184897Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/b04cbb3c76dedb267c56a9181a55b4e912ff6e792d59a2165974d0acb48e3aab\" instead: unknown"
+time="2026-12-05T15:39:02.445633682Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:39:02.471113926Z" level=info msg="shim disconnected" id=bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825 namespace=k8s.io
+time="2026-12-05T15:39:02.471150210Z" level=warning msg="cleaning up after shim disconnected" id=bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825 namespace=k8s.io
+time="2026-12-05T15:39:02.471157200Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:39:02.483123315Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:39:02Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:39:02.483513188Z" level=error msg="copy shim log" error="read /proc/self/fd/13: file already closed" namespace=k8s.io
+time="2026-12-05T15:39:02.487582069Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/bfee26b614403a5b9886e0b8631b059d16b7f50a37db519cd848558aeca61825\" instead: unknown"
+time="2026-12-05T15:39:14.445480180Z" level=info msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,}"
+time="2026-12-05T15:39:14.467648805Z" level=info msg="shim disconnected" id=cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02 namespace=k8s.io
+time="2026-12-05T15:39:14.467716396Z" level=warning msg="cleaning up after shim disconnected" id=cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02 namespace=k8s.io
+time="2026-12-05T15:39:14.467723576Z" level=info msg="cleaning up dead shim" namespace=k8s.io
+time="2026-12-05T15:39:14.476505742Z" level=warning msg="cleanup warnings time=\"2026-12-05T15:39:14Z\" level=warning msg=\"failed to read init pid file\" error=\"open /run/lab/rt/state/io.containerd.runtime.v2.task/k8s.io/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02/init.pid: no such file or directory\" runtime=io.containerd.runc.v2\n" namespace=k8s.io
+time="2026-12-05T15:39:14.476852138Z" level=error msg="copy shim log" error="read /proc/self/fd/13: file already closed" namespace=k8s.io
+time="2026-12-05T15:39:14.478927525Z" level=error msg="RunPodSandbox for &PodSandboxMetadata{Name:probe-runnervm5g69j,Uid:e2720092d01a31f791536e497325b7be,Namespace:default,Attempt:0,} failed, error" error="failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: expected cgroupsPath to be of format \"slice:prefix:name\" for systemd cgroups, got \"/kubepods/besteffort/pode2720092d01a31f791536e497325b7be/cd547451bef4e275303960db4c21a9ef2fc72fa3274a02f81a017ea8f8373d02\" instead: unknown"
+time="2026-12-05T15:39:26.224344170Z" level=info msg="Stop CRI service"
+time="2026-12-05T15:39:26.224475867Z" level=info msg="Stop CRI service"
+time="2026-12-05T15:39:26.224509657Z" level=info msg="Event monitor stopped"
+time="2026-12-05T15:39:26.224531600Z" level=info msg="Stream server stopped"

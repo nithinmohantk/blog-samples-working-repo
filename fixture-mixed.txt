@@ -1,0 +1,13 @@
+NODE      KUBELET  RUNTIME              CGROUP DRIVER  METRIC    VERDICT
+pool-a-1  v1.37.0  containerd://2.3.4   systemd        absent    OK
+pool-b-1  v1.37.0  containerd://1.7.36  cgroupfs       1.38.0    FALLBACK
+pool-c-1  v1.30.9  containerd://1.7.20  not read       absent    LIKELY-FALLBACK
+pool-d-1  v1.37.0  cri-o://1.37.5       not read       absent    OK
+pool-e-1  v1.37.0  docker://29.1.0      not read       not read  UNKNOWN
+
+pool-b-1: the runtime does not answer RuntimeConfig; the kubelet uses its own cgroupDriver (cgroupfs). The metric says support for this ends with Kubernetes 1.38.0.
+pool-c-1: kubelet v1.30.9 does not ask the runtime by default (before v1.31); containerd before 2.0 does not answer RuntimeConfig
+pool-e-1: the kubelet metrics could not be read, and the node reports runtime 'docker://29.1.0', whose CRI version cannot be read from the Node object
+
+5 nodes: 1 FALLBACK, 1 LIKELY-FALLBACK, 2 OK, 1 UNKNOWN
+exit=1

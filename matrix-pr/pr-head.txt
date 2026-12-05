@@ -1,0 +1,5 @@
+pull request fcadb0e282a403bf7268cf5219b28c2b8cc76710
+author date 2026-11-06
+subject kubelet: disable cgroupDriver fallback by default
+pull request number 136731
+Kubernetes v0.0.0-master+$Format:%H$

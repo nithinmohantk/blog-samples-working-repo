@@ -1,0 +1,5 @@
+I1205 15:44:04.782493   34125 server.go:743] "Standalone mode, no API client"
+I1205 15:44:04.784616   34125 remote_runtime.go:260] "Validated CRI v1 runtime API"
+I1205 15:44:04.785304   34125 remote_image.go:225] "Validated CRI v1 image API"
+E1205 15:44:04.785493   34125 remote_runtime.go:1380] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+E1205 15:44:04.785532   34125 run.go:72] "command failed" err="failed to run Kubelet: the container runtime does not implement RuntimeConfig: upgrade the runtime, or temporarily set --feature-gates=LegacyCgroupDriverFallback=true to use cgroupDriver from the kubelet configuration: rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"

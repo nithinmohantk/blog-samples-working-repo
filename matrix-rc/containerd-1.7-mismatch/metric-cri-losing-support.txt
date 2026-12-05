@@ -1,0 +1,3 @@
+# HELP kubelet_cri_losing_support [ALPHA] the Kubernetes version that the currently running CRI implementation will lose support on if not upgraded.
+# TYPE kubelet_cri_losing_support gauge
+kubelet_cri_losing_support{version="1.38.0"} 1

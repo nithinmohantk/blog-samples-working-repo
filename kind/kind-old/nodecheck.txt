@@ -1,0 +1,7 @@
+NODE                  KUBELET  RUNTIME              CGROUP DRIVER  METRIC  VERDICT
+cg-old-control-plane  v1.32.0  containerd://1.7.24  systemd        absent  LIKELY-FALLBACK
+
+cg-old-control-plane: kubelet v1.32.0 asks the runtime but has no fallback metric (added in v1.34); containerd before 2.0 does not answer RuntimeConfig
+
+1 nodes: 1 LIKELY-FALLBACK
+exit=1

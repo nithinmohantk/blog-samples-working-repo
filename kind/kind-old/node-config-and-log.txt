@@ -1,0 +1,17 @@
+/var/lib/kubelet/config.yaml:15:cgroupDriver: systemd
+/var/lib/kubelet/config.yaml-16-cgroupRoot: /kubelet
+/var/lib/kubelet/config.yaml-17-clusterDNS:
+/var/lib/kubelet/config.yaml-18-- 10.96.0.10
+--
+/etc/containerd/config.toml:24:    SystemdCgroup = true
+/etc/containerd/config.toml-25-
+/etc/containerd/config.toml-26-# Setup a runtime with the magic name ("test-handler") used for Kubernetes
+/etc/containerd/config.toml-27-# runtime class tests ...
+--
+/etc/containerd/config.toml:33:    SystemdCgroup = true
+/etc/containerd/config.toml-34-
+/etc/containerd/config.toml-35-[plugins."io.containerd.grpc.v1.cri"]
+/etc/containerd/config.toml-36-  # use fixed sandbox image
+Dec 05 15:41:14 cg-old-control-plane kubelet[188]: E1205 15:41:14.853890     188 log.go:32] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"
+Dec 05 15:41:14 cg-old-control-plane kubelet[188]: I1205 15:41:14.853909     188 server.go:1421] "CRI implementation should be updated to support RuntimeConfig when KubeletCgroupDriverFromCRI feature gate has been enabled. Falling back to using cgroupDriver from kubelet config."
+Dec 05 15:41:22 cg-old-control-plane kubelet[700]: E1205 15:41:22.179492     700 log.go:32] "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = unknown method RuntimeConfig for service runtime.v1.RuntimeService"

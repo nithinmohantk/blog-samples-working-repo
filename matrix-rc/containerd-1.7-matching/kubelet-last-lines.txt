@@ -1,0 +1,5 @@
+I1205 15:37:47.227724    4318 kubelet_node_status.go:353] "Setting node annotation to enable volume controller attach/detach"
+I1205 15:37:47.228052    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientMemory"
+I1205 15:37:47.228075    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasNoDiskPressure"
+I1205 15:37:47.228084    4318 kubelet_node_status.go:694] "Recording event message for node" node="runnervm5g69j" event="NodeHasSufficientPID"
+I1205 15:37:47.228114    4318 kubelet.go:3892] "Creating a mirror pod for static pod" pod="default/probe-runnervm5g69j"

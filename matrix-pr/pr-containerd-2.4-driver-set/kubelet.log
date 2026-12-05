@@ -1,0 +1,242 @@
+I1205 15:43:55.933079   33709 server.go:259] "Effective KubeletConfiguration" config=<
+	address: 127.0.0.1
+	apiVersion: kubelet.config.k8s.io/v1beta1
+	authentication:
+	  anonymous:
+	    enabled: true
+	  webhook:
+	    cacheTTL: 2m0s
+	    enabled: false
+	  x509: {}
+	authorization:
+	  mode: AlwaysAllow
+	  webhook:
+	    cacheAuthorizedTTL: 5m0s
+	    cacheUnauthorizedTTL: 30s
+	cgroupDriver: systemd
+	cgroupsPerQOS: true
+	clientCertificateKeyAlgorithm: ECDSA-P256
+	configMapAndSecretChangeDetectionStrategy: Watch
+	containerLogMaxFiles: 5
+	containerLogMaxSize: 10Mi
+	containerLogMaxWorkers: 1
+	containerLogMonitorInterval: 10s
+	containerRuntimeEndpoint: unix:///run/lab/rt/containerd.sock
+	contentType: application/vnd.kubernetes.protobuf
+	cpuCFSQuota: true
+	cpuCFSQuotaPeriod: 100ms
+	cpuManagerPolicy: none
+	cpuManagerReconcilePeriod: 10s
+	crashLoopBackOff:
+	  maxContainerRestartPeriod: 5m0s
+	enableControllerAttachDetach: true
+	enableDebugFlagsHandler: true
+	enableDebuggingHandlers: true
+	enableProfilingHandler: true
+	enableServer: true
+	enableSystemLogHandler: true
+	enableSystemLogQuery: false
+	enforceNodeAllocatable:
+	- pods
+	eventBurst: 100
+	eventRecordQPS: 50
+	evictionHard:
+	  imagefs.available: 15%
+	  imagefs.inodesFree: 5%
+	  memory.available: 100Mi
+	  nodefs.available: 10%
+	  nodefs.inodesFree: 5%
+	evictionPressureTransitionPeriod: 5m0s
+	failCgroupV1: true
+	failSwapOn: false
+	fileCheckFrequency: 20s
+	hairpinMode: promiscuous-bridge
+	healthzBindAddress: 127.0.0.1
+	healthzPort: 10248
+	httpCheckFrequency: 20s
+	imageGCHighThresholdPercent: 85
+	imageGCLowThresholdPercent: 80
+	imageMaximumGCAge: 0s
+	imageMinimumGCAge: 2m0s
+	imagePullCredentialsVerificationPolicy: NeverVerifyPreloadedImages
+	iptablesDropBit: 15
+	iptablesMasqueradeBit: 14
+	kind: KubeletConfiguration
+	kubeAPIBurst: 100
+	kubeAPIQPS: 50
+	localStorageCapacityIsolation: true
+	logging:
+	  flushFrequency: 5s
+	  format: text
+	  options:
+	    json:
+	      infoBufferSize: "0"
+	    text:
+	      infoBufferSize: "0"
+	  verbosity: 2
+	makeIPTablesUtilChains: true
+	maxOpenFiles: 1000000
+	maxPods: 110
+	memoryManagerPolicy: None
+	memoryReservationPolicy: None
+	memorySwap: {}
+	mergeDefaultEvictionSettings: false
+	nodeLeaseDurationSeconds: 40
+	nodeStatusMaxImages: 50
+	nodeStatusReportFrequency: 5m0s
+	nodeStatusUpdateFrequency: 10s
+	oomScoreAdj: -999
+	podLogsDir: /var/log/pods
+	podPidsLimit: -1
+	port: 10250
+	registerNode: true
+	registryBurst: 10
+	registryPullQPS: 5
+	resolvConf: /etc/resolv.conf
+	runtimeRequestTimeout: 2m0s
+	seccompDefault: false
+	serializeImagePulls: true
+	serverCertificateKeyAlgorithm: ECDSA-P256
+	shutdownGracePeriod: 0s
+	shutdownGracePeriodCriticalPods: 0s
+	staticPodPath: /var/lib/lab/manifests
+	streamingConnectionIdleTimeout: 4h0m0s
+	syncFrequency: 1m0s
+	topologyManagerPolicy: none
+	topologyManagerScope: container
+	volumePluginDir: /usr/libexec/kubernetes/kubelet-plugins/volume/exec/
+	volumeStatsAggPeriod: 1m0s
+ >
+I1205 15:43:55.933160   33709 flags.go:64] FLAG: --address="0.0.0.0"
+I1205 15:43:55.933167   33709 flags.go:64] FLAG: --allowed-unsafe-sysctls="[]"
+I1205 15:43:55.933177   33709 flags.go:64] FLAG: --anonymous-auth="true"
+I1205 15:43:55.933186   33709 flags.go:64] FLAG: --authentication-token-webhook="false"
+I1205 15:43:55.933188   33709 flags.go:64] FLAG: --authentication-token-webhook-cache-ttl="2m0s"
+I1205 15:43:55.933191   33709 flags.go:64] FLAG: --authorization-mode="AlwaysAllow"
+I1205 15:43:55.933195   33709 flags.go:64] FLAG: --authorization-webhook-cache-authorized-ttl="5m0s"
+I1205 15:43:55.933197   33709 flags.go:64] FLAG: --authorization-webhook-cache-unauthorized-ttl="30s"
+I1205 15:43:55.933200   33709 flags.go:64] FLAG: --bootstrap-kubeconfig=""
+I1205 15:43:55.933202   33709 flags.go:64] FLAG: --cert-dir="/var/lib/lab/kubelet/pki"
+I1205 15:43:55.933205   33709 flags.go:64] FLAG: --cgroup-driver=""
+I1205 15:43:55.933207   33709 flags.go:64] FLAG: --cgroup-root=""
+I1205 15:43:55.933209   33709 flags.go:64] FLAG: --cgroups-per-qos="true"
+I1205 15:43:55.933218   33709 flags.go:64] FLAG: --client-ca-file=""
+I1205 15:43:55.933220   33709 flags.go:64] FLAG: --cloud-provider=""
+I1205 15:43:55.933227   33709 flags.go:64] FLAG: --cluster-dns="[]"
+I1205 15:43:55.933232   33709 flags.go:64] FLAG: --cluster-domain=""
+I1205 15:43:55.933234   33709 flags.go:64] FLAG: --config="/home/runner/work/blog-samples-working-repo/blog-samples-working-repo/out/matrix-pr/pr-containerd-2.4-driver-set/kubelet-config.yaml"
+I1205 15:43:55.933237   33709 flags.go:64] FLAG: --config-dir=""
+I1205 15:43:55.933240   33709 flags.go:64] FLAG: --container-log-max-files="5"
+I1205 15:43:55.933247   33709 flags.go:64] FLAG: --container-log-max-size="10Mi"
+I1205 15:43:55.933250   33709 flags.go:64] FLAG: --container-runtime-endpoint="unix:///run/containerd/containerd.sock"
+I1205 15:43:55.933252   33709 flags.go:64] FLAG: --contention-profiling="false"
+I1205 15:43:55.933254   33709 flags.go:64] FLAG: --cpu-cfs-quota="true"
+I1205 15:43:55.933257   33709 flags.go:64] FLAG: --cpu-cfs-quota-period="100ms"
+I1205 15:43:55.933259   33709 flags.go:64] FLAG: --cpu-manager-policy="none"
+I1205 15:43:55.933262   33709 flags.go:64] FLAG: --cpu-manager-policy-options=""
+I1205 15:43:55.933265   33709 flags.go:64] FLAG: --cpu-manager-reconcile-period="10s"
+I1205 15:43:55.933267   33709 flags.go:64] FLAG: --enable-controller-attach-detach="true"
+I1205 15:43:55.933270   33709 flags.go:64] FLAG: --enable-debugging-handlers="true"
+I1205 15:43:55.933272   33709 flags.go:64] FLAG: --enable-server="true"
+I1205 15:43:55.933274   33709 flags.go:64] FLAG: --enforce-node-allocatable="[pods]"
+I1205 15:43:55.933279   33709 flags.go:64] FLAG: --event-burst="100"
+I1205 15:43:55.933282   33709 flags.go:64] FLAG: --event-qps="50"
+I1205 15:43:55.933284   33709 flags.go:64] FLAG: --eviction-hard=""
+I1205 15:43:55.933288   33709 flags.go:64] FLAG: --eviction-max-pod-grace-period="0"
+I1205 15:43:55.933290   33709 flags.go:64] FLAG: --eviction-minimum-reclaim=""
+I1205 15:43:55.933292   33709 flags.go:64] FLAG: --eviction-pressure-transition-period="5m0s"
+I1205 15:43:55.933295   33709 flags.go:64] FLAG: --eviction-soft=""
+I1205 15:43:55.933297   33709 flags.go:64] FLAG: --eviction-soft-grace-period=""
+I1205 15:43:55.933300   33709 flags.go:64] FLAG: --exit-on-lock-contention="false"
+I1205 15:43:55.933302   33709 flags.go:64] FLAG: --experimental-allocatable-ignore-eviction="false"
+I1205 15:43:55.933304   33709 flags.go:64] FLAG: --experimental-mounter-path=""
+I1205 15:43:55.933307   33709 flags.go:64] FLAG: --fail-cgroupv1="true"
+I1205 15:43:55.933309   33709 flags.go:64] FLAG: --fail-swap-on="true"
+I1205 15:43:55.933311   33709 flags.go:64] FLAG: --feature-gates=""
+I1205 15:43:55.933318   33709 flags.go:64] FLAG: --file-check-frequency="20s"
+I1205 15:43:55.933321   33709 flags.go:64] FLAG: --hairpin-mode="promiscuous-bridge"
+I1205 15:43:55.933323   33709 flags.go:64] FLAG: --healthz-bind-address="127.0.0.1"
+I1205 15:43:55.933326   33709 flags.go:64] FLAG: --healthz-port="10248"
+I1205 15:43:55.933328   33709 flags.go:64] FLAG: --help="false"
+I1205 15:43:55.933330   33709 flags.go:64] FLAG: --hostname-override=""
+I1205 15:43:55.933333   33709 flags.go:64] FLAG: --housekeeping-interval="10s"
+I1205 15:43:55.933336   33709 flags.go:64] FLAG: --http-check-frequency="20s"
+I1205 15:43:55.933338   33709 flags.go:64] FLAG: --image-credential-provider-bin-dir=""
+I1205 15:43:55.933340   33709 flags.go:64] FLAG: --image-credential-provider-config=""
+I1205 15:43:55.933343   33709 flags.go:64] FLAG: --image-gc-high-threshold="85"
+I1205 15:43:55.933345   33709 flags.go:64] FLAG: --image-gc-low-threshold="80"
+I1205 15:43:55.933347   33709 flags.go:64] FLAG: --image-service-endpoint=""
+I1205 15:43:55.933349   33709 flags.go:64] FLAG: --kernel-memcg-notification="false"
+I1205 15:43:55.933352   33709 flags.go:64] FLAG: --kube-api-burst="100"
+I1205 15:43:55.933354   33709 flags.go:64] FLAG: --kube-api-content-type="application/vnd.kubernetes.protobuf"
+I1205 15:43:55.933356   33709 flags.go:64] FLAG: --kube-api-qps="50"
+I1205 15:43:55.933359   33709 flags.go:64] FLAG: --kube-reserved=""
+I1205 15:43:55.933361   33709 flags.go:64] FLAG: --kube-reserved-cgroup=""
+I1205 15:43:55.933363   33709 flags.go:64] FLAG: --kubeconfig=""
+I1205 15:43:55.933368   33709 flags.go:64] FLAG: --kubelet-cgroups=""
+I1205 15:43:55.933371   33709 flags.go:64] FLAG: --local-storage-capacity-isolation="true"
+I1205 15:43:55.933373   33709 flags.go:64] FLAG: --lock-file=""
+I1205 15:43:55.933375   33709 flags.go:64] FLAG: --log-flush-frequency="5s"
+I1205 15:43:55.933378   33709 flags.go:64] FLAG: --log-json-info-buffer-size="0"
+I1205 15:43:55.933382   33709 flags.go:64] FLAG: --log-json-split-stream="false"
+I1205 15:43:55.933384   33709 flags.go:64] FLAG: --log-text-info-buffer-size="0"
+I1205 15:43:55.933387   33709 flags.go:64] FLAG: --log-text-split-stream="false"
+I1205 15:43:55.933389   33709 flags.go:64] FLAG: --logging-format="text"
+I1205 15:43:55.933391   33709 flags.go:64] FLAG: --make-iptables-util-chains="true"
+I1205 15:43:55.933394   33709 flags.go:64] FLAG: --manifest-url=""
+I1205 15:43:55.933396   33709 flags.go:64] FLAG: --manifest-url-header=""
+I1205 15:43:55.933400   33709 flags.go:64] FLAG: --max-open-files="1000000"
+I1205 15:43:55.933403   33709 flags.go:64] FLAG: --max-pods="110"
+I1205 15:43:55.933406   33709 flags.go:64] FLAG: --maximum-dead-containers="-1"
+I1205 15:43:55.933408   33709 flags.go:64] FLAG: --maximum-dead-containers-per-container="1"
+I1205 15:43:55.933411   33709 flags.go:64] FLAG: --memory-manager-policy="None"
+I1205 15:43:55.933413   33709 flags.go:64] FLAG: --minimum-container-ttl-duration="0s"
+I1205 15:43:55.933415   33709 flags.go:64] FLAG: --minimum-image-ttl-duration="2m0s"
+I1205 15:43:55.933418   33709 flags.go:64] FLAG: --node-ip=""
+I1205 15:43:55.933420   33709 flags.go:64] FLAG: --node-labels=""
+I1205 15:43:55.933423   33709 flags.go:64] FLAG: --node-status-max-images="50"
+I1205 15:43:55.933425   33709 flags.go:64] FLAG: --node-status-update-frequency="10s"
+I1205 15:43:55.933428   33709 flags.go:64] FLAG: --oom-score-adj="-999"
+I1205 15:43:55.933430   33709 flags.go:64] FLAG: --pod-cidr=""
+I1205 15:43:55.933432   33709 flags.go:64] FLAG: --pod-manifest-path=""
+I1205 15:43:55.933435   33709 flags.go:64] FLAG: --pod-max-pids="-1"
+I1205 15:43:55.933437   33709 flags.go:64] FLAG: --pods-per-core="0"
+I1205 15:43:55.933440   33709 flags.go:64] FLAG: --port="10250"
+I1205 15:43:55.933442   33709 flags.go:64] FLAG: --protect-kernel-defaults="false"
+I1205 15:43:55.933444   33709 flags.go:64] FLAG: --provider-id=""
+I1205 15:43:55.933447   33709 flags.go:64] FLAG: --qos-reserved=""
+I1205 15:43:55.933449   33709 flags.go:64] FLAG: --read-only-port="10255"
+I1205 15:43:55.933451   33709 flags.go:64] FLAG: --register-node="true"
+I1205 15:43:55.933454   33709 flags.go:64] FLAG: --register-with-taints=""
+I1205 15:43:55.933457   33709 flags.go:64] FLAG: --registry-burst="10"
+I1205 15:43:55.933459   33709 flags.go:64] FLAG: --registry-qps="5"
+I1205 15:43:55.933461   33709 flags.go:64] FLAG: --reserved-cpus=""
+I1205 15:43:55.933464   33709 flags.go:64] FLAG: --reserved-memory=""
+I1205 15:43:55.933467   33709 flags.go:64] FLAG: --resolv-conf="/etc/resolv.conf"
+I1205 15:43:55.933469   33709 flags.go:64] FLAG: --root-dir="/var/lib/lab/kubelet"
+I1205 15:43:55.933472   33709 flags.go:64] FLAG: --rotate-certificates="false"
+I1205 15:43:55.933474   33709 flags.go:64] FLAG: --rotate-server-certificates="false"
+I1205 15:43:55.933476   33709 flags.go:64] FLAG: --runonce="false"
+I1205 15:43:55.933479   33709 flags.go:64] FLAG: --runtime-cgroups=""
+I1205 15:43:55.933481   33709 flags.go:64] FLAG: --runtime-request-timeout="2m0s"
+I1205 15:43:55.933484   33709 flags.go:64] FLAG: --seccomp-default="false"
+I1205 15:43:55.933486   33709 flags.go:64] FLAG: --serialize-image-pulls="true"
+I1205 15:43:55.933489   33709 flags.go:64] FLAG: --streaming-connection-idle-timeout="4h0m0s"
+I1205 15:43:55.933491   33709 flags.go:64] FLAG: --sync-frequency="1m0s"
+I1205 15:43:55.933494   33709 flags.go:64] FLAG: --system-cgroups=""
+I1205 15:43:55.933496   33709 flags.go:64] FLAG: --system-reserved=""
+I1205 15:43:55.933498   33709 flags.go:64] FLAG: --system-reserved-cgroup=""
+I1205 15:43:55.933500   33709 flags.go:64] FLAG: --tls-cert-file=""
+I1205 15:43:55.933505   33709 flags.go:64] FLAG: --tls-cipher-suites="[]"
+I1205 15:43:55.933510   33709 flags.go:64] FLAG: --tls-min-version=""
+I1205 15:43:55.933512   33709 flags.go:64] FLAG: --tls-private-key-file=""
+I1205 15:43:55.933514   33709 flags.go:64] FLAG: --topology-manager-policy="none"
+I1205 15:43:55.933535   33709 flags.go:64] FLAG: --topology-manager-policy-options=""
+I1205 15:43:55.933540   33709 flags.go:64] FLAG: --topology-manager-scope="container"
+I1205 15:43:55.933543   33709 flags.go:64] FLAG: --v="2"
+I1205 15:43:55.933547   33709 flags.go:64] FLAG: --version="false"
+I1205 15:43:55.933550   33709 flags.go:64] FLAG: --vmodule=""
+I1205 15:43:55.933553   33709 flags.go:64] FLAG: --volume-plugin-dir="/usr/libexec/kubernetes/kubelet-plugins/volume/exec/"
+I1205 15:43:55.933556   33709 flags.go:64] FLAG: --volume-stats-agg-period="1m0s"
+I1205 15:43:55.933671   33709 feature_gate.go:477] "Updated" featureGates={}
+E1205 15:43:55.933752   33709 run.go:72] "command failed" err="failed to validate kubelet configuration, error: invalid configuration: cgroupDriver (--cgroup-driver) must be empty unless the LegacyCgroupDriverFallback feature gate is enabled, path: &TypeMeta{Kind:,APIVersion:,}"

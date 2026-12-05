@@ -1,0 +1,2 @@
+	cgroupDriver: systemd
+E1205 15:43:55.933752   33709 run.go:72] "command failed" err="failed to validate kubelet configuration, error: invalid configuration: cgroupDriver (--cgroup-driver) must be empty unless the LegacyCgroupDriverFallback feature gate is enabled, path: &TypeMeta{Kind:,APIVersion:,}"
