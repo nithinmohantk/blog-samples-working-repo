@@ -4,9 +4,9 @@
 For every node the script reads, through the API server:
 
   * the kubelet and container runtime versions from the Node object,
-  * the kubelet metric ``kubelet_cri_losing_support``, which a kubelet registers only when the
-    runtime answered ``Unimplemented`` to the CRI ``RuntimeConfig`` call and the kubelet fell back
-    to the ``cgroupDriver`` value in its own configuration,
+  * the kubelet metric ``kubelet_cri_losing_support``, which a kubelet from v1.34 on registers only
+    when the runtime answered ``Unimplemented`` to the CRI ``RuntimeConfig`` call and the kubelet
+    fell back to the ``cgroupDriver`` value in its own configuration,
   * the kubelet's effective ``cgroupDriver`` from its ``configz`` endpoint.
 
 It only reads. It needs ``get`` on ``nodes`` and ``nodes/proxy``. Standard library only.
@@ -31,6 +31,9 @@ METRIC = "kubelet_cri_losing_support"
 # The kubelet asks the runtime only when KubeletCgroupDriverFromCRI is on: beta and on by default
 # from v1.31, alpha and off by default in v1.28 to v1.30.
 GATE_DEFAULT_ON = (1, 31)
+# The fallback metric exists from v1.34. A v1.31 to v1.33 kubelet falls back with a log line only,
+# so on those versions a missing metric proves nothing.
+METRIC_SINCE = (1, 34)
 # First release of each runtime that answers RuntimeConfig. containerd: 2.0 (1.6 and 1.7 answered
 # Unimplemented in this sample's lab). CRI-O: 1.28, from the Kubernetes container runtime docs.
 RUNTIME_SUPPORT = {"containerd": (2, 0), "cri-o": (1, 28)}
@@ -90,13 +93,17 @@ def judge(kubelet: str, runtime: str, metrics_text: str | None, cgroup_driver: s
                       f"The metric says support for this ends with Kubernetes {label}.")
 
     metric_seen = "absent" if metrics_text is not None else "not read"
-    gate_on = kubelet_version is not None and kubelet_version >= GATE_DEFAULT_ON
-    if metrics_text is not None and gate_on:
+    has_metric = kubelet_version is not None and kubelet_version >= METRIC_SINCE
+    if metrics_text is not None and has_metric:
         return result(metric_seen, OK, "the kubelet asked the runtime and did not fall back")
 
-    # No direct evidence: either the metrics could not be read, or this kubelet does not ask by default.
-    why = "the kubelet metrics could not be read" if metrics_text is None else \
-          f"kubelet {kubelet} does not ask the runtime by default (before v1.31)"
+    # No direct evidence: the metrics could not be read, or this kubelet is too old to report a fallback.
+    if metrics_text is None:
+        why = "the kubelet metrics could not be read"
+    elif kubelet_version is not None and kubelet_version >= GATE_DEFAULT_ON:
+        why = f"kubelet {kubelet} asks the runtime but has no fallback metric (added in v1.34)"
+    else:
+        why = f"kubelet {kubelet} does not ask the runtime by default (before v1.31)"
     first = RUNTIME_SUPPORT.get(runtime_name)
     if first is None or runtime_version is None:
         return result(metric_seen, UNKNOWN,

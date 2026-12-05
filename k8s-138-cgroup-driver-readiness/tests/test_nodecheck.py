@@ -34,8 +34,15 @@ def test_metric_present_is_fallback_whatever_the_versions_say():
 
 
 def test_metric_absent_on_a_kubelet_that_asks_is_ok():
-    assert nc.judge("v1.31.0", "containerd://1.7.36", "", "systemd").verdict == nc.OK
+    assert nc.judge("v1.34.0", "containerd://1.7.36", "", "systemd").verdict == nc.OK
     assert nc.judge("v1.38.0-rc.0", "docker://29.1.0", "", None).verdict == nc.OK
+
+
+def test_kubelets_before_the_metric_existed_are_judged_by_runtime_version():
+    # Seen in the lab: kubelet v1.32.0 on containerd 1.7.24 logs the fallback and exposes no metric.
+    r = nc.judge("v1.32.0", "containerd://1.7.24", "", "systemd")
+    assert r.verdict == nc.LIKELY_FALLBACK and "added in v1.34" in r.reason
+    assert nc.judge("v1.33.7", "containerd://2.1.0", "", "systemd").verdict == nc.LIKELY_OK
 
 
 def test_old_kubelet_falls_back_to_the_runtime_version():

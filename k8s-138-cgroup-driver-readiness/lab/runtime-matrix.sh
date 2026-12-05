@@ -19,7 +19,7 @@ PAUSE_IMAGE="registry.k8s.io/pause:3.10"
 dl=/var/lib/lab/dl
 mkdir -p "$out" "$dl" /run/lab
 summary="$out/summary.tsv"
-[ -f "$summary" ] || printf 'case\truntime\truntime_cgroup_setting\tkubelet_cgroupDriver_setting\truntime_config_rpc\tkubelet\tkubelet_log\teffective_cgroupDriver\tcri_losing_support_metric\tstatic_pod\n' > "$summary"
+[ -f "$summary" ] || printf 'case\truntime\truntime_cgroup_setting\tkubelet_cgroupDriver_setting\tfeature_gates\truntime_config_rpc\tkubelet\tkubelet_log\teffective_cgroupDriver\tcri_losing_support_metric\tstatic_pod\n' > "$summary"
 
 fetch() { # fetch <url> <file>
   [ -s "$2" ] || curl -fsSL --retry 3 -o "$2" "$1"
@@ -118,9 +118,9 @@ start_cri_dockerd() { # <version>   (uses the machine's Docker engine)
   runtime_pid=$!
 }
 
-# run_case <name> <runtime> <version> <runtime cgroup setting> <kubelet cgroupDriver setting> <pod yes|no>
+# run_case <name> <runtime> <version> <runtime cgroup setting> <kubelet cgroupDriver setting|unset> <pod yes|no> [feature gate]
 run_case() {
-  local name="$1" rt="$2" ver="$3" rtdriver="$4" kdriver="$5" pod="$6"
+  local name="$1" rt="$2" ver="$3" rtdriver="$4" kdriver="$5" pod="$6" gate="${7:-}"
   [[ "$name" =~ $filter ]] || return 0
   cdir="$out/$name"; mkdir -p "$cdir"
   echo "=== $name: $rt $ver (runtime: $rtdriver, kubelet config: $kdriver)"
@@ -136,7 +136,7 @@ run_case() {
   # 1. Ask the runtime directly: does it implement the RuntimeConfig call?
   local rpc
   crictl runtime-config > "$cdir/crictl-runtime-config.txt" 2>&1
-  if [ $? -eq 0 ]; then rpc="answered: $(tr -s ' \n' ' ' < "$cdir/crictl-runtime-config.txt" | cut -c1-60)"
+  if [ $? -eq 0 ]; then rpc="answered: $(grep -i 'cgroup driver' "$cdir/crictl-runtime-config.txt" | tr -s ' ' | cut -c1-60)"
   elif grep -qi unimplemented "$cdir/crictl-runtime-config.txt"; then rpc="Unimplemented"
   else rpc="error (see file)"; fi
 
@@ -145,7 +145,6 @@ run_case() {
   cat > "$cdir/kubelet-config.yaml" <<YAML
 apiVersion: kubelet.config.k8s.io/v1beta1
 kind: KubeletConfiguration
-cgroupDriver: $kdriver
 containerRuntimeEndpoint: unix://$sock
 staticPodPath: /var/lib/lab/manifests
 address: 127.0.0.1
@@ -158,6 +157,8 @@ authentication:
 authorization:
   mode: AlwaysAllow
 YAML
+  [ "$kdriver" = unset ] || echo "cgroupDriver: $kdriver" >> "$cdir/kubelet-config.yaml"
+  [ -z "$gate" ] || printf 'featureGates:\n  %s: %s\n' "${gate%%=*}" "${gate##*=}" >> "$cdir/kubelet-config.yaml"
   if [ "$pod" = yes ]; then
     cat > /var/lib/lab/manifests/probe.yaml <<YAML
 apiVersion: v1
@@ -183,7 +184,10 @@ YAML
   done
 
   local logline effective="-" metric="-" podstate="-"
-  logline="$(grep -o -E 'Using cgroup driver setting received from the CRI runtime|CRI implementation should be updated to support RuntimeConfig[^"]*|failed to get[^"]*cgroup[^"]*|[^"]*RuntimeConfig[^"]*' "$cdir/kubelet.log" | head -1)"
+  logline="$(grep -o -E 'Using cgroup driver setting received from the CRI runtime|CRI implementation should be updated to support RuntimeConfig[^"]*' "$cdir/kubelet.log" | head -1)"
+  if [ "$state" != running ]; then
+    logline="$(grep '"command failed"' "$cdir/kubelet.log" | tail -1 | grep -o 'err="[^"]*' | cut -c6- | sed 's/, path: .*//' | cut -c1-200)"
+  fi
   grep -i -E 'RuntimeConfig|cgroup driver|cgroupDriver' "$cdir/kubelet.log" | cut -c1-400 | head -20 > "$cdir/kubelet-cgroup-lines.txt"
   tail -5 "$cdir/kubelet.log" | cut -c1-500 > "$cdir/kubelet-last-lines.txt"
 
@@ -202,11 +206,11 @@ YAML
       crictl pods > "$cdir/crictl-pods.txt" 2>&1; crictl ps -a > "$cdir/crictl-ps.txt" 2>&1
       grep -i -E 'cgroupsPath|cgroup.*(invalid|expected|mismatch)|CreatePodSandbox.*fail|RunPodSandbox.*fail' "$cdir/kubelet.log" | cut -c1-600 | head -5 > "$cdir/pod-errors.txt"
       if [ "$podstate" != "container running" ] && [ -s "$cdir/pod-errors.txt" ]; then
-        podstate="failed: $(grep -o -E 'expected cgroupsPath[^\\]*|cgroup[^\\"]*(invalid|mismatch)[^\\"]*' "$cdir/pod-errors.txt" | head -1 | cut -c1-110)"
+        podstate="sandbox failed: runc rejected the cgroup path"
       fi
     fi
   fi
-  printf '%s\t%s %s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$rt" "$ver" "$rtdriver" "$kdriver" "$rpc" "$state" "${logline:-none}" "$effective" "$metric" "$podstate" >> "$summary"
+  printf '%s\t%s %s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$rt" "$ver" "$rtdriver" "$kdriver" "${gate:-none}" "$rpc" "$state" "${logline:-none}" "$effective" "$metric" "$podstate" >> "$summary"
   tail -1 "$summary"
   stop_all
 }
@@ -218,15 +222,27 @@ YAML
   docker version -f 'docker {{.Server.Version}}' 2>/dev/null
 } > "$out/host.txt" 2>&1
 
-#         name                         runtime      version  runtime-driver kubelet-setting pod
-run_case containerd-1.6-mismatch       containerd   1.6.39   systemd        cgroupfs        yes
-run_case containerd-1.7-mismatch       containerd   1.7.36   systemd        cgroupfs        yes
-run_case containerd-1.7-matching       containerd   1.7.36   systemd        systemd         yes
-run_case containerd-2.0-mismatch       containerd   2.0.14   systemd        cgroupfs        yes
-run_case containerd-2.4-mismatch       containerd   2.4.3    systemd        cgroupfs        yes
-run_case containerd-2.4-cgroupfs       containerd   2.4.3    cgroupfs       systemd         yes
-run_case crio-1.37-mismatch            cri-o        1.37.5   systemd        cgroupfs        no
-run_case cri-dockerd-0.3-mismatch      cri-dockerd  0.3.26   systemd        cgroupfs        no
-run_case cri-dockerd-0.4-mismatch      cri-dockerd  0.4.11   systemd        cgroupfs        no
+if [ "${CASESET:-rc}" = pr ]; then
+  # A kubelet built from the pull request that turns the fallback off (LegacyCgroupDriverFallback).
+  #        name                          runtime      version  runtime-driver kubelet-setting pod  gate
+  run_case pr-containerd-2.4-driver-set  containerd   2.4.3    systemd        systemd         no
+  run_case pr-containerd-2.4-unset       containerd   2.4.3    systemd        unset           yes
+  run_case pr-containerd-1.7-unset       containerd   1.7.36   systemd        unset           no
+  run_case pr-containerd-1.7-gate-on     containerd   1.7.36   systemd        systemd         yes  LegacyCgroupDriverFallback=true
+  run_case pr-containerd-2.4-gate-on     containerd   2.4.3    systemd        cgroupfs        yes  LegacyCgroupDriverFallback=true
+else
+  #        name                          runtime      version  runtime-driver kubelet-setting pod
+  run_case containerd-1.6-mismatch       containerd   1.6.39   systemd        cgroupfs        yes
+  run_case containerd-1.7-mismatch       containerd   1.7.36   systemd        cgroupfs        yes
+  run_case containerd-1.7-matching       containerd   1.7.36   systemd        systemd         yes
+  run_case containerd-1.7-unset          containerd   1.7.36   systemd        unset           yes
+  run_case containerd-2.0-mismatch       containerd   2.0.14   systemd        cgroupfs        yes
+  run_case containerd-2.4-mismatch       containerd   2.4.3    systemd        cgroupfs        yes
+  run_case containerd-2.4-cgroupfs       containerd   2.4.3    cgroupfs       systemd         yes
+  run_case containerd-2.4-unset          containerd   2.4.3    systemd        unset           yes
+  run_case crio-1.37-mismatch            cri-o        1.37.5   systemd        cgroupfs        no
+  run_case cri-dockerd-0.3-mismatch      cri-dockerd  0.3.26   systemd        cgroupfs        no
+  run_case cri-dockerd-0.4-mismatch      cri-dockerd  0.4.11   systemd        cgroupfs        no
+fi
 
 echo; column -t -s $'\t' "$summary" 2>/dev/null || cat "$summary"

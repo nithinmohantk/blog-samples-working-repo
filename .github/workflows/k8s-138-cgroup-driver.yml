@@ -36,7 +36,9 @@ jobs:
           pip install -q pytest
           cd "$SAMPLE"
           python -m pytest -q tests > "$GITHUB_WORKSPACE/out/pytest.txt" 2>&1
-          python nodecheck.py --from-dir tests/fixtures/mixed > "$GITHUB_WORKSPACE/out/fixture-mixed.txt" 2>&1; echo "exit=$?" >> "$GITHUB_WORKSPACE/out/fixture-mixed.txt"
+          code=0; python nodecheck.py --from-dir tests/fixtures/mixed > "$GITHUB_WORKSPACE/out/fixture-mixed.txt" 2>&1 || code=$?
+          echo "exit=$code" >> "$GITHUB_WORKSPACE/out/fixture-mixed.txt"
+          [ "$code" -eq 1 ]
           tail -3 "$GITHUB_WORKSPACE/out/pytest.txt"
 
       - name: Release candidate kubelet and stable kubectl
@@ -83,7 +85,7 @@ jobs:
           work="${{ steps.prbuild.outputs.work }}"
           bin="$("./$SAMPLE/lab/pr-kubelet.sh" "$work" 136731 | tail -1)"
           mkdir -p out/matrix-pr && cp "$work/pr-head.txt" out/matrix-pr/ && tail -30 "$work/build.log" > out/matrix-pr/build-tail.txt
-          sudo env "PATH=$PATH" KUBELET="$bin" "./$SAMPLE/lab/runtime-matrix.sh" "$GITHUB_WORKSPACE/out/matrix-pr" 'containerd-(1\.7-mismatch|1\.7-matching|2\.4-mismatch)'
+          sudo env "PATH=$PATH" KUBELET="$bin" CASESET=pr "./$SAMPLE/lab/runtime-matrix.sh" "$GITHUB_WORKSPACE/out/matrix-pr"
 
       - name: Publish the results
         if: always()
