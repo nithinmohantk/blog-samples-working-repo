@@ -1,0 +1,16 @@
+runtime: .NET 11.0.1
+mode: on
+Api 1.0.0.0: state machine types 0, methods with [AsyncStateMachine] 0, methods with the async impl flag 11
+Npgsql 9.0.5.0: state machine types 240, methods with [AsyncStateMachine] 234, methods with the async impl flag 0
+System.Private.CoreLib 11.0.0.0: state machine types 5, methods with [AsyncStateMachine] 3, methods with the async impl flag 101
+System.Net.Http 11.0.0.0: state machine types 2, methods with [AsyncStateMachine] 2, methods with the async impl flag 119
+System.Net.Sockets 11.0.0.0: state machine types 0, methods with [AsyncStateMachine] 0, methods with the async impl flag 9
+System.Net.Security 11.0.0.0: state machine types 3, methods with [AsyncStateMachine] 3, methods with the async impl flag 22
+System.Text.Json 11.0.0.0: state machine types 20, methods with [AsyncStateMachine] 17, methods with the async impl flag 0
+System.IO.Pipelines 11.0.0.0: state machine types 11, methods with [AsyncStateMachine] 11, methods with the async impl flag 0
+Microsoft.AspNetCore.Server.Kestrel.Core 11.0.0.0: state machine types 6, methods with [AsyncStateMachine] 6, methods with the async impl flag 83
+Microsoft.AspNetCore.Routing 11.0.0.0: state machine types 0, methods with [AsyncStateMachine] 0, methods with the async impl flag 12
+Microsoft.AspNetCore.Http 11.0.0.0: state machine types 0, methods with [AsyncStateMachine] 0, methods with the async impl flag 9
+Microsoft.AspNetCore.Http.Results 11.0.0.0: state machine types 1, methods with [AsyncStateMachine] 0, methods with the async impl flag 10
+Microsoft.Extensions.Http 11.0.0.0: state machine types 3, methods with [AsyncStateMachine] 3, methods with the async impl flag 0
+Microsoft.Extensions.Logging 11.0.0.0: state machine types 0, methods with [AsyncStateMachine] 0, methods with the async impl flag 0

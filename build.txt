@@ -1,0 +1,7 @@
+== build
+Api off: Api.dll 33792 bytes, Api.pdb 26452 bytes
+Behaviour off: Behaviour.dll 45056 bytes, Behaviour.pdb 18780 bytes
+Api on: Api.dll 24064 bytes, Api.pdb 25436 bytes
+Behaviour on: Behaviour.dll 24064 bytes, Behaviour.pdb 15956 bytes
+Api optout: Api.dll 33792 bytes, Api.pdb 26452 bytes
+Behaviour optout: Behaviour.dll 45056 bytes, Behaviour.pdb 18780 bytes

@@ -1,0 +1,18 @@
+== load: 5 rounds of 20000 requests at concurrency 16, alternating
+round 1 off requests=20000 errors=0 seconds=8.32 rps=2404 p50_ms=6.24 p99_ms=14.65 bytes_per_request=11436 gen0=27
+round 1 on requests=20000 errors=0 seconds=6.92 rps=2889 p50_ms=5.11 p99_ms=12.30 bytes_per_request=11376 gen0=37
+round 2 off requests=20000 errors=0 seconds=4.84 rps=4133 p50_ms=3.67 p99_ms=8.05 bytes_per_request=11341 gen0=45
+round 2 on requests=20000 errors=0 seconds=4.43 rps=4510 p50_ms=3.38 p99_ms=6.98 bytes_per_request=11268 gen0=47
+round 3 off requests=20000 errors=0 seconds=4.37 rps=4574 p50_ms=3.35 p99_ms=6.50 bytes_per_request=11356 gen0=48
+round 3 on requests=20000 errors=0 seconds=4.37 rps=4573 p50_ms=3.35 p99_ms=6.49 bytes_per_request=11267 gen0=46
+round 4 off requests=20000 errors=0 seconds=4.34 rps=4610 p50_ms=3.34 p99_ms=6.38 bytes_per_request=11357 gen0=48
+round 4 on requests=20000 errors=0 seconds=4.38 rps=4568 p50_ms=3.39 p99_ms=6.40 bytes_per_request=11273 gen0=47
+round 5 off requests=20000 errors=0 seconds=4.34 rps=4610 p50_ms=3.35 p99_ms=6.33 bytes_per_request=11355 gen0=48
+round 5 on requests=20000 errors=0 seconds=4.31 rps=4636 p50_ms=3.32 p99_ms=6.20 bytes_per_request=11267 gen0=46
+summary rps: off median 4574.00 (min 2404.00, max 4610.00); on median 4568.00 (min 2889.00, max 4636.00)
+summary p50_ms: off median 3.35 (min 3.34, max 6.24); on median 3.38 (min 3.32, max 5.11)
+summary p99_ms: off median 6.50 (min 6.33, max 14.65); on median 6.49 (min 6.20, max 12.30)
+summary bytes_per_request: off median 11356.00 (min 11341.00, max 11436.00); on median 11268.00 (min 11267.00, max 11376.00)
+summary errors: {'off': 0, 'on': 0}
+off after load: gen0 collections 232, gen2 1, working set 129 MiB
+on after load: gen0 collections 237, gen2 1, working set 132 MiB

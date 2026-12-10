@@ -1,0 +1,16 @@
+== behaviour
+behaviour probes identical between off and on: 14 of 14
+-- info lines, off | on
+info state machine types in this assembly: 36| 1
+info methods with the async impl flag: 0| 35
+info exception text lines: 6| 6
+info exception frames (lines starting with 'at'): 5| 5
+info lines with compiler names (MoveNext, d__, <): 1| 1
+info 'End of stack trace from previous location' markers: 0| 0
+info frames with a line number: 5| 5
+info live stack frames in the deepest method after it resumed: 15| 10
+info bytes per call, chain of 5 that completes synchronously: 0| 0
+info bytes per call, chain of 5 where the deepest call yields: 504| 512
+info bytes per call, one method awaiting Task.Delay(0) three times: 0| 0
+info completed synchronously returns a cached task: True| True
+-- optout (UseRuntimeAsync=false) against off: identical

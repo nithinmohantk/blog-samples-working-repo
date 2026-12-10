@@ -1,0 +1,5 @@
+System.InvalidOperationException: Discount rules are not loaded for customer customer-7.
+   at Api.OrderService.DiscountAsync(OrderRow row, Probe probe, ProbeResult result, CancellationToken ct) in Orders.cs:line 77
+   at Api.OrderService.ComputeTotalAsync(OrderRow row, Price price, Probe probe, ProbeResult result, CancellationToken ct) in Orders.cs:line 67
+   at Api.OrderService.GetOrderAsync(Int32 id, Probe probe, ProbeResult result, CancellationToken ct) in Orders.cs:line 61
+   at Program.<>c.<<<Main>$>b__0_4>d.MoveNext() in Program.cs:line 31

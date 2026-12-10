@@ -1,0 +1,11 @@
+09:29:29.964 fail: Microsoft.AspNetCore.Server.Kestrel[13]
+      Connection id "0HNQMK0BIDJA6", Request id "0HNQMK0BIDJA6:00000001": An unhandled exception was thrown by the application.
+      System.InvalidOperationException: Discount rules are not loaded for customer customer-7.
+         at Api.OrderService.DiscountAsync(OrderRow row, Probe probe, ProbeResult result, CancellationToken ct) in /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/dotnet11-runtime-async-api/src/Api/Orders.cs:line 77
+         at Api.OrderService.ComputeTotalAsync(OrderRow row, Price price, Probe probe, ProbeResult result, CancellationToken ct) in /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/dotnet11-runtime-async-api/src/Api/Orders.cs:line 67
+         at Api.OrderService.GetOrderAsync(Int32 id, Probe probe, ProbeResult result, CancellationToken ct) in /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/dotnet11-runtime-async-api/src/Api/Orders.cs:line 61
+         at Program.<>c.<<Main>$>b__0_5(Int32 id, OrderService service, CancellationToken ct) in /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/dotnet11-runtime-async-api/src/Api/Program.cs:line 37
+         at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+         at System.Runtime.CompilerServices.AsyncHelpers.TransparentAwait(Task task)
+         at Microsoft.AspNetCore.Hosting.HostingApplication.ProcessRequestAsync(Context context)
+         at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)

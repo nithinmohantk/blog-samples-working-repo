@@ -1,0 +1,22 @@
+frames: 10
+   at Api.OrderService.DiscountAsync(OrderRow row, Probe probe, ProbeResult result, CancellationToken ct)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+every frame, including those the text form hides:
+   frame 0: Api.OrderService+<DiscountAsync>d__5.MoveNext
+   frame 1: System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.ExecutionContextCallback
+   frame 2: System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop
+   frame 3: System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext
+   frame 4: System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext
+   frame 5: System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.ExecuteDirectly
+   frame 6: System.Threading.ThreadPoolWorkQueue.Dispatch
+   frame 7: System.Threading.PortableThreadPool+WorkerThread.WorkerDoWork
+   frame 8: System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart
+   frame 9: System.Threading.Thread.StartCallback

@@ -1,0 +1,46 @@
+info state machine types in this assembly: 1
+info methods with the async impl flag: 1
+01 AsyncLocal flows into a callee and its change does not flow back: callee saw 'outer', caller afterwards sees 'outer'
+02 cancellation surfaces as: TaskCanceledException, token matches True, task status Canceled
+03 exception filter runs before the inner finally: inner finally > filter > catch
+04 await inside catch and finally: awaited in catch > awaited in finally > rethrown exception caught
+05 ValueTask chain result: 6
+06 continuation posts to a custom SynchronizationContext: posts 1
+07 ConfigureAwait(false) skips it: posts 0
+08 async through an interface, a generic method, a delegate and reflection: 2 g 4 6
+09 await foreach over an async iterator with await using: sum 6, disposed
+10 WhenAll with one failure and one success: one failed; ok task RanToCompletion; bad task Faulted
+11 2,000 nested awaits that complete synchronously: 2000
+12 blocking on .Result from a thread pool thread: 4
+13 Activity.Current flows across an await: callee sees 'outer', after the await 'outer'
+14 the same exception object reaches the outer catch: True
+info exception text lines: 6
+info exception frames (lines starting with 'at'): 5
+info lines with compiler names (MoveNext, d__, <): 1
+info 'End of stack trace from previous location' markers: 0
+info frames with a line number: 0
+---- exception text
+    System.InvalidOperationException: Thrown at level 4.
+    at Probes.Level4Async()
+    at Probes.Level3Async()
+    at Probes.Level2Async()
+    at Probes.Level1Async()
+    at Program.<Main>$(String[])
+----
+info live stack frames in the deepest method after it resumed: 12
+---- live stack
+    at Probes.Live3Async()
+    at System.Threading.Tasks.Task.RunContinuations(Object)
+    at System.Threading.Tasks.Task.TrySetResult()
+    at System.Threading.Tasks.Task.DelayPromise.CompleteTimedOut()
+    at System.Threading.TimerQueueTimer.Fire(Boolean)
+    at System.Threading.ThreadPoolWorkQueue.Dispatch()
+    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool)
+    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+    at System.Threading.Thread.StartThread(IntPtr)
+    at System.Threading.Thread.ThreadEntryPoint(IntPtr)
+----
+info bytes per call, chain of 5 that completes synchronously: 0
+info bytes per call, chain of 5 where the deepest call yields: 504
+info bytes per call, one method awaiting Task.Delay(0) three times: 0
+info completed synchronously returns a cached task: True

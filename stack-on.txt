@@ -1,0 +1,13 @@
+frames: 6
+   at Api.OrderService.DiscountAsync(OrderRow row, Probe probe, ProbeResult result, CancellationToken ct)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+every frame, including those the text form hides:
+   frame 0: Api.OrderService.DiscountAsync
+   frame 1: System.Runtime.CompilerServices.AsyncHelpers+RuntimeAsyncTask`1.DispatchContinuations  (hidden from the text form)
+   frame 2: System.Threading.ThreadPoolWorkQueue.Dispatch
+   frame 3: System.Threading.PortableThreadPool+WorkerThread.WorkerDoWork
+   frame 4: System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart
+   frame 5: System.Threading.Thread.StartCallback
