@@ -106,6 +106,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `bedrock-guardrail-checks-multiturn-baseline` | [Amazon Bedrock Stateful Guardrails: Preview Access Gate and a Measured Stateless Baseline](https://www.dataa.dev/2026/12/06/bedrock-stateful-guardrails-preview-access-gate-stateless-baseline/) | Python |
 | `aurora-pg-branching-tested` | [Aurora PostgreSQL Database Branching, Tested: Encryption Limit, Branch Point, Isolation and Time-to-Live Rules](https://www.dataa.dev/2026/12/07/aurora-postgresql-database-branching-tested-encryption-branch-point-ttl/) | Python, SQL |
 | `aurora-mysql-cluster-groups-tested` | [Aurora MySQL Database Cluster Groups, Tested: Routing Endpoint, Session Rules and an Online Data Move](https://www.dataa.dev/2026/12/08/aurora-mysql-database-cluster-groups-tested-routing-endpoint-online-data-move/) | Python, SQL |
+| `csharp15-closed-vs-unions` | [C# 15 Closed Hierarchies Against Union Types: One Domain Model in Two Shapes](https://www.dataa.dev/2026/12/09/csharp-15-closed-hierarchies-against-union-types-one-domain-model/) | C#, Python |
 
 ## Verification status
 
