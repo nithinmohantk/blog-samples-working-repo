@@ -209,8 +209,19 @@ def setup() -> None:
     vpc = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"][0]["VpcId"]
     subnets = [s["SubnetId"] for s in ec2.describe_subnets(Filters=[{"Name": "vpc-id", "Values": [vpc]}])["Subnets"]]
     my_ip = urllib.request.urlopen("https://checkip.amazonaws.com", timeout=10).read().decode().strip()
-    state.update(vpc=vpc, cluster=f"{PREFIX}-parent", instance=f"{PREFIX}-parent-1", subnet_group=f"{PREFIX}-subnets")
+    if state.get("cluster") == f"{PREFIX}-parent":
+        # First attempt used StorageEncrypted=True (aws/rds KMS key); CreateBranch refused it. Keep it for the record.
+        state.update(kms_cluster=state.pop("cluster"), kms_instance=state.pop("instance"))
+        for key in ("host", "secret_arn", "resource_id"):
+            state.pop(key, None)
+    state.update(vpc=vpc, cluster=f"{PREFIX}-main", instance=f"{PREFIX}-main-1", subnet_group=f"{PREFIX}-subnets")
     save(state)
+    if "sg" in state:
+        try:
+            ec2.authorize_security_group_ingress(GroupId=state["sg"], IpPermissions=[{"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "IpRanges": [{"CidrIp": f"{my_ip}/32", "Description": "lab client"}]}])
+        except ClientError as error:
+            if "Duplicate" not in error.response["Error"]["Code"]:
+                raise
     if "sg" not in state:
         sg = ec2.create_security_group(GroupName=f"{PREFIX}-sg", Description="branching lab: PostgreSQL from the lab client only", VpcId=vpc)["GroupId"]
         ec2.authorize_security_group_ingress(GroupId=sg, IpPermissions=[{"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "IpRanges": [{"CidrIp": f"{my_ip}/32", "Description": "lab client"}]}])
@@ -225,7 +236,7 @@ def setup() -> None:
     try:
         rds.create_db_cluster(
             DBClusterIdentifier=state["cluster"], Engine="aurora-postgresql", EngineVersion=state["engine_version"],
-            MasterUsername="postgres", ManageMasterUserPassword=True, StorageEncrypted=True,
+            MasterUsername="postgres", ManageMasterUserPassword=True,
             EnableIAMDatabaseAuthentication=True, DBSubnetGroupName=state["subnet_group"],
             VpcSecurityGroupIds=[state["sg"]], BackupRetentionPeriod=1, DeletionProtection=False,
             ServerlessV2ScalingConfiguration={"MinCapacity": 0.5, "MaxCapacity": 4},
@@ -235,12 +246,13 @@ def setup() -> None:
     except ClientError as error:
         if "AlreadyExists" not in error.response["Error"]["Code"]:
             raise
-    say(f"cluster requested {now()}, engine {state['engine_version']}, Serverless v2 0.5 to 4 ACU, encrypted, IAM auth on")
+    say(f"cluster requested {now()}, engine {state['engine_version']}, Serverless v2 0.5 to 4 ACU, no encryption arguments, IAM auth on")
     rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=state["instance"], WaiterConfig={"Delay": 20, "MaxAttempts": 90})
     cluster = rds.describe_db_clusters(DBClusterIdentifier=state["cluster"])["DBClusters"][0]
     state.update(host=cluster["Endpoint"], secret_arn=cluster["MasterUserSecret"]["SecretArn"], resource_id=cluster["DbClusterResourceId"])
     save(state)
     say(f"cluster and instance available after {time.monotonic() - start:.0f} s; endpoint {state['host']}")
+    say(f"encryption as created: StorageEncrypted {cluster.get('StorageEncrypted')}, StorageEncryptionType {cluster.get('StorageEncryptionType')}, KmsKeyId {'set' if cluster.get('KmsKeyId') else 'none'}")
     seconds, conn = timed_connect(state["host"], state)
     say(f"connected in {seconds:.1f} s: {q(conn, 'select version()')[0][0][:60]}")
 
@@ -264,6 +276,24 @@ def seed() -> None:
     size = q(conn, "select pg_size_pretty(pg_database_size('postgres')), (select count(*) from orders), (select count(*) from customers)")[0]
     say(f"seeded in {time.monotonic() - start:.0f} s: database {size[0]}, {size[1]:,} orders, {size[2]:,} customers")
     say(f"extensions: {q(conn, 'select extname, extversion from pg_extension order by 1')}")
+
+
+def kms() -> None:
+    """CreateBranch on a cluster encrypted with the aws/rds KMS key (StorageEncrypted=True, no key named)."""
+    state = load()
+    say(f"== kms {now()}")
+    name = state.get("kms_cluster")
+    if not name:
+        say("no KMS-encrypted cluster in state")
+        return
+    cluster = rds.describe_db_clusters(DBClusterIdentifier=name)["DBClusters"][0]
+    key = boto3.client("kms", region_name=REGION).describe_key(KeyId=cluster["KmsKeyId"])["KeyMetadata"]
+    say(f"{name}: StorageEncrypted {cluster.get('StorageEncrypted')}, StorageEncryptionType {cluster.get('StorageEncryptionType')}, key manager {key.get('KeyManager')}, key description '{key.get('Description')}'")
+    try:
+        rds.create_branch(BranchName="k1", SourceDBClusterIdentifier=name, TtlSeconds=3600)
+        say("create_branch on the KMS-encrypted cluster: accepted")
+    except ClientError as error:
+        say(f"create_branch on the KMS-encrypted cluster: {err(error)}")
 
 
 def branch() -> None:
@@ -460,7 +490,7 @@ def teardown() -> None:
             say(f"delete parent cluster with branches present: {err(error)}")
     for b in left:
         try:
-            rds.delete_branch(BranchArn=b["BranchArn"])
+            rds.delete_branch(BranchName=b["BranchName"], DBClusterIdentifier=state["cluster"])
         except Exception as error:  # noqa: BLE001
             say(f"delete branch {b.get('BranchName')}: {err(error)}")
     start = time.monotonic()
@@ -474,7 +504,9 @@ def teardown() -> None:
         time.sleep(10)
     say(f"branches gone after {time.monotonic() - start:.0f} s")
     for call, kw in ((rds.delete_db_instance, {"DBInstanceIdentifier": state.get("instance"), "SkipFinalSnapshot": True}),
-                     (rds.delete_db_cluster, {"DBClusterIdentifier": state.get("cluster"), "SkipFinalSnapshot": True})):
+                     (rds.delete_db_cluster, {"DBClusterIdentifier": state.get("cluster"), "SkipFinalSnapshot": True}),
+                     (rds.delete_db_instance, {"DBInstanceIdentifier": state.get("kms_instance", "none"), "SkipFinalSnapshot": True}),
+                     (rds.delete_db_cluster, {"DBClusterIdentifier": state.get("kms_cluster", "none"), "SkipFinalSnapshot": True})):
         try:
             call(**kw)
         except ClientError as error:
@@ -482,11 +514,9 @@ def teardown() -> None:
                 say(f"{call.__name__}: {err(error)}")
     start = time.monotonic()
     while time.monotonic() - start < 1500:
-        try:
-            rds.describe_db_clusters(DBClusterIdentifier=state["cluster"])
-            time.sleep(15)
-        except ClientError:
+        if not [c for c in rds.describe_db_clusters()["DBClusters"] if c["DBClusterIdentifier"].startswith(PREFIX)]:
             break
+        time.sleep(15)
     for call, kw in ((rds.delete_db_subnet_group, {"DBSubnetGroupName": state.get("subnet_group")}),
                      (ec2.delete_security_group, {"GroupId": state.get("sg")})):
         for _ in range(12):
@@ -510,7 +540,7 @@ def teardown() -> None:
     say(f"teardown {now()}: clusters {len(clusters)}, instances {len(instances)}, branches {all_branches}, security groups {len(groups)}, subnet groups {len(subnet_groups)}, snapshots {len(snaps)}, secrets {len(secrets)}")
 
 
-STEPS = {f.__name__: f for f in (setup, seed, branch, isolation, limits, auth, pause, status, teardown)}
+STEPS = {f.__name__: f for f in (setup, seed, kms, branch, isolation, limits, auth, pause, status, teardown)}
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
