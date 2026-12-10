@@ -25,10 +25,11 @@ Needs the .NET 11 SDK, a PostgreSQL instance and `clang` for the Native AOT step
 ## What was observed
 
 GitHub Actions, `ubuntu-latest` (4 cores, AMD EPYC 9V74), SDK 11.0.101, runtime 11.0.1, PostgreSQL 17, Npgsql 9.0.5,
-10 December 2026. Two complete runs:
+10 December 2026. Three complete runs; the table is from the first two:
 
 - <https://github.com/nithinmohantk/blog-samples-working-repo/actions/runs/48512694392> (commit `c208d16`)
 - <https://github.com/nithinmohantk/blog-samples-working-repo/actions/runs/48513545441> (commit `3dbb249`)
+- <https://github.com/nithinmohantk/blog-samples-working-repo/actions/runs/48514917657> (commit `c3d1f87`, adds the per-frame listing; `Api.dll` is 33,792 / 24,064 bytes from this commit on)
 
 Outputs of the latest run are on the `ci-results-dotnet11-runtime-async-api` branch.
 
@@ -40,8 +41,9 @@ Outputs of the latest run are on the `ci-results-dotnet11-runtime-async-api` bra
 | Self-contained, trimmed, single-file API | 22,207,303 bytes | 22,189,895 bytes |
 | Native AOT behaviour probe | 2,940,912 bytes | 2,886,800 bytes |
 | Exception trace of an unhandled exception in the server log | 6 frames, lambda as `MoveNext()`, one "previous location" marker | 6 frames, lambda as a method, no marker |
-| Live stack in the deepest API method after resuming | 10 frames | 6 frames |
-| Live stack in the console probe after a timer | 15 frames | 10 frames |
+| Live stack in the deepest API method after resuming, `FrameCount` | 10 | 6 |
+| The same stack as printed by `ToString()` | 10 lines | 5 lines |
+| Live stack in the console probe after a timer, `FrameCount` / printed | 15 / 15 | 10 / 9 |
 | Requests per second, median of 5 rounds (run 1 / run 2) | 6,009 / 6,081 | 6,047 / 6,038 |
 | p50 latency, ms | 2.61 / 2.58 | 2.59 / 2.61 |
 | p99 latency, ms | 4.81 / 4.81 | 4.73 / 4.80 |
@@ -49,6 +51,10 @@ Outputs of the latest run are on the `ci-results-dotnet11-runtime-async-api` bra
 | Working set after the load | 125 MiB | 132 to 133 MiB |
 | Bytes per call, chain of five where the deepest call yields | 474 / 451 | 512 / 512 |
 | Behaviour checks identical to the off build | n/a | 14 of 14 (JIT and Native AOT) |
+
+With the feature on, one frame is on the stack but left out of the printed form:
+`System.Runtime.CompilerServices.AsyncHelpers+RuntimeAsyncTask`1.DispatchContinuations`, which is marked
+`[StackTraceHidden]`. `/orders/{id}/stack` lists every frame and says which are hidden.
 
 The opt-out build was the same size as the off build and produced identical behaviour output.
 
