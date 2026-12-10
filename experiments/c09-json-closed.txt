@@ -1,0 +1,17 @@
+### c09-json-closed
+build: succeeded
+output:
+  1 no setup, write as the base type: {"prescriptionId":"rx-1"}
+  2 no setup, write as object: {"reason":"interaction","prescriptionId":"rx-1"}
+  3 no setup, read as the base type: NotSupportedException: Deserialization of interface or abstract types is not supported. Type 'Plain'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  4 inferred, write: {"$type":"PlainRejected","reason":"interaction","prescriptionId":"rx-1"}
+  5 inferred, read back: PlainRejected { PrescriptionId = rx-1, Reason = interaction }
+  6 named cases, write: {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+  7 named cases, read back: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+  8 named cases, unknown kind: JsonException: Read unrecognized type discriminator id 'expired'. Path: $ | LineNumber: 0 | BytePositionInLine: 35.
+  9 named cases, no kind: NotSupportedException: The JSON payload for polymorphic interface or abstract type 'Named' must specify a type discriminator. Path: $ | LineNumber: 0 | BytePositionInLine: 18.
+  10 named cases, kind not first: NotSupportedException: The JSON payload for polymorphic interface or abstract type 'Named' must specify a type discriminator. Path: $ | LineNumber: 0 | BytePositionInLine: 18.
+  11 named cases, kind not first, out-of-order allowed: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+  12 named cases, a list: [{"kind":"dispensed","pharmacy":"Main Street","prescriptionId":"rx-2"},{"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}]
+  13 named cases, written from a variable typed as the case: {"reason":"interaction","prescriptionId":"rx-1"}
+

@@ -1,0 +1,4 @@
+### c03-derive-outside
+build: FAILED
+  error CS9382: 'Expired': cannot use a closed type 'Outcome' from another assembly as a base type. 
+

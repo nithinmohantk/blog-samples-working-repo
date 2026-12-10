@@ -1,0 +1,7 @@
+### c01-closed-exhaustive
+build: succeeded
+output:
+  rejected: interaction
+  IsAbstract=True IsSealed=False
+  shared member, no switch: rx-1
+

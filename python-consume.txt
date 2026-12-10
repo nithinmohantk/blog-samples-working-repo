@@ -1,0 +1,3 @@
+union:  {'dispensed': 1, 'referred': 1, 'rejected': 3}
+closed: {'dispensed': 1, 'referred': 1, 'rejected': 3}
+same classification from both formats: True

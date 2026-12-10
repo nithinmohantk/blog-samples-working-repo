@@ -1,0 +1,32 @@
+PASS  rx-1001: same HTTP mapping  [(200, Dispensed at Main Street Pharmacy.)]
+PASS  rx-1001: same task status  [completed]
+PASS  rx-1001: same prescription id
+PASS  rx-1001: union JSON round trip
+PASS  rx-1001: closed JSON round trip
+PASS  rx-1002: same HTTP mapping  [(202, Awaiting the prescriber: warfarin 3 mg interacts with clarithromycin. Confirm or change?)]
+PASS  rx-1002: same task status  [on-hold]
+PASS  rx-1002: same prescription id
+PASS  rx-1002: union JSON round trip
+PASS  rx-1002: closed JSON round trip
+PASS  rx-1003: same HTTP mapping  [(422, Recorded allergy conflicts with penicillin V 250 mg.)]
+PASS  rx-1003: same task status  [rejected]
+PASS  rx-1003: same prescription id
+PASS  rx-1003: union JSON round trip
+PASS  rx-1003: closed JSON round trip
+PASS  rx-1004: same HTTP mapping  [(422, The prescription was cancelled.)]
+PASS  rx-1004: same task status  [rejected]
+PASS  rx-1004: same prescription id
+PASS  rx-1004: union JSON round trip
+PASS  rx-1004: closed JSON round trip
+PASS  rx-1005: same HTTP mapping  [(422, The prescription has expired.)]
+PASS  rx-1005: same task status  [rejected]
+PASS  rx-1005: same prescription id
+PASS  rx-1005: union JSON round trip
+PASS  rx-1005: closed JSON round trip
+
+union wire format:  {"prescriptionId":"rx-1001","pharmacy":"Main Street Pharmacy","at":"2026-11-02T09:30:00+00:00"}
+closed wire format: {"kind":"dispensed","pharmacy":"Main Street Pharmacy","at":"2026-11-02T09:30:00+00:00","prescriptionId":"rx-1001"}
+union wire format:  {"prescriptionId":"rx-1002","question":"warfarin 3 mg interacts with clarithromycin. Confirm or change?"}
+closed wire format: {"kind":"referred","question":"warfarin 3 mg interacts with clarithromycin. Confirm or change?","prescriptionId":"rx-1002"}
+
+25 passed, 0 failed

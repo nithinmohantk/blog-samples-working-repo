@@ -1,0 +1,17 @@
+### c06-add-case-binary
+step 1: build the caller against library version 1 and run it
+  library version at run time: 1 (two cases)
+  closed, dispensed: dispensed
+  union, dispensed: dispensed
+  closed, expired: rejected (not known to this version)
+  union, expired: rejected (not known to this version)
+step 2: build library version 2, copy only Lib.dll next to the old caller, run the old caller again
+  library version at run time: 2 (three cases)
+  closed, dispensed: dispensed
+  union, dispensed: dispensed
+  closed, expired: SwitchExpressionException: Non-exhaustive switch expression failed to match its input.
+  union, expired: SwitchExpressionException: Non-exhaustive switch expression failed to match its input.
+step 3: recompile the caller against version 2 without changing its source
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Lib.Expired' is not covered. 
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Lib.ExpiredU' is not covered. 
+

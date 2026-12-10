@@ -1,0 +1,7 @@
+### c04-modifiers
+build: FAILED
+  error CS0106: The modifier 'closed' is not valid for this item 
+  error CS9381: 'WithSealed': a closed type cannot be sealed or static 
+  error CS9381: 'WithStatic': a closed type cannot be sealed or static 
+  error CS9384: 'WithAbstract': a closed type cannot be marked abstract because it is always implicitly abstract. 
+

@@ -1,0 +1,7 @@
+### c16-one-type-two-unions
+build: succeeded
+output:
+  declined: card expired
+  declined: outside the refund window
+  A class has one base class, so Declined could belong to only one closed hierarchy.
+

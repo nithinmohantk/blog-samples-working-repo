@@ -1,0 +1,6 @@
+### c03b-not-transitive
+build: succeeded
+output:
+  library switch sees: rejected: stock
+  actual type: SoftRejected
+

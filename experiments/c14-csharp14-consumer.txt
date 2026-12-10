@@ -1,0 +1,8 @@
+### c14-csharp14-consumer
+App (LangVersion 14):
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern '_' is not covered. 
+  output: rejected
+AppDerive (LangVersion 14):
+  error CS9382: 'Expired': cannot use a closed type 'Outcome' from another assembly as a base type. 
+  build failed
+

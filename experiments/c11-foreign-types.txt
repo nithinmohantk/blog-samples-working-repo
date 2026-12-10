@@ -1,0 +1,8 @@
+### c11-foreign-types
+build: succeeded
+output:
+  guid 7d9f5b1e
+  text rx-1001
+  number 1001
+  A closed hierarchy cannot do this: Guid, string and int cannot be given a new base class.
+

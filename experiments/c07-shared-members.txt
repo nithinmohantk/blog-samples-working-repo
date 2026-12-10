@@ -1,0 +1,6 @@
+### c07-shared-members
+build: succeeded
+output:
+  closed: id=rx-1 audit=rx-1 rejected at=2026
+  union member declared in the union body: rx-1
+

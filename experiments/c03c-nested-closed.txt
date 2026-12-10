@@ -1,0 +1,6 @@
+### c03c-nested-closed
+build: succeeded
+output:
+  leaves only: clinical
+  intermediate: rejected
+

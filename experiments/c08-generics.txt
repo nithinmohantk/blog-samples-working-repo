@@ -1,0 +1,8 @@
+### c08-generics
+build: succeeded
+output:
+  closed generic: ok 42
+  union generic: ok 42
+  union generic: err timeout
+  sizes: ResultU<int>=8 bytes
+

@@ -1,0 +1,6 @@
+### c10c-json-sourcegen-union
+build: succeeded
+output:
+  write: {"prescriptionId":"rx-1","reason":"interaction"}
+  read: Rejected { PrescriptionId = rx-1, Reason = interaction }
+

@@ -1,0 +1,6 @@
+### c10-json-sourcegen-closed
+build: succeeded
+output:
+  write: {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+  read: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+

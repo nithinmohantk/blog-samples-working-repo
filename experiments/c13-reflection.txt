@@ -1,0 +1,20 @@
+### c13-reflection
+build: succeeded
+output:
+  Outcome: IsAbstract=True IsValueType=False base=Object
+    attribute System.Runtime.CompilerServices.NullableContextAttribute(1)
+    attribute System.Runtime.CompilerServices.NullableAttribute(0)
+    attribute System.Runtime.CompilerServices.IsClosedTypeAttribute()
+    interfaces: 
+    public constructors: 
+    non-public constructors: 2
+  OutcomeU: IsAbstract=False IsValueType=True base=ValueType
+    attribute System.Runtime.CompilerServices.NullableContextAttribute(2)
+    attribute System.Runtime.CompilerServices.NullableAttribute(0)
+    attribute System.Runtime.CompilerServices.UnionAttribute()
+    interfaces: IUnion
+    public constructors: (DispensedU) | (RejectedU)
+    non-public constructors: 0
+  closed cases found by scanning the assembly: Dispensed, Rejected
+  types in System.Runtime.CompilerServices with 'Closed' or 'Union' in the name: IsClosedTypeAttribute, IUnion, UnionAttribute
+

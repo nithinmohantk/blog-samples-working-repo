@@ -1,0 +1,6 @@
+### c10b-json-sourcegen-closed-inferred
+build: succeeded
+output:
+  write: {"$type":"PlainRejected","reason":"interaction","prescriptionId":"rx-1"}
+  read: PlainRejected { PrescriptionId = rx-1, Reason = interaction }
+

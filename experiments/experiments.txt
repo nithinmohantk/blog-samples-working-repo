@@ -1,0 +1,219 @@
+### c01-closed-exhaustive
+build: succeeded
+output:
+  rejected: interaction
+  IsAbstract=True IsSealed=False
+  shared member, no switch: rx-1
+
+### c02-missing-case
+build: succeeded
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'A' is not covered. 
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Referred' is not covered. 
+output:
+  rejected
+  rejected
+
+### c03-derive-outside
+build: FAILED
+  error CS9382: 'Expired': cannot use a closed type 'Outcome' from another assembly as a base type. 
+
+### c03b-not-transitive
+build: succeeded
+output:
+  library switch sees: rejected: stock
+  actual type: SoftRejected
+
+### c03c-nested-closed
+build: succeeded
+output:
+  leaves only: clinical
+  intermediate: rejected
+
+### c03d-open-intermediate
+build: succeeded
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Rejected' is not covered. 
+output:
+  leaves only: clinical
+
+### c04-modifiers
+build: FAILED
+  error CS0106: The modifier 'closed' is not valid for this item 
+  error CS9381: 'WithSealed': a closed type cannot be sealed or static 
+  error CS9381: 'WithStatic': a closed type cannot be sealed or static 
+  error CS9384: 'WithAbstract': a closed type cannot be marked abstract because it is always implicitly abstract. 
+
+### c05-null-and-default
+build: succeeded
+output:
+  closed null: SwitchExpressionException
+  closed nullable with a null arm: nothing
+  union default: SwitchExpressionException
+  union default with a null arm: nothing
+  new OutcomeU[2] holds values: none,none
+  new Outcome[2] holds values: none,none
+
+### c06-add-case-binary
+step 1: build the caller against library version 1 and run it
+  library version at run time: 1 (two cases)
+  closed, dispensed: dispensed
+  union, dispensed: dispensed
+  closed, expired: rejected (not known to this version)
+  union, expired: rejected (not known to this version)
+step 2: build library version 2, copy only Lib.dll next to the old caller, run the old caller again
+  library version at run time: 2 (three cases)
+  closed, dispensed: dispensed
+  union, dispensed: dispensed
+  closed, expired: SwitchExpressionException: Non-exhaustive switch expression failed to match its input.
+  union, expired: SwitchExpressionException: Non-exhaustive switch expression failed to match its input.
+step 3: recompile the caller against version 2 without changing its source
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Lib.Expired' is not covered. 
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Lib.ExpiredU' is not covered. 
+
+### c07-shared-members
+build: succeeded
+output:
+  closed: id=rx-1 audit=rx-1 rejected at=2026
+  union member declared in the union body: rx-1
+
+### c07b-union-field
+build: FAILED
+  error CS9373: Instance fields, auto-properties or field-like events are not permitted in a 'union' declaration. 
+
+### c08-generics
+build: succeeded
+output:
+  closed generic: ok 42
+  union generic: ok 42
+  union generic: err timeout
+  sizes: ResultU<int>=8 bytes
+
+### c09-json-closed
+build: succeeded
+output:
+  1 no setup, write as the base type: {"prescriptionId":"rx-1"}
+  2 no setup, write as object: {"reason":"interaction","prescriptionId":"rx-1"}
+  3 no setup, read as the base type: NotSupportedException: Deserialization of interface or abstract types is not supported. Type 'Plain'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  4 inferred, write: {"$type":"PlainRejected","reason":"interaction","prescriptionId":"rx-1"}
+  5 inferred, read back: PlainRejected { PrescriptionId = rx-1, Reason = interaction }
+  6 named cases, write: {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+  7 named cases, read back: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+  8 named cases, unknown kind: JsonException: Read unrecognized type discriminator id 'expired'. Path: $ | LineNumber: 0 | BytePositionInLine: 35.
+  9 named cases, no kind: NotSupportedException: The JSON payload for polymorphic interface or abstract type 'Named' must specify a type discriminator. Path: $ | LineNumber: 0 | BytePositionInLine: 18.
+  10 named cases, kind not first: NotSupportedException: The JSON payload for polymorphic interface or abstract type 'Named' must specify a type discriminator. Path: $ | LineNumber: 0 | BytePositionInLine: 18.
+  11 named cases, kind not first, out-of-order allowed: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+  12 named cases, a list: [{"kind":"dispensed","pharmacy":"Main Street","prescriptionId":"rx-2"},{"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}]
+  13 named cases, written from a variable typed as the case: {"reason":"interaction","prescriptionId":"rx-1"}
+
+### c09b-json-union
+build: succeeded
+output:
+  1 no setup, write: {"prescriptionId":"rx-1","reason":"interaction"}
+  2 no setup, read: JsonException: JSON value type 'Object' is ambiguous for union type 'Bare' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  3 structural classifier, write: {"prescriptionId":"rx-1","reason":"interaction"}
+  4 structural classifier, read: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  5 structural classifier, a shape no case has: JsonException: The custom type classifier for union type 'Classified' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  6 structural classifier, only the shared property: JsonException: The custom type classifier for union type 'Classified' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  7 structural classifier, an extra unknown property: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  8 structural classifier, a list: [{"prescriptionId":"rx-2","pharmacy":"Main Street"},{"prescriptionId":"rx-1","reason":"interaction"}]
+  9 a case later gains an optional property another case already has: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Overlap' because the case type 'Rejected' can never be selected uniquely. The case type 'DispensedV2' recognizes every property name recognized by 'Rejected' and has no stricter required-property or unmapped-member constraints.
+
+### c10-json-sourcegen-closed
+build: succeeded
+output:
+  write: {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+  read: NamedRejected { PrescriptionId = rx-1, Reason = interaction }
+
+### c10b-json-sourcegen-closed-inferred
+build: succeeded
+output:
+  write: {"$type":"PlainRejected","reason":"interaction","prescriptionId":"rx-1"}
+  read: PlainRejected { PrescriptionId = rx-1, Reason = interaction }
+
+### c10c-json-sourcegen-union
+build: succeeded
+output:
+  write: {"prescriptionId":"rx-1","reason":"interaction"}
+  read: Rejected { PrescriptionId = rx-1, Reason = interaction }
+
+### c11-foreign-types
+build: succeeded
+output:
+  guid 7d9f5b1e
+  text rx-1001
+  number 1001
+  A closed hierarchy cannot do this: Guid, string and int cannot be given a new base class.
+
+### c12-allocations
+build: succeeded
+output:
+  closed, class cases: 32 bytes per create-and-match
+  union, class cases:  32 bytes per create-and-match
+  size of the union value: 8 bytes; size of a reference: 8 bytes
+  union is a value type: True; closed base is a value type: False
+
+### c13-reflection
+build: succeeded
+output:
+  Outcome: IsAbstract=True IsValueType=False base=Object
+    attribute System.Runtime.CompilerServices.NullableContextAttribute(1)
+    attribute System.Runtime.CompilerServices.NullableAttribute(0)
+    attribute System.Runtime.CompilerServices.IsClosedTypeAttribute()
+    interfaces: 
+    public constructors: 
+    non-public constructors: 2
+  OutcomeU: IsAbstract=False IsValueType=True base=ValueType
+    attribute System.Runtime.CompilerServices.NullableContextAttribute(2)
+    attribute System.Runtime.CompilerServices.NullableAttribute(0)
+    attribute System.Runtime.CompilerServices.UnionAttribute()
+    interfaces: IUnion
+    public constructors: (DispensedU) | (RejectedU)
+    non-public constructors: 0
+  closed cases found by scanning the assembly: Dispensed, Rejected
+  types in System.Runtime.CompilerServices with 'Closed' or 'Union' in the name: IsClosedTypeAttribute, IUnion, UnionAttribute
+
+### c14-csharp14-consumer
+App (LangVersion 14):
+  warning CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern '_' is not covered. 
+  output: rejected
+AppDerive (LangVersion 14):
+  error CS9382: 'Expired': cannot use a closed type 'Outcome' from another assembly as a base type. 
+  build failed
+
+### c15-equality-tostring
+build: succeeded
+output:
+  closed ==: True; in a HashSet: 1
+  closed ToString: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  closed with-expression: Rejected { PrescriptionId = rx-2, Reason = interaction }
+  union Equals: True; in a HashSet: 1
+  union ToString: OutcomeU
+  union Value.ToString: RejectedU { PrescriptionId = rx-1, Reason = interaction }
+
+### c16-one-type-two-unions
+build: succeeded
+output:
+  declined: card expired
+  declined: outside the refund window
+  A class has one base class, so Declined could belong to only one closed hierarchy.
+
+### c17-openapi
+GET /closed/dispensed -> {"kind":"dispensed","pharmacy":"Main Street","prescriptionId":"rx-1"}
+GET /union/dispensed -> {"prescriptionId":"rx-1","pharmacy":"Main Street"}
+GET /closed/rejected -> {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+GET /union/rejected -> {"prescriptionId":"rx-1","reason":"interaction"}
+POST /closed -> NamedRejected [200]
+POST /union -> Rejected [200]
+POST /closed, unknown kind -> [400]
+POST /union, unknown shape -> [400]
+openapi version: 3.2.0
+GET /closed/{kind} response schema: {"$ref":"#/components/schemas/Named"}
+GET /union/{kind} response schema: {"$ref":"#/components/schemas/Classified"}
+POST /closed request schema: {"$ref":"#/components/schemas/Named"}
+POST /union request schema: {"$ref":"#/components/schemas/Classified"}
+schema Classified: {"type":"object","anyOf":[{"$ref":"#/components/schemas/Dispensed"},{"$ref":"#/components/schemas/Rejected"}]}
+schema Dispensed: {"required":["prescriptionId","pharmacy"],"type":"object","properties":{"prescriptionId":{"type":"string"},"pharmacy":{"type":"string"}}}
+schema Named: {"required":["kind"],"type":"object","anyOf":[{"$ref":"#/components/schemas/NamedNamedDispensed"},{"$ref":"#/components/schemas/NamedNamedRejected"}],"discriminator":{"propertyName":"kind","mapping":{"dispensed":"#/components/schemas/NamedNamedDispensed","rejected":"#/components/schemas/NamedNamedRejected"}}}
+schema NamedNamedDispensed: {"required":["pharmacy","prescriptionId"],"type":"object","properties":{"kind":{"enum":["dispensed"],"type":"string"},"pharmacy":{"type":"string"},"prescriptionId":{"type":"string"}}}
+schema NamedNamedRejected: {"required":["reason","prescriptionId"],"type":"object","properties":{"kind":{"enum":["rejected"],"type":"string"},"reason":{"type":"string"},"prescriptionId":{"type":"string"}}}
+schema Rejected: {"required":["prescriptionId","reason"],"type":"object","properties":{"prescriptionId":{"type":"string"},"reason":{"type":"string"}}}
+

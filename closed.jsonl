@@ -1,0 +1,5 @@
+{"kind":"dispensed","pharmacy":"Main Street Pharmacy","at":"2026-11-02T09:30:00+00:00","prescriptionId":"rx-1001"}
+{"kind":"referred","question":"warfarin 3 mg interacts with clarithromycin. Confirm or change?","prescriptionId":"rx-1002"}
+{"kind":"rejected","code":"allergy","reason":"Recorded allergy conflicts with penicillin V 250 mg.","prescriptionId":"rx-1003"}
+{"kind":"rejected","code":"cancelled","reason":"The prescription was cancelled.","prescriptionId":"rx-1004"}
+{"kind":"rejected","code":"expired","reason":"The prescription has expired.","prescriptionId":"rx-1005"}

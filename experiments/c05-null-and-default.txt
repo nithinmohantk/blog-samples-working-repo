@@ -1,0 +1,10 @@
+### c05-null-and-default
+build: succeeded
+output:
+  closed null: SwitchExpressionException
+  closed nullable with a null arm: nothing
+  union default: SwitchExpressionException
+  union default with a null arm: nothing
+  new OutcomeU[2] holds values: none,none
+  new Outcome[2] holds values: none,none
+

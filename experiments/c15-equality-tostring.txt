@@ -1,0 +1,10 @@
+### c15-equality-tostring
+build: succeeded
+output:
+  closed ==: True; in a HashSet: 1
+  closed ToString: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  closed with-expression: Rejected { PrescriptionId = rx-2, Reason = interaction }
+  union Equals: True; in a HashSet: 1
+  union ToString: OutcomeU
+  union Value.ToString: RejectedU { PrescriptionId = rx-1, Reason = interaction }
+

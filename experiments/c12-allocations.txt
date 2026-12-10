@@ -1,0 +1,8 @@
+### c12-allocations
+build: succeeded
+output:
+  closed, class cases: 32 bytes per create-and-match
+  union, class cases:  32 bytes per create-and-match
+  size of the union value: 8 bytes; size of a reference: 8 bytes
+  union is a value type: True; closed base is a value type: False
+

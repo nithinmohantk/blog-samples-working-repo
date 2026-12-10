@@ -1,0 +1,4 @@
+### c07b-union-field
+build: FAILED
+  error CS9373: Instance fields, auto-properties or field-like events are not permitted in a 'union' declaration. 
+

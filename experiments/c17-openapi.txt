@@ -1,0 +1,21 @@
+### c17-openapi
+GET /closed/dispensed -> {"kind":"dispensed","pharmacy":"Main Street","prescriptionId":"rx-1"}
+GET /union/dispensed -> {"prescriptionId":"rx-1","pharmacy":"Main Street"}
+GET /closed/rejected -> {"kind":"rejected","reason":"interaction","prescriptionId":"rx-1"}
+GET /union/rejected -> {"prescriptionId":"rx-1","reason":"interaction"}
+POST /closed -> NamedRejected [200]
+POST /union -> Rejected [200]
+POST /closed, unknown kind -> [400]
+POST /union, unknown shape -> [400]
+openapi version: 3.2.0
+GET /closed/{kind} response schema: {"$ref":"#/components/schemas/Named"}
+GET /union/{kind} response schema: {"$ref":"#/components/schemas/Classified"}
+POST /closed request schema: {"$ref":"#/components/schemas/Named"}
+POST /union request schema: {"$ref":"#/components/schemas/Classified"}
+schema Classified: {"type":"object","anyOf":[{"$ref":"#/components/schemas/Dispensed"},{"$ref":"#/components/schemas/Rejected"}]}
+schema Dispensed: {"required":["prescriptionId","pharmacy"],"type":"object","properties":{"prescriptionId":{"type":"string"},"pharmacy":{"type":"string"}}}
+schema Named: {"required":["kind"],"type":"object","anyOf":[{"$ref":"#/components/schemas/NamedNamedDispensed"},{"$ref":"#/components/schemas/NamedNamedRejected"}],"discriminator":{"propertyName":"kind","mapping":{"dispensed":"#/components/schemas/NamedNamedDispensed","rejected":"#/components/schemas/NamedNamedRejected"}}}
+schema NamedNamedDispensed: {"required":["pharmacy","prescriptionId"],"type":"object","properties":{"kind":{"enum":["dispensed"],"type":"string"},"pharmacy":{"type":"string"},"prescriptionId":{"type":"string"}}}
+schema NamedNamedRejected: {"required":["reason","prescriptionId"],"type":"object","properties":{"kind":{"enum":["rejected"],"type":"string"},"reason":{"type":"string"},"prescriptionId":{"type":"string"}}}
+schema Rejected: {"required":["prescriptionId","reason"],"type":"object","properties":{"prescriptionId":{"type":"string"},"reason":{"type":"string"}}}
+

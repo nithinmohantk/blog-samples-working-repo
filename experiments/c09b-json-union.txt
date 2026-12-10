@@ -1,0 +1,13 @@
+### c09b-json-union
+build: succeeded
+output:
+  1 no setup, write: {"prescriptionId":"rx-1","reason":"interaction"}
+  2 no setup, read: JsonException: JSON value type 'Object' is ambiguous for union type 'Bare' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  3 structural classifier, write: {"prescriptionId":"rx-1","reason":"interaction"}
+  4 structural classifier, read: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  5 structural classifier, a shape no case has: JsonException: The custom type classifier for union type 'Classified' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  6 structural classifier, only the shared property: JsonException: The custom type classifier for union type 'Classified' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  7 structural classifier, an extra unknown property: Rejected { PrescriptionId = rx-1, Reason = interaction }
+  8 structural classifier, a list: [{"prescriptionId":"rx-2","pharmacy":"Main Street"},{"prescriptionId":"rx-1","reason":"interaction"}]
+  9 a case later gains an optional property another case already has: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Overlap' because the case type 'Rejected' can never be selected uniquely. The case type 'DispensedV2' recognizes every property name recognized by 'Rejected' and has no stricter required-property or unmapped-member constraints.
+
