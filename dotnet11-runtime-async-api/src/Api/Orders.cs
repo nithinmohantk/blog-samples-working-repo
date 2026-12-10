@@ -79,8 +79,28 @@ public sealed class OrderService(OrderRepository repository, PricingClient prici
         {
             var trace = new StackTrace(false);
             result.FramesAfterAwait = trace.FrameCount;
-            result.StackAfterAwait = trace.ToString();
+            result.StackAfterAwait = trace.ToString() + "every frame, including those the text form hides:\n" + FrameList.Of(trace);
         }
         return row.Quantity >= 5 ? 0.10m : 0m;
+    }
+}
+
+/// <summary>Lists every frame of a stack trace. StackTrace.ToString() leaves out frames marked [StackTraceHidden].</summary>
+public static class FrameList
+{
+    public static string Of(StackTrace trace)
+    {
+        var text = new System.Text.StringBuilder();
+        for (int i = 0; i < trace.FrameCount; i++)
+        {
+            var method = trace.GetFrame(i)?.GetMethod();
+            bool hidden = method is not null &&
+                (method.IsDefined(typeof(StackTraceHiddenAttribute), false) ||
+                 (method.DeclaringType?.IsDefined(typeof(StackTraceHiddenAttribute), false) ?? false));
+            text.Append("   frame ").Append(i).Append(": ")
+                .Append(method is null ? "(no method)" : $"{method.DeclaringType?.FullName}.{method.Name}")
+                .AppendLine(hidden ? "  (hidden from the text form)" : "");
+        }
+        return text.ToString();
     }
 }
