@@ -6,7 +6,7 @@ jump host (the routing endpoint is private to the VPC), then measures routing be
 one online data movement job under write load. Everything is tagged purpose=blogtest and
 removed by `teardown`, which ends with a zero-count line.
 
-Steps: shape | net | group | members | tunnel | route | latency | move | status | teardown
+Steps: shape | net | group | members | tunnel | route | latency | move | moveback | status | teardown
 Output: masked text appended to ./run.txt. State in ./state.json, lab passwords in ./.secrets.json (0600).
 """
 from __future__ import annotations
@@ -497,7 +497,7 @@ def move() -> None:
                 pass
             time.sleep(5)
             continue
-        row = rows[-1] if rows else {}
+        row = max(rows, key=lambda r: str(r.get("created_at"))) if rows else {}
         key = (row.get("status"), row.get("phase"), row.get("cleanup_status"))
         if key != last:
             seen.append(f"{key}@{time.monotonic() - start:.0f}s")
@@ -547,6 +547,85 @@ def move() -> None:
     attempt("data_mappings after the move", lambda: q(db("router"), "select * from dbclustergroup_sys.data_mappings"))
     events = rds.describe_events(SourceType="db-cluster-group", Duration=120).get("Events", []) if "db-cluster-group" in rds.meta.service_model.shape_for("SourceType").enum else []
     say(f"RDS events with source type db-cluster-group: {[(e['Date'].strftime('%H:%M:%S'), e['Message'][:120]) for e in events]}")
+
+
+def moveback() -> None:
+    """Move the collocation back with a manual cutover, with the writer using retry.run_in_transaction."""
+    from retry import run_in_transaction
+    state = load()
+    alias = state["alias"]
+    say(f"== moveback {now()}")
+    admin = db("router")
+    stop, stats, done, failed, slow = threading.Event(), {}, [], [], []
+
+    def writer() -> None:
+        holder, next_id = {}, 20_000_000
+        while not stop.is_set():
+            next_id += 1
+            started = time.time()
+            try:
+                run_in_transaction(lambda: db("router", "app_user", secret("app"), autocommit=False),
+                                   lambda conn, i=next_id: q(conn, "insert into tenant_a.orders (id, customer_id, amount, note) values (%s, 2, 2.00, 'retry writer') on duplicate key update note = values(note)", (i,)),
+                                   idempotent=True, holder=holder, stats=stats)
+                done.append((started, next_id))
+                slow.append(time.time() - started)
+            except Exception as error:  # noqa: BLE001
+                failed.append((started, err(error)))
+            time.sleep(0.05)
+
+    thread = threading.Thread(target=writer, daemon=True)
+    thread.start()
+    time.sleep(10)
+    start, wall = time.monotonic(), time.time()
+    job = q(admin, f"alter dbclustergroup move collocation cg_tenant_a from `{alias['m2']}` to `{alias['m1']}` MANUAL_CUTOVER = 1")
+    job_id = str(job[0][0]) if job and job[0] else ""
+    say(f"move statement returned after {time.monotonic() - start:.1f} s: {job}")
+    seen, last, cut_sent, cdc_since = [], None, None, None
+    while time.monotonic() - start < 3600:
+        try:
+            with admin.cursor() as cursor:
+                cursor.execute("select * from dbclustergroup_data_movement.move_info")
+                columns = [d[0] for d in cursor.description]
+                rows = [dict(zip(columns, r)) for r in cursor.fetchall()]
+        except Exception as error:  # noqa: BLE001
+            say(f"move_info read: {err(error)}")
+            admin = db("router")
+            time.sleep(5)
+            continue
+        row = max(rows, key=lambda r: str(r.get("created_at"))) if rows else {}
+        key = (row.get("status"), row.get("phase"), row.get("cleanup_status"))
+        if key != last:
+            seen.append(f"{key}@{time.monotonic() - start:.0f}s")
+            say(f"move_info at {time.monotonic() - start:.0f} s: {json.dumps({k: row.get(k) for k in ('status', 'phase', 'cleanup_status', 'progress_details', 'errors', 'warnings')}, default=str)[:600]}")
+            last = key
+        if row.get("phase") == "Cdc" and cut_sent is None:
+            cdc_since = cdc_since or time.monotonic()
+            if time.monotonic() - cdc_since > 30:
+                try:
+                    q(admin, "alter dbclustergroup cutover job %s MAX_REPLICATION_LAG_SECONDS = 5", (job_id or row.get("job_id"),))
+                    cut_sent = time.monotonic()
+                    say(f"cutover statement accepted {cut_sent - start:.0f} s after the move statement, {cut_sent - cdc_since:.0f} s into the Cdc phase")
+                except Exception as error:  # noqa: BLE001
+                    say(f"cutover statement: {err(error)}")
+                    time.sleep(5)
+        if row.get("status") in ("Completed", "Cancelled", "Error") and str(row.get("cleanup_status", "Complete")).lower().startswith("complete"):
+            break
+        time.sleep(2)
+    say(f"transitions: {seen}")
+    time.sleep(10)
+    stop.set()
+    thread.join(timeout=15)
+    slow.sort()
+    say(f"retry writer: {len(done)} logical writes succeeded, {len(failed)} failed; retries by error code {stats}; slowest write {slow[-1] if slow else 0:.2f} s, median {statistics.median(slow) if slow else 0:.3f} s")
+    if failed:
+        say(f"failures: {failed[:5]}")
+    try:
+        m1 = db("m1")
+        present = {r[0] for r in q(m1, "select id from tenant_a.orders where id > 20000000")}
+        say(f"on m1 after the move back: {q(m1, 'select count(*) from tenant_a.orders')[0][0]} orders; acknowledged writes missing: {len({i for _, i in done} - present)}")
+    except Exception as error:  # noqa: BLE001
+        say(f"m1 check: {err(error)}")
+    attempt("data_mappings after the move back", lambda: q(db("router"), "select * from dbclustergroup_sys.data_mappings"))
 
 
 def status() -> None:
@@ -663,7 +742,7 @@ def teardown() -> None:
 
 
 STEPS = {"shape": shape, "net": net, "group": group_step, "members": members, "tunnel": tunnel, "route": route,
-         "latency": latency, "move": move, "status": status, "teardown": teardown}
+         "latency": latency, "move": move, "moveback": moveback, "status": status, "teardown": teardown}
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
