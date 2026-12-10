@@ -345,6 +345,44 @@ def branch() -> None:
     save(state)
 
 
+def cut() -> None:
+    """Where in time does a branch start? Write a tick to the parent every 0.5 s while a branch is created."""
+    import threading
+    state = load()
+    say(f"== cut {now()}")
+    parent = connect(state["host"], state)
+    q(parent, "create table if not exists lab_tick (n int primary key, at timestamptz not null default clock_timestamp())")
+    q(parent, "truncate lab_tick")
+    stop, counter = threading.Event(), [0]
+
+    def ticker() -> None:
+        conn = connect(state["host"], state)
+        while not stop.is_set():
+            counter[0] += 1
+            q(conn, "insert into lab_tick(n) values (%s)", (counter[0],))
+            time.sleep(0.5)
+
+    thread = threading.Thread(target=ticker, daemon=True)
+    thread.start()
+    time.sleep(5)
+    called = q(parent, "select clock_timestamp()")[0][0]
+    create_branch(state, "b5", TtlSeconds=3600, ScalingConfiguration={"MaxCapacity": 2, "SecondsUntilAutoPause": 300})
+    returned = q(parent, "select clock_timestamp()")[0][0]
+    b, seconds, seen = wait_branch(state, "b5")
+    available = q(parent, "select clock_timestamp()")[0][0]
+    time.sleep(5)
+    stop.set()
+    thread.join(timeout=5)
+    state["branches"]["b5"] = {"host": field(b, "Endpoint", "EndpointAddress"), "arn": b.get("BranchArn")}
+    save(state)
+    _, conn = timed_connect(state["branches"]["b5"]["host"], state)
+    last_n, last_at = q(conn, "select n, at from lab_tick order by n desc limit 1")[0]
+    total = q(parent, "select count(*) from lab_tick")[0][0]
+    say(f"create call sent {called:%H:%M:%S.%f}, returned {returned:%H:%M:%S.%f}, API said available {available:%H:%M:%S.%f} ({seconds:.0f} s, states {seen})")
+    say(f"parent wrote {total} ticks; last tick on the branch is n={last_n} at {last_at:%H:%M:%S.%f}: {(last_at - returned).total_seconds():+.1f} s after the create call returned, {(available - last_at).total_seconds():.1f} s before the API said available")
+    say(f"BranchCreateTime in the API: {b.get('BranchCreateTime')}")
+
+
 def isolation() -> None:
     state = load()
     say(f"== isolation {now()}")
@@ -392,8 +430,9 @@ def limits() -> None:
     attempt("no TTL given", name="t-none")
     attempt("MaxCapacity 128", name="t-big", TtlSeconds=3600, ScalingConfiguration={"MaxCapacity": 128})
     attempt("duplicate name b1", name="b1", TtlSeconds=3600)
-    attempt("child of b1 (TTL 2 h)", name="b1-child", SourceBranchName="b1", TtlSeconds=2 * 3600)
-    attempt("child of b4 with TTL longer than b4 has left (3 h)", name="b4-child", SourceBranchName="b4", TtlSeconds=3 * 3600)
+    attempt("child of b1 with its own TTL (2 h)", name="b1-child-ttl", SourceBranchName="b1", TtlSeconds=2 * 3600)
+    attempt("child of b1 without a TTL", name="b1-child", SourceBranchName="b1")
+    attempt("child of b4 without a TTL", name="b4-child", SourceBranchName="b4")
     time.sleep(5)
     try:
         b, seconds, seen = wait_branch(state, "b1-child")
@@ -401,11 +440,11 @@ def limits() -> None:
         save(state)
         conn = connect(state["branches"]["b1-child"]["host"], state)
         say(f"b1-child available after {seconds:.0f} s; sees b1's changes: branch_only {q(conn, 'select count(*) from branch_only')[0][0]}, migrated {q(conn, sq('select count(*) from orders where status = ', 'migrated', ''))[0][0]}")
-        attempt("grandchild of b1-child", name="b1-grandchild", SourceBranchName="b1-child", TtlSeconds=3600)
+        attempt("grandchild of b1-child", name="b1-grandchild", SourceBranchName="b1-child")
     except Exception as error:  # noqa: BLE001
         say(f"b1-child: {err(error)}")
     for b in branches(state):
-        say(f"branch {b.get('BranchName')}: {show({k: v for k, v in b.items() if k in ('Status', 'TtlSeconds', 'ExpirationTime', 'ExpiresAt', 'ScalingConfiguration', 'SourceBranchName', 'CreateTime', 'CreatedAt', 'EngineVersion')})}")
+        say(f"branch {b.get('BranchName')}: {show({k: v for k, v in b.items() if k in ('Status', 'TtlSeconds', 'BranchExpiryTime', 'BranchCreateTime', 'ScalingConfiguration')})} source {str(b.get('SourceArn', '')).split(':')[-2]}")
 
 
 def auth() -> None:
@@ -443,7 +482,7 @@ def pause() -> None:
     host = state["branches"]["b3"]["host"]
     b = get_branch(state, "b3")
     say(f"b3 now: {show({k: v for k, v in (b or {}).items() if k in ('Status', 'ScalingConfiguration', 'Capacity', 'CurrentCapacity')})}")
-    for round_no, idle in enumerate((0, 420, 420), 1):
+    for round_no, idle in enumerate((0, 420), 1):
         if idle:
             say(f"  idle for {idle} s ...")
             time.sleep(idle)
@@ -540,7 +579,7 @@ def teardown() -> None:
     say(f"teardown {now()}: clusters {len(clusters)}, instances {len(instances)}, branches {all_branches}, security groups {len(groups)}, subnet groups {len(subnet_groups)}, snapshots {len(snaps)}, secrets {len(secrets)}")
 
 
-STEPS = {f.__name__: f for f in (setup, seed, kms, branch, isolation, limits, auth, pause, status, teardown)}
+STEPS = {f.__name__: f for f in (setup, seed, kms, branch, cut, isolation, limits, auth, pause, status, teardown)}
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
