@@ -343,7 +343,7 @@ def route() -> None:
     for name in ("m1", "m2"):
         c = direct[name]
         q(c, "create user if not exists 'app_user'@'%%' identified by %s", (secret("member-" + name),))
-        q(c, "grant select, insert, update, delete on `tenant\\_%%`.* to 'app_user'@'%%'")
+        q(c, "grant select, insert, update, delete on `tenant\\_%`.* to 'app_user'@'%'")
     attempt("router: create router user", lambda: q(admin, "create user 'app_user'@'%%' identified by %s", (secret("app"),)))
     attempt("router: create router user without member user", lambda: q(admin, "create user 'ghost'@'%%' identified by %s", (secret("ghost"),)))
     attempt("mapping with an alias that does not exist", lambda: q(admin, "insert into dbclustergroup_sys.data_mappings (cluster_db_name, router_db_name, member_cluster_alias, router_collocation_group) values ('tenant_x', 'tenant_x', 'nosuchalias', 'cg_x')"))
@@ -360,6 +360,9 @@ def route() -> None:
         except Exception as error:  # noqa: BLE001
             say(f"routed read attempt {wait}: {err(error)}")
             time.sleep(3)
+    attempt("routed read as app_user without TLS", lambda: q(db("router", "app_user", secret("app"), tls=False), "select count(*) from tenant_a.customers"))
+    attempt("direct m1 as app_user without TLS", lambda: q(db("m1", "app_user", secret("member-m1"), tls=False), "select count(*) from tenant_a.customers"))
+    attempt("router TLS session", lambda: q(admin, "show session status like 'Ssl_version'"))
     attempt("routed: select 1", lambda: q(app, "select 1"))
     attempt("routed: tenant_a with server id", lambda: q(app, "select @@aurora_server_id, count(*) from tenant_a.customers"))
     attempt("routed: tenant_b with server id", lambda: q(app, "select @@aurora_server_id, count(*) from tenant_b.customers"))
@@ -542,7 +545,7 @@ def move() -> None:
         say(f"on m2 after the move: {q(m2, 'select count(*) from tenant_a.orders')[0][0]} orders; acknowledged inserts missing on m2: {len(acked - present)}; rows present from inserts that returned an error: {len(present & failed)}")
     except Exception as error:  # noqa: BLE001
         say(f"m2 check: {err(error)}")
-    attempt("m1 after the move: databases", lambda: q(db("m1"), "show databases like 'tenant%%'"))
+    attempt("m1 after the move: databases", lambda: q(db("m1"), "show databases like 'tenant%'"))
     attempt("m1 after the move: binlog_format", lambda: q(db("m1"), "select @@binlog_format, @@log_bin"))
     attempt("data_mappings after the move", lambda: q(db("router"), "select * from dbclustergroup_sys.data_mappings"))
     events = rds.describe_events(SourceType="db-cluster-group", Duration=120).get("Events", []) if "db-cluster-group" in rds.meta.service_model.shape_for("SourceType").enum else []
