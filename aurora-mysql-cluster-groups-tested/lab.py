@@ -81,7 +81,7 @@ def err(error: Exception) -> str:
         return f"{e.get('Code')}: {e.get('Message')}"[:400]
     args = getattr(error, "args", ())
     if len(args) >= 2 and isinstance(args[0], int):
-        return f"MySQL error {args[0]}: {str(args[1])[:300]}"
+        return f"MySQL error {args[0] % 65536 if args[0] < 0 else args[0]}: {str(args[1])[:300]}"
     return f"{type(error).__name__}: {str(error)[:300]}"
 
 
@@ -462,6 +462,8 @@ def move() -> None:
                     log["r_ok"].append((t, server))
             except Exception as error:  # noqa: BLE001
                 code = error.args[0] if getattr(error, "args", None) and isinstance(error.args[0], int) else type(error).__name__
+                if isinstance(code, int) and code < 0:
+                    code %= 65536   # PyMySQL decodes the error number as a signed short
                 log[kind + "_err"].append((t, code, next_id if kind == "w" else None))
                 if code in (2013, 2006, 1927) or not isinstance(code, int):
                     try:

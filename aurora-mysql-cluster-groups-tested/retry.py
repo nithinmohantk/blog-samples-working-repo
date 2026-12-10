@@ -32,8 +32,15 @@ class AmbiguousCommit(Exception):
 
 
 def code_of(error: Exception) -> int | None:
+    """MySQL error number of a driver exception, as an unsigned 16-bit value.
+
+    The group's own codes are above 32767. PyMySQL 1.1 decodes the error packet as a signed
+    short, so 63927 arrives as -1609; fold it back before comparing.
+    """
     args = getattr(error, "args", ())
-    return args[0] if args and isinstance(args[0], int) else None
+    if not args or not isinstance(args[0], int):
+        return None
+    return args[0] % 65536 if args[0] < 0 else args[0]
 
 
 def run_in_transaction(connect: Callable[[], object], work: Callable[[object], T], *, idempotent: bool = False,

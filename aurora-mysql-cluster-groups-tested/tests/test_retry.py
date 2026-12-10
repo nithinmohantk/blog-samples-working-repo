@@ -56,6 +56,11 @@ class RetryTests(unittest.TestCase):
             run_in_transaction(self.connect, self.failing([1062]))
         self.assertEqual(self.log[-1], "rollback")
 
+    def test_negative_codes_from_a_signed_decode_are_folded_back(self):
+        self.assertEqual(retry.code_of(Err(-1609, "x")), 63927)
+        self.assertEqual(retry.code_of(Err(-1608, "x")), 63928)
+        self.assertEqual(run_in_transaction(self.connect, self.failing([-1609, -1608])), "done")
+
     def test_attempts_are_bounded(self):
         with self.assertRaises(Err):
             run_in_transaction(self.connect, self.failing([1412] * 20), attempts=3)
