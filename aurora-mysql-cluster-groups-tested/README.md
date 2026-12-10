@@ -67,7 +67,7 @@ Routing endpoint (router `version()` 8.4.12; schemas `dbclustergroup_sys` and `d
 | Router user with no member user | Sign-in and `SELECT 1` work; first routed read 1045 `(no matching account on cluster)` |
 | Ordinary router user reading `data_mappings` | 1227 |
 | Pinned session | Statements pass through to the member; group system tables not reachable (1142) |
-| Connection without TLS | Accepted (the documentation says error 3159) |
+| Connection opened with no TLS options in PyMySQL | Accepted (the documentation says error 3159); the session's TLS state could not be read back at the router, so this is unconfirmed |
 | Session values seen by a routed statement | `sql_mode` empty, `time_zone` +00:00, `transaction_isolation` REPEATABLE-READ, auto-increment 1/1 |
 | 42-character string into `VARCHAR(20)`, 999 into `TINYINT` | Stored truncated / as 127, warning only |
 
@@ -98,7 +98,7 @@ Data moves (one collocation, one database, about 52 MB, writer and reader at abo
 - Wave upgrades, group snapshots, point-in-time restore of a group.
 - The `ReaderEndpoint` name the API returns, and changing routing endpoint parameters such as `sql_mode`.
 - Large or busy collocations, provisioned members, more than two members.
-- Whether the routing endpoint refuses plain connections that do not come from inside the VPC (the test client's connection was plain only from the jump host onward).
+- Whether the routing endpoint really accepted an unencrypted session: the driver was given no TLS options, but `SHOW SESSION STATUS LIKE 'Ssl_version'` returned nothing at the router.
 - Every figure is a single run on an idle system.
 
 ## Cost
