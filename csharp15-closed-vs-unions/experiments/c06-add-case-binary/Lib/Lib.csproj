@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><DefineConstants Condition="'$(LibV2)' == 'true'">$(DefineConstants);V2</DefineConstants></PropertyGroup></Project>
