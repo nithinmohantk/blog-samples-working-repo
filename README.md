@@ -103,6 +103,8 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `k8s-138-upgrade-readiness` | [Kubernetes 1.38 Preview: Breaking Changes, Removals and an Upgrade Readiness Check](https://www.dataa.dev/2026/11/28/kubernetes-1-38-preview-breaking-changes-upgrade-readiness/) | Python, Kubernetes YAML, Bash |
 | `wsl-containers-wslc-tested` | [WSL Containers (wslc) as a Docker Desktop Replacement, Tested: Builds, File I/O, VPN and the Compose Gap](https://www.dataa.dev/2026/10/22/wsl-containers-wslc-docker-desktop-replacement-tested/) | PowerShell, C#, Python |
 | `k8s-138-cgroup-driver-readiness` | [Kubernetes 1.38 and the Cgroup Driver Fallback: What the Release Candidate Does, and a Per-Node Check](https://www.dataa.dev/2026/12/05/kubernetes-1-38-cgroup-driver-fallback-release-candidate-node-check/) | Python, Bash |
+| `bedrock-guardrail-checks-multiturn-baseline` | [Amazon Bedrock Stateful Guardrails: Preview Access Gate and a Measured Stateless Baseline](https://www.dataa.dev/2026/12/06/bedrock-stateful-guardrails-preview-access-gate-stateless-baseline/) | Python |
+| `aurora-pg-branching-tested` | [Aurora PostgreSQL Database Branching, Tested: Encryption Limit, Branch Point, Isolation and Time-to-Live Rules](https://www.dataa.dev/2026/12/07/aurora-postgresql-database-branching-tested-encryption-branch-point-ttl/) | Python, SQL |
 
 ## Verification status
 
