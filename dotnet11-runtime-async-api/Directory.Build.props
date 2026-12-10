@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- One switch for every project: dotnet build -p:RuntimeAsync=on | off | optout -->
+  <PropertyGroup Condition="'$(RuntimeAsync)' == 'on'">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeAsync)' == 'optout'">
+    <UseRuntimeAsync>false</UseRuntimeAsync>
+  </PropertyGroup>
+</Project>

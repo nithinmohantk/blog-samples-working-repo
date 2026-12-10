@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Line numbers in stack traces are part of what is compared. -->
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+</Project>
