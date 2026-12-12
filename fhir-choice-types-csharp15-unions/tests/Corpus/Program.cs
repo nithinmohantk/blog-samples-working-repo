@@ -43,18 +43,21 @@ using (ZipArchive zip = ZipFile.OpenRead(zipPath))
 }
 Console.WriteLine($"files read: {files} ({unreadable} not parseable as JSON)");
 
-// A resource can sit at the top of a file, in Bundle.entry.resource, or in contained.
-static void Collect(JsonNode? node, string where, List<(string, JsonObject)> found)
+// A resource sits at the top of a file, in Bundle.entry.resource, or in contained. Other objects can carry a
+// resourceType property without being resources (ExampleScenario.instance does), so only those places count.
+static void Collect(JsonNode? node, string where, List<(string, JsonObject)> found, bool resourcePosition = true)
 {
     switch (node)
     {
         case JsonObject obj:
-            if (obj["resourceType"] is JsonValue type && type.TryGetValue(out string? name) && name is "Observation" or "MedicationRequest")
+            if (resourcePosition && obj["resourceType"] is JsonValue type && type.TryGetValue(out string? name)
+                && name is "Observation" or "MedicationRequest")
                 found.Add((where, obj));
-            foreach (var (key, child) in obj) Collect(child, where + "/" + key, found);
+            foreach (var (key, child) in obj)
+                Collect(child, where + "/" + key, found, resourcePosition: key is "resource" or "contained");
             break;
         case JsonArray array:
-            for (int i = 0; i < array.Count; i++) Collect(array[i], where + "[" + i + "]", found);
+            for (int i = 0; i < array.Count; i++) Collect(array[i], where + "[" + i + "]", found, resourcePosition);
             break;
     }
 }
