@@ -101,7 +101,7 @@ Console.WriteLine("info valuequantity (wrong capital): " + Info(() =>
 // 6. Precision. FHIR decimals keep their trailing zeros.
 foreach (string number in new[] { "1.00", "0.010", "7", "1.0E+2", "1e2", "-0.0", "123456789012345678.123456789" })
 {
-    string json = $$"""{"resourceType":"Observation","valueQuantity":{"value":{{number}}}}""";
+    string json = """{"resourceType":"Observation","valueQuantity":{"value":""" + number + "}}";
     Console.WriteLine($"info decimal {number} is written back as: " + Info(() =>
         JsonNode.Parse(FhirJson.Write(FhirJson.Read<Observation>(json)))!["valueQuantity"]!["value"]!.ToJsonString()));
 }

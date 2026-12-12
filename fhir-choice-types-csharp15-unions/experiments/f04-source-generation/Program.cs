@@ -9,7 +9,12 @@ void Try(string label, Func<string> action)
     try { Console.WriteLine(label + ": " + action()); }
     catch (Exception ex) { Console.WriteLine(label + ": " + ex.GetType().Name + ": " + ex.Message.Split('\n')[0]); }
 }
-var options = new JsonSerializerOptions { TypeInfoResolver = FhirContext.Default.WithAddedModifier(FhirJson.ExpandChoices) };
+var options = new JsonSerializerOptions
+{
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    TypeInfoResolver = FhirContext.Default.WithAddedModifier(FhirJson.ExpandChoices),
+};
 
 Try("1 write a Quantity", () => JsonSerializer.Serialize(new Observation { Status = "final", Value = new Quantity { Value = 72m, Unit = "beats/minute" } }, options));
 Try("2 write a boolean", () => JsonSerializer.Serialize(new Observation { Status = "final", Value = false }, options));

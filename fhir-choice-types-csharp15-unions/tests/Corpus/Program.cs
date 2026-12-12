@@ -116,7 +116,7 @@ foreach (var (where, resource) in resources)
     else { different++; problems.Add($"{where}: {difference}"); }
 }
 
-static void Count(IDictionary<string, int> tally, string key) => tally[key] = tally.GetValueOrDefault(key) + 1;
+static void Count(SortedDictionary<string, int> tally, string key) => tally[key] = tally.TryGetValue(key, out int count) ? count + 1 : 1;
 
 // Strict comparison: property order is ignored, everything else must match, and numbers must match as text
 // (6.3 and 6.30 are different FHIR values).
