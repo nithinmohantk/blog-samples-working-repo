@@ -65,6 +65,32 @@ var medicationTally = new SortedDictionary<string, int>();
 var problems = new List<string>();
 int observations = 0, requests = 0, identical = 0, numberTextOnly = 0, different = 0, failedToRead = 0;
 int primitiveExtensions = 0, extensionOnlyValues = 0;
+var withoutMedication = new List<string>();
+int numbers = 0, notADecimal = 0, changedByDecimal = 0;
+var numberExamples = new List<string>();
+// How many JSON numbers in these resources would a System.Decimal property have changed or refused?
+void CountNumbers(JsonNode? node)
+{
+    switch (node)
+    {
+        case JsonObject obj: foreach (var (_, child) in obj) CountNumbers(child); break;
+        case JsonArray array: foreach (JsonNode? child in array) CountNumbers(child); break;
+        case JsonValue value when value.GetValueKind() == JsonValueKind.Number:
+            numbers++;
+            string text = value.ToJsonString();
+            if (!decimal.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out decimal parsed))
+            {
+                notADecimal++;
+                if (numberExamples.Count < 6) numberExamples.Add(text + " (outside System.Decimal)");
+            }
+            else if (parsed.ToString(System.Globalization.CultureInfo.InvariantCulture) != text)
+            {
+                changedByDecimal++;
+                if (numberExamples.Count < 6) numberExamples.Add(text + " (would be written as " + parsed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+            }
+            break;
+    }
+}
 await using var lines = new StreamWriter(Path.Combine(output, "corpus-resources.jsonl"));
 
 foreach (var (where, resource) in resources)
@@ -109,6 +135,8 @@ foreach (var (where, resource) in resources)
     }
 
     lines.WriteLine(JsonSerializer.Serialize(new { where, kind, heldType, json = original }));
+    if (kind == "MedicationRequest" && heldType is null) withoutMedication.Add(where);
+    CountNumbers(resource);
 
     string? difference = Compare(JsonNode.Parse(original), JsonNode.Parse(written), "$", out bool onlyNumberText);
     if (difference is null) identical++;
@@ -156,6 +184,10 @@ Console.WriteLine("Observation.value[x] by type: " + string.Join(", ", tally.Sel
 Console.WriteLine("Observation.component.value[x] by type: " + string.Join(", ", componentTally.Select(t => $"{t.Key} {t.Value}")));
 Console.WriteLine("MedicationRequest.medication[x] by type: " + string.Join(", ", medicationTally.Select(t => $"{t.Key} {t.Value}")));
 Console.WriteLine($"primitive extensions on the choice (_value..., _medication...): {primitiveExtensions}; of those with no value beside them: {extensionOnlyValues}");
+Console.WriteLine($"JSON numbers in these resources: {numbers}; outside System.Decimal: {notADecimal}; changed by a System.Decimal round trip: {changedByDecimal}");
+foreach (string example in numberExamples) Console.WriteLine("  " + example);
+Console.WriteLine($"MedicationRequest resources with no medication[x]: {withoutMedication.Count}");
+foreach (string where in withoutMedication.Take(8)) Console.WriteLine("  " + where);
 foreach (string problem in problems.Take(25)) Console.WriteLine("  " + problem);
 if (problems.Count > 25) Console.WriteLine($"  ... and {problems.Count - 25} more");
 return different == 0 && failedToRead == 0 ? 0 : 1;

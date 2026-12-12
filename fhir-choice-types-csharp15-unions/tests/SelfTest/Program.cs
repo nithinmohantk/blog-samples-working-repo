@@ -98,15 +98,21 @@ Console.WriteLine("info valuequantity (wrong capital): " + Info(() =>
     return o.Value is null ? "not read as a value; kept as unknown property: " + (o.Other?.ContainsKey("valuequantity") ?? false) : "read as a value";
 }));
 
-// 6. Precision. FHIR decimals keep their trailing zeros.
-foreach (string number in new[] { "1.00", "0.010", "7", "1.0E+2", "1e2", "-0.0", "123456789012345678.123456789" })
+// 6. Precision. FHIR decimals keep their text: trailing zeros, exponents, and sizes System.Decimal cannot hold.
+var plain = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+foreach (string number in new[] { "1.00", "0.010", "7", "1.0E+2", "1e2", "-0.0", "123456789012345678.123456789", "1E-30", "1E+30" })
 {
     string json = """{"resourceType":"Observation","valueQuantity":{"value":""" + number + "}}";
-    Console.WriteLine($"info decimal {number} is written back as: " + Info(() =>
-        JsonNode.Parse(FhirJson.Write(FhirJson.Read<Observation>(json)))!["valueQuantity"]!["value"]!.ToJsonString()));
+    Check($"decimal {number} is written back as written", () =>
+        JsonNode.Parse(FhirJson.Write(FhirJson.Read<Observation>(json)))!["valueQuantity"]!["value"]!.ToJsonString() == number);
+    Console.WriteLine($"info a plain System.Decimal property writes {number} back as: " + Info(() =>
+        JsonSerializer.Serialize(JsonSerializer.Deserialize<PlainNumber>("{\"value\":" + number + "}", plain), plain)));
 }
-Check("valueQuantity 1.00 keeps its two decimals", () =>
-    FhirJson.Write(FhirJson.Read<Observation>("""{"resourceType":"Observation","valueQuantity":{"value":1.00}}""")).Contains("\"value\":1.00"));
+Check("a decimal with a leading plus sign is rejected", () => Throws<JsonException>(() =>
+    FhirJson.Read<Observation>("""{"resourceType":"Observation","valueQuantity":{"value":+1}}""")));
+Check("arithmetic view: 72.50 reads as the decimal 72.50", () =>
+    Held(FhirJson.Read<Observation>("""{"resourceType":"Observation","valueQuantity":{"value":72.50}}""").Value) is Quantity { Value: { } number }
+    && number.TryGetDecimal(out decimal asDecimal) && asDecimal == 72.5m);
 
 // 7. Primitive extensions travel beside the value, under an underscore name.
 const string primitive = """{"resourceType":"Observation","status":"final","valueString":"positive","_valueString":{"extension":[{"url":"http://example.org/reviewed","valueBoolean":true}]}}""";
@@ -148,3 +154,8 @@ Check("unmodelled elements and an extension inside the value: unchanged", () =>
 
 Console.WriteLine($"\nself-test: {passed} passed, {failed} failed");
 return failed == 0 ? 0 : 1;
+
+public sealed class PlainNumber
+{
+    public decimal? Value { get; set; }
+}

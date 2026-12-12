@@ -49,6 +49,7 @@ foreach (string line in File.ReadLines(args[0]))
     {
         // The SDK validates while it reads. It still hands back what it parsed.
         sdkErrors++;
+        if (sdkErrors <= 8) Console.WriteLine($"  SDK validation error in {where}: {ex.Message.Split('\n')[0]}");
         resource = ex.PartialResult as Resource;
     }
 

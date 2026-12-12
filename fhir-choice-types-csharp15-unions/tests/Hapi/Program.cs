@@ -108,6 +108,15 @@ foreach (var (name, json) in invalid)
         kept = "; stored value[x]: " + string.Join(", ", stored.AsObject().Select(p => p.Key).Where(k => k.StartsWith("value")).DefaultIfEmpty("(none)"));
     }
     Console.WriteLine($"info {name}: server answered {status}{(status == 201 ? kept : ": " + Diagnostics(body))}");
+    using var content = new StringContent(json, Encoding.UTF8);
+    content.Headers.ContentType = new MediaTypeHeaderValue("application/fhir+json");
+    using HttpResponseMessage validation = await http.PostAsync($"{baseUrl}/Observation/$validate", content);
+    JsonNode? outcome = null;
+    try { outcome = JsonNode.Parse(await validation.Content.ReadAsStringAsync()); } catch (System.Text.Json.JsonException) { }
+    string[] errors = [.. ((IEnumerable<JsonNode?>?)outcome?["issue"]?.AsArray() ?? Array.Empty<JsonNode?>())
+        .Where(i => i?["severity"]?.GetValue<string>() is "error" or "fatal")
+        .Select(i => i!["diagnostics"]?.GetValue<string>() ?? "(no text)")];
+    Console.WriteLine($"info {name}: $validate answered {(int)validation.StatusCode} with {errors.Length} error(s){(errors.Length > 0 ? ": " + errors[0] : "")}");
 }
 
 Console.WriteLine($"\nserver round trip: {passed} passed, {failed} failed");
