@@ -1,0 +1,22 @@
+server: HAPI FHIR Server 8.0.0, FHIR 4.0.1
+ok   valueQuantity: created (201), read back as Quantity, element identical
+ok   valueCodeableConcept: created (201), read back as CodeableConcept, element identical
+ok   valueString: created (201), read back as string, element identical
+ok   valueBoolean: created (201), read back as boolean, element identical
+ok   valueInteger: created (201), read back as integer, element identical
+ok   valueRange: created (201), read back as Range, element identical
+ok   valueRatio: created (201), read back as Ratio, element identical
+ok   valueSampledData: created (201), read back as SampledData, element identical
+ok   valueTime: created (201), read back as time, element identical
+ok   valueDateTime: created (201), read back as dateTime, element identical
+ok   valuePeriod: created (201), read back as Period, element identical
+ok   medicationCodeableConcept: created (201), read back as CodeableConcept
+ok   medicationReference: created (201), read back as Reference
+info two value[x] properties: server answered 201; stored value[x]: valueString
+info two value[x] properties: $validate answered 200 with 1 error(s): Unrecognized property 'valueQuantity'
+info valueAttachment, a type R4 does not allow here: server answered 201; stored value[x]: (none)
+info valueAttachment, a type R4 does not allow here: $validate answered 200 with 1 error(s): Unrecognized property 'valueAttachment'
+info valueInteger holding a string: server answered 201; stored value[x]: valueInteger
+info valueInteger holding a string: $validate answered 200 with 1 error(s): Error parsing JSON: the primitive value must be a number
+
+server round trip: 13 passed, 0 failed

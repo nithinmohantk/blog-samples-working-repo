@@ -1,0 +1,20 @@
+== Experiments: what the compiler and System.Text.Json do without the mapping
+
+f01-serializer-defaults: build: succeeded
+  1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit"
+  3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.Observa
+  4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+
+f02-structural-classifier: build: succeeded
+  1 complex types: a Quantity: Quantity
+  4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Comple
+  6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify un
+
+f03-new-release-adds-types: build: FAILED
+  error CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). Fo
+
+
+f04-source-generation: build: succeeded
+  6 warnings SYSLIB1227 (union cases share a JSON value type)
+  2 write a boolean: {"resourceType":"Observation","status":"final","valueBoolean":false}
+  6 two value[x]: JsonException: Observation has more than one value[x]: valueInteger and valueString.

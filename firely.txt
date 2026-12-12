@@ -1,0 +1,16 @@
+Observation.Value: declared type DataType
+  [FhirElementAttribute(value, Choice=2, Order=210, InSummary=True)]
+  [CLSCompliantAttribute(False)]
+  [AllowedTypesAttribute([Quantity, CodeableConcept, FhirString, FhirBoolean, Integer, Range, Ratio, SampledData, Time, FhirDateTime, Period])]
+  [DataMemberAttribute()]
+MedicationRequest.Medication: declared type DataType
+  [FhirElementAttribute(medication, Choice=2, Order=170, InSummary=True, FiveWs=FiveWs.what[x])]
+  [BindingAttribute(MedicationCode)]
+  [CLSCompliantAttribute(False)]
+  [ReferencesAttribute([Medication])]
+  [AllowedTypesAttribute([CodeableConcept, ResourceReference])]
+  [CardinalityAttribute(Min=1, Max=1)]
+  [DataMemberAttribute()]
+SDK assembly: Hl7.Fhir.R4 5.13.4
+  SDK validation error in observation-decimal.json: One or more errors occurred. (Json number '-1.000000000000000000E+245' cannot be parsed as a Decimal. At Observation.component[6].value.value, line 1, position 3213)
+resources compared: 619; same type in both readers: 619; different: 0; resources the SDK reported validation errors on: 1

@@ -1,0 +1,15 @@
+### f02-structural-classifier
+build: succeeded
+output:
+  1 complex types: a Quantity: Quantity
+  2 complex types: a Range: Range
+  3 complex types: a Period: Period
+  4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Complex' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  5 complex types: an empty object: JsonException: The custom type classifier for union type 'Complex' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  7 primitives: the string "14:30:00": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  8 primitives: the string "2026-11": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  9 primitives: true: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  10 primitives: 7: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  11 write a time: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+

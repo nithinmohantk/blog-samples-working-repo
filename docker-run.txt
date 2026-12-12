@@ -1,0 +1,289 @@
+ Image docker-tests Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 659B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 469B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:11.0
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 76B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 67.17kB done
+#5 DONE 0.0s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 resolve mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d 0.0s done
+#6 DONE 0.1s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 sha256:28b49600074c4899a72905469142f18a6a98abfa26c5c13cffccabbd94e1dcb3 2.59kB / 2.59kB 0.0s done
+#6 sha256:69cdc2be2a1354199fc10140f2391c9fe83253fa6f1aea6b216ac534a6843694 20.16MB / 20.16MB 0.2s
+#6 sha256:0c9f7c0ec259aeb5c5f9cb643dc57734e46730e63216df7c1e6673324864b0d0 13.63MB / 20.86MB 0.2s
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 15.73MB / 164.00MB 0.2s
+#6 sha256:9acfaf4860af6bda2dae9008707cce7e5edc6b32f51fa75708804866e5455f5c 18.87MB / 32.16MB 0.2s
+#6 sha256:69cdc2be2a1354199fc10140f2391c9fe83253fa6f1aea6b216ac534a6843694 20.16MB / 20.16MB 0.3s done
+#6 sha256:0c9f7c0ec259aeb5c5f9cb643dc57734e46730e63216df7c1e6673324864b0d0 20.86MB / 20.86MB 0.3s done
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 59.77MB / 164.00MB 0.5s
+#6 sha256:9acfaf4860af6bda2dae9008707cce7e5edc6b32f51fa75708804866e5455f5c 32.16MB / 32.16MB 0.3s
+#6 sha256:9acfaf4860af6bda2dae9008707cce7e5edc6b32f51fa75708804866e5455f5c 32.16MB / 32.16MB 0.5s done
+#6 sha256:ac35fdaab0721090c8e0b02e0ac44f1ceb59c94f47c61d9f49d529c249ce9db4 155B / 155B 0.2s done
+#6 sha256:a4f49de31f6e6e7453900b642d3c4274d06e65493dd68fad24e665a31edfb4b9 13.23MB / 13.23MB 0.2s done
+#6 sha256:26d6fc7044a64ed701ed3690113df4424ef799a45c73ae71d62d671c7e6cc527 3.61kB / 3.61kB 0.0s done
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 78.64MB / 164.00MB 0.6s
+#6 sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264 407B / 407B 0.0s done
+#6 sha256:96c83786767ec92da72ec0c345daed8a555e05ac98de7bcd30fc0f16d0dbe578 30.41MB / 38.89MB 0.2s
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 115.34MB / 164.00MB 0.8s
+#6 sha256:96c83786767ec92da72ec0c345daed8a555e05ac98de7bcd30fc0f16d0dbe578 38.89MB / 38.89MB 0.3s
+#6 sha256:439cb01a1fd36b7322e1474a82936de53cfc9b4e3995c4818cdc17fe29606a6f 21.20MB / 21.20MB 0.2s
+#6 sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 25.17MB / 42.17MB 0.2s
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 164.00MB / 164.00MB 0.9s
+#6 sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 42.17MB / 42.17MB 0.3s
+#6 sha256:439cb01a1fd36b7322e1474a82936de53cfc9b4e3995c4818cdc17fe29606a6f 21.20MB / 21.20MB 0.9s done
+#6 sha256:96c83786767ec92da72ec0c345daed8a555e05ac98de7bcd30fc0f16d0dbe578 38.89MB / 38.89MB 1.2s done
+#6 sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 164.00MB / 164.00MB 1.9s done
+#6 sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 42.17MB / 42.17MB 1.3s done
+#6 extracting sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f
+#6 extracting sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 0.7s done
+#6 DONE 2.7s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264 done
+#6 extracting sha256:439cb01a1fd36b7322e1474a82936de53cfc9b4e3995c4818cdc17fe29606a6f
+#6 extracting sha256:439cb01a1fd36b7322e1474a82936de53cfc9b4e3995c4818cdc17fe29606a6f 0.3s done
+#6 DONE 2.9s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:26d6fc7044a64ed701ed3690113df4424ef799a45c73ae71d62d671c7e6cc527 done
+#6 extracting sha256:96c83786767ec92da72ec0c345daed8a555e05ac98de7bcd30fc0f16d0dbe578
+#6 extracting sha256:96c83786767ec92da72ec0c345daed8a555e05ac98de7bcd30fc0f16d0dbe578 0.3s done
+#6 DONE 3.3s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:ac35fdaab0721090c8e0b02e0ac44f1ceb59c94f47c61d9f49d529c249ce9db4 done
+#6 extracting sha256:a4f49de31f6e6e7453900b642d3c4274d06e65493dd68fad24e665a31edfb4b9 0.1s done
+#6 DONE 3.4s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:9acfaf4860af6bda2dae9008707cce7e5edc6b32f51fa75708804866e5455f5c
+#6 extracting sha256:9acfaf4860af6bda2dae9008707cce7e5edc6b32f51fa75708804866e5455f5c 0.4s done
+#6 DONE 3.8s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683
+#6 extracting sha256:d78f60e3221da9f95dd73d28ebdab3627de74d31c489b2bdf28f7e680e1c3683 1.5s done
+#6 DONE 5.4s
+
+#6 [1/4] FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
+#6 extracting sha256:0c9f7c0ec259aeb5c5f9cb643dc57734e46730e63216df7c1e6673324864b0d0 0.0s done
+#6 extracting sha256:28b49600074c4899a72905469142f18a6a98abfa26c5c13cffccabbd94e1dcb3 0.0s done
+#6 extracting sha256:69cdc2be2a1354199fc10140f2391c9fe83253fa6f1aea6b216ac534a6843694
+#6 extracting sha256:69cdc2be2a1354199fc10140f2391c9fe83253fa6f1aea6b216ac534a6843694 0.2s done
+#6 DONE 5.6s
+
+#7 [2/4] WORKDIR /sample
+#7 DONE 4.6s
+
+#8 [3/4] COPY . .
+#8 DONE 0.0s
+
+#9 [4/4] RUN dotnet build tests/SelfTest -c Release -nologo -v q  && dotnet build tests/Corpus -c Release -nologo -v q  && dotnet build tests/Hapi -c Release -nologo -v q  && dotnet build tests/FirelyCompare -c Release -nologo -v q
+#9 2.310 
+#9 2.310 Build succeeded.
+#9 2.310     0 Warning(s)
+#9 2.310     0 Error(s)
+#9 2.310 
+#9 2.310 Time Elapsed 00:00:01.91
+#9 3.019 
+#9 3.019 Build succeeded.
+#9 3.019     0 Warning(s)
+#9 3.019     0 Error(s)
+#9 3.019 
+#9 3.019 Time Elapsed 00:00:00.49
+#9 3.579 
+#9 3.579 Build succeeded.
+#9 3.579     0 Warning(s)
+#9 3.579     0 Error(s)
+#9 3.579 
+#9 3.579 Time Elapsed 00:00:00.37
+#9 4.782 
+#9 4.782 Build succeeded.
+#9 4.782     0 Warning(s)
+#9 4.782     0 Error(s)
+#9 4.782 
+#9 4.782 Time Elapsed 00:00:01.00
+#9 DONE 4.8s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 1.5s done
+#10 exporting manifest sha256:24c69c176ca0681b15de32f85e433f0befbd6c98fe4a86ae7665a64003c6f7c1 done
+#10 exporting config sha256:2e61c07993a3b17f7251501c57f256237c7d4d1e3f2f10b73cf4406b22900c43 done
+#10 exporting attestation manifest sha256:9b7d2850ff46cc4527bfd7387897f8573b8d509827b7c6affdc791fb96f0a2d1 done
+#10 exporting manifest list sha256:d456ebcf3b9aad8da18fc3da2cc6025e09e21aa6aa2e59a225e8d8d90e662b28 done
+#10 naming to docker.io/library/docker-tests:latest done
+#10 unpacking to docker.io/library/docker-tests:latest
+#10 unpacking to docker.io/library/docker-tests:latest 0.2s done
+#10 DONE 1.7s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image docker-tests Built 
+ Network docker_default Creating 
+ Network docker_default Created 
+ Container docker-fhir-1 Creating 
+ Container docker-fhir-1 Created 
+ Container docker-tests-1 Creating 
+ Container docker-tests-1 Created 
+Attaching to tests-1
+ Container docker-fhir-1 Starting 
+ Container docker-fhir-1 Started 
+ Container docker-tests-1 Starting 
+ Container docker-tests-1 Started 
+tests-1  | == Checks: .NET SDK 11.0.101 in a container. Docker client 29.4.2, engine 29.4.2, linux/amd64
+tests-1  | 
+tests-1  | -- self-test (no network)
+tests-1  | self-test: 66 passed, 0 failed
+tests-1  | 
+tests-1  | -- official FHIR R4 examples, every Observation and MedicationRequest
+tests-1  | example set: 20,314,270 bytes
+tests-1  | files read: 2912 (0 not parseable as JSON)
+tests-1  | Observation resources: 573; MedicationRequest resources: 46
+tests-1  | round trip identical: 619; number text changed only: 0; different: 0; could not be read: 0
+tests-1  | Observation.value[x] by type: (none) 42, boolean 1, CodeableConcept 39, dateTime 1, Quantity 484, string 6
+tests-1  | Observation.component.value[x] by type: (none) 3, CodeableConcept 41, Quantity 12, SampledData 3
+tests-1  | MedicationRequest.medication[x] by type: CodeableConcept 16, Reference 30
+tests-1  | primitive extensions on the choice (_value..., _medication...): 0; of those with no value beside them: 0
+tests-1  | JSON numbers in these resources: 1665; outside System.Decimal: 1; changed by a System.Decimal round trip: 2
+tests-1  |   1E-22 (would be written as 0.0000000000000000000001)
+tests-1  |   1.000000000000000000E-245 (would be written as 0.0000000000000000000000000000)
+tests-1  |   -1.000000000000000000E+245 (outside System.Decimal)
+tests-1  | 
+tests-1  | -- the same resources read by the Firely .NET SDK
+tests-1  | SDK assembly: Hl7.Fhir.R4 5.13.4
+tests-1  | resources compared: 619; same type in both readers: 619; different: 0; resources the SDK reported validation errors on: 1
+tests-1  | 
+tests-1  | == Round trip through a FHIR server in a second container
+tests-1  | 
+tests-1  | server: HAPI FHIR Server 8.0.0, FHIR 4.0.1
+tests-1  | ok   valueQuantity: created (201), read back as Quantity, element identical
+tests-1  | ok   valueCodeableConcept: created (201), read back as CodeableConcept, element identical
+tests-1  | ok   valueString: created (201), read back as string, element identical
+tests-1  | ok   valueBoolean: created (201), read back as boolean, element identical
+tests-1  | ok   valueInteger: created (201), read back as integer, element identical
+tests-1  | ok   valueRange: created (201), read back as Range, element identical
+tests-1  | ok   valueRatio: created (201), read back as Ratio, element identical
+tests-1  | ok   valueSampledData: created (201), read back as SampledData, element identical
+tests-1  | ok   valueTime: created (201), read back as time, element identical
+tests-1  | ok   valueDateTime: created (201), read back as dateTime, element identical
+tests-1  | ok   valuePeriod: created (201), read back as Period, element identical
+tests-1  | ok   medicationCodeableConcept: created (201), read back as CodeableConcept
+tests-1  | ok   medicationReference: created (201), read back as Reference
+tests-1  | info two value[x] properties: server answered 201; stored value[x]: valueString
+tests-1  | info two value[x] properties: $validate answered 200 with 1 error(s): Unrecognized property 'valueQuantity'
+tests-1  | info valueAttachment, a type R4 does not allow here: server answered 201; stored value[x]: (none)
+tests-1  | info valueAttachment, a type R4 does not allow here: $validate answered 200 with 1 error(s): Unrecognized property 'va
+tests-1  | info valueInteger holding a string: server answered 201; stored value[x]: valueInteger
+tests-1  | info valueInteger holding a string: $validate answered 200 with 1 error(s): Error parsing JSON: the primitive value mu
+tests-1  | server round trip: 13 passed, 0 failed
+tests-1  | 
+tests-1  | == Experiments: what the compiler and System.Text.Json do without the mapping
+tests-1  | 
+tests-1  | f01-serializer-defaults: build: succeeded
+tests-1  |   1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit"
+tests-1  |   3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.Observa
+tests-1  |   4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+tests-1  | 
+tests-1  | f02-structural-classifier: build: succeeded
+tests-1  |   1 complex types: a Quantity: Quantity
+tests-1  |   4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Comple
+tests-1  |   6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify un
+tests-1  | 
+tests-1  | f03-new-release-adds-types: build: FAILED
+tests-1  |   error CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). Fo
+tests-1  | 
+tests-1  | 
+tests-1  | f04-source-generation: build: succeeded
+tests-1  |   6 warnings SYSLIB1227 (union cases share a JSON value type)
+tests-1  |   2 write a boolean: {"resourceType":"Observation","status":"final","valueBoolean":false}
+tests-1  |   6 two value[x]: JsonException: Observation has more than one value[x]: valueInteger and valueString.
+[Ktests-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container docker-tests-1 Stopping 
+ Container docker-tests-1 Stopped 
+ Container docker-fhir-1 Stopping 
+ Container docker-fhir-1 Stopped 
+== Checks: .NET SDK 11.0.101 in a container. Docker client 29.4.2, engine 29.4.2, linux/amd64
+
+-- self-test (no network)
+self-test: 66 passed, 0 failed
+
+-- official FHIR R4 examples, every Observation and MedicationRequest
+example set: 20,314,270 bytes
+files read: 2912 (0 not parseable as JSON)
+Observation resources: 573; MedicationRequest resources: 46
+round trip identical: 619; number text changed only: 0; different: 0; could not be read: 0
+Observation.value[x] by type: (none) 42, boolean 1, CodeableConcept 39, dateTime 1, Quantity 484, string 6
+Observation.component.value[x] by type: (none) 3, CodeableConcept 41, Quantity 12, SampledData 3
+MedicationRequest.medication[x] by type: CodeableConcept 16, Reference 30
+primitive extensions on the choice (_value..., _medication...): 0; of those with no value beside them: 0
+JSON numbers in these resources: 1665; outside System.Decimal: 1; changed by a System.Decimal round trip: 2
+  1E-22 (would be written as 0.0000000000000000000001)
+  1.000000000000000000E-245 (would be written as 0.0000000000000000000000000000)
+  -1.000000000000000000E+245 (outside System.Decimal)
+
+-- the same resources read by the Firely .NET SDK
+SDK assembly: Hl7.Fhir.R4 5.13.4
+resources compared: 619; same type in both readers: 619; different: 0; resources the SDK reported validation errors on: 1
+
+== Round trip through a FHIR server in a second container
+
+server: HAPI FHIR Server 8.0.0, FHIR 4.0.1
+ok   valueQuantity: created (201), read back as Quantity, element identical
+ok   valueCodeableConcept: created (201), read back as CodeableConcept, element identical
+ok   valueString: created (201), read back as string, element identical
+ok   valueBoolean: created (201), read back as boolean, element identical
+ok   valueInteger: created (201), read back as integer, element identical
+ok   valueRange: created (201), read back as Range, element identical
+ok   valueRatio: created (201), read back as Ratio, element identical
+ok   valueSampledData: created (201), read back as SampledData, element identical
+ok   valueTime: created (201), read back as time, element identical
+ok   valueDateTime: created (201), read back as dateTime, element identical
+ok   valuePeriod: created (201), read back as Period, element identical
+ok   medicationCodeableConcept: created (201), read back as CodeableConcept
+ok   medicationReference: created (201), read back as Reference
+info two value[x] properties: server answered 201; stored value[x]: valueString
+info two value[x] properties: $validate answered 200 with 1 error(s): Unrecognized property 'valueQuantity'
+info valueAttachment, a type R4 does not allow here: server answered 201; stored value[x]: (none)
+info valueAttachment, a type R4 does not allow here: $validate answered 200 with 1 error(s): Unrecognized property 'va
+info valueInteger holding a string: server answered 201; stored value[x]: valueInteger
+info valueInteger holding a string: $validate answered 200 with 1 error(s): Error parsing JSON: the primitive value mu
+server round trip: 13 passed, 0 failed
+
+== Experiments: what the compiler and System.Text.Json do without the mapping
+
+f01-serializer-defaults: build: succeeded
+  1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit"
+  3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.Observa
+  4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+
+f02-structural-classifier: build: succeeded
+  1 complex types: a Quantity: Quantity
+  4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Comple
+  6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify un
+
+f03-new-release-adds-types: build: FAILED
+  error CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). Fo
+
+
+f04-source-generation: build: succeeded
+  6 warnings SYSLIB1227 (union cases share a JSON value type)
+  2 write a boolean: {"resourceType":"Observation","status":"final","valueBoolean":false}
+  6 two value[x]: JsonException: Observation has more than one value[x]: valueInteger and valueString.
+Finished with exit code 0. Results are in /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/fhir-choice-types-csharp15-unions/out-local

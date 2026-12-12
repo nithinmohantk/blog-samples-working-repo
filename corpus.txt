@@ -1,0 +1,13 @@
+example set: 20,314,270 bytes
+files read: 2912 (0 not parseable as JSON)
+Observation resources: 573; MedicationRequest resources: 46
+round trip identical: 619; number text changed only: 0; different: 0; could not be read: 0
+Observation.value[x] by type: (none) 42, boolean 1, CodeableConcept 39, dateTime 1, Quantity 484, string 6
+Observation.component.value[x] by type: (none) 3, CodeableConcept 41, Quantity 12, SampledData 3
+MedicationRequest.medication[x] by type: CodeableConcept 16, Reference 30
+primitive extensions on the choice (_value..., _medication...): 0; of those with no value beside them: 0
+JSON numbers in these resources: 1665; outside System.Decimal: 1; changed by a System.Decimal round trip: 2
+  1E-22 (would be written as 0.0000000000000000000001)
+  1.000000000000000000E-245 (would be written as 0.0000000000000000000000000000)
+  -1.000000000000000000E+245 (outside System.Decimal)
+MedicationRequest resources with no medication[x]: 0

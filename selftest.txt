@@ -1,0 +1,82 @@
+ok   valueQuantity: written under that name and no other
+ok   valueQuantity: read back as the same case
+ok   valueQuantity: written again identically
+ok   valueCodeableConcept: written under that name and no other
+ok   valueCodeableConcept: read back as the same case
+ok   valueCodeableConcept: written again identically
+ok   valueString: written under that name and no other
+ok   valueString: read back as the same case
+ok   valueString: written again identically
+ok   valueBoolean: written under that name and no other
+ok   valueBoolean: read back as the same case
+ok   valueBoolean: written again identically
+ok   valueInteger: written under that name and no other
+ok   valueInteger: read back as the same case
+ok   valueInteger: written again identically
+ok   valueRange: written under that name and no other
+ok   valueRange: read back as the same case
+ok   valueRange: written again identically
+ok   valueRatio: written under that name and no other
+ok   valueRatio: read back as the same case
+ok   valueRatio: written again identically
+ok   valueSampledData: written under that name and no other
+ok   valueSampledData: read back as the same case
+ok   valueSampledData: written again identically
+ok   valueTime: written under that name and no other
+ok   valueTime: read back as the same case
+ok   valueTime: written again identically
+ok   valueDateTime: written under that name and no other
+ok   valueDateTime: read back as the same case
+ok   valueDateTime: written again identically
+ok   valuePeriod: written under that name and no other
+ok   valuePeriod: read back as the same case
+ok   valuePeriod: written again identically
+ok   the union has eleven cases and all eleven were exercised
+ok   no value: no value[x] property is written
+ok   a default union (holds nothing) is written as no value
+ok   no value in the JSON: the property is null
+ok   valueBoolean false is written
+ok   valueInteger 0 is written
+ok   valueString "" is written and read back as a string case
+ok   two value[x] properties: rejected
+info two value[x], message: JsonException: Observation has more than one value[x]: valueString and valueQuantity.
+ok   the same value[x] twice: rejected
+ok   valueAttachment (not in the R4 union): the union stays empty
+ok   valueAttachment: kept and written back unchanged
+ok   valueInteger holding a string: rejected
+ok   valueInteger holding 7.5: rejected
+ok   valueQuantity holding a string: rejected
+info valueString null: read as no value
+info valuequantity (wrong capital): not read as a value; kept as unknown property: True
+ok   decimal 1.00 is written back as written
+info a plain System.Decimal property writes 1.00 back as: {"value":1.00}
+ok   decimal 0.010 is written back as written
+info a plain System.Decimal property writes 0.010 back as: {"value":0.010}
+ok   decimal 7 is written back as written
+info a plain System.Decimal property writes 7 back as: {"value":7}
+ok   decimal 1.0E+2 is written back as written
+info a plain System.Decimal property writes 1.0E+2 back as: {"value":100}
+ok   decimal 1e2 is written back as written
+info a plain System.Decimal property writes 1e2 back as: {"value":100}
+ok   decimal -0.0 is written back as written
+info a plain System.Decimal property writes -0.0 back as: {"value":0.0}
+ok   decimal 123456789012345678.123456789 is written back as written
+info a plain System.Decimal property writes 123456789012345678.123456789 back as: {"value":123456789012345678.123456789}
+ok   decimal 1E-30 is written back as written
+info a plain System.Decimal property writes 1E-30 back as: {"value":0.0000000000000000000000000000}
+ok   decimal 1E+30 is written back as written
+info a plain System.Decimal property writes 1E+30 back as: JsonException: The JSON value could not be converted to System.Nullable`1[System.Decimal]. Path: $.value | LineNumber: 0 | BytePositionInLine: 14.
+ok   a decimal with a leading plus sign is rejected
+ok   arithmetic view: 72.50 reads as the decimal 72.50
+ok   _valueString beside valueString: both survive
+info _valueString with no valueString (a value that is only an extension): union empty: True; written back unchanged: True
+info valueQuantity with _valueString (two types, one of them only an extension): accepted; the reader does not see the conflict
+ok   component.value[x]: each component holds its own case
+ok   component.value[x]: written back unchanged
+ok   medicationCodeableConcept: written and read back
+ok   medicationReference: written and read back
+ok   both medication[x]: rejected
+ok   the two names read the same in a switch
+ok   unmodelled elements and an extension inside the value: unchanged
+
+self-test: 66 passed, 0 failed

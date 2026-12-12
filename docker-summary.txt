@@ -1,0 +1,67 @@
+== Checks: .NET SDK 11.0.101 in a container. Docker client 29.4.2, engine 29.4.2, linux/amd64
+
+-- self-test (no network)
+self-test: 66 passed, 0 failed
+
+-- official FHIR R4 examples, every Observation and MedicationRequest
+example set: 20,314,270 bytes
+files read: 2912 (0 not parseable as JSON)
+Observation resources: 573; MedicationRequest resources: 46
+round trip identical: 619; number text changed only: 0; different: 0; could not be read: 0
+Observation.value[x] by type: (none) 42, boolean 1, CodeableConcept 39, dateTime 1, Quantity 484, string 6
+Observation.component.value[x] by type: (none) 3, CodeableConcept 41, Quantity 12, SampledData 3
+MedicationRequest.medication[x] by type: CodeableConcept 16, Reference 30
+primitive extensions on the choice (_value..., _medication...): 0; of those with no value beside them: 0
+JSON numbers in these resources: 1665; outside System.Decimal: 1; changed by a System.Decimal round trip: 2
+  1E-22 (would be written as 0.0000000000000000000001)
+  1.000000000000000000E-245 (would be written as 0.0000000000000000000000000000)
+  -1.000000000000000000E+245 (outside System.Decimal)
+
+-- the same resources read by the Firely .NET SDK
+SDK assembly: Hl7.Fhir.R4 5.13.4
+resources compared: 619; same type in both readers: 619; different: 0; resources the SDK reported validation errors on: 1
+
+== Round trip through a FHIR server in a second container
+
+server: HAPI FHIR Server 8.0.0, FHIR 4.0.1
+ok   valueQuantity: created (201), read back as Quantity, element identical
+ok   valueCodeableConcept: created (201), read back as CodeableConcept, element identical
+ok   valueString: created (201), read back as string, element identical
+ok   valueBoolean: created (201), read back as boolean, element identical
+ok   valueInteger: created (201), read back as integer, element identical
+ok   valueRange: created (201), read back as Range, element identical
+ok   valueRatio: created (201), read back as Ratio, element identical
+ok   valueSampledData: created (201), read back as SampledData, element identical
+ok   valueTime: created (201), read back as time, element identical
+ok   valueDateTime: created (201), read back as dateTime, element identical
+ok   valuePeriod: created (201), read back as Period, element identical
+ok   medicationCodeableConcept: created (201), read back as CodeableConcept
+ok   medicationReference: created (201), read back as Reference
+info two value[x] properties: server answered 201; stored value[x]: valueString
+info two value[x] properties: $validate answered 200 with 1 error(s): Unrecognized property 'valueQuantity'
+info valueAttachment, a type R4 does not allow here: server answered 201; stored value[x]: (none)
+info valueAttachment, a type R4 does not allow here: $validate answered 200 with 1 error(s): Unrecognized property 'va
+info valueInteger holding a string: server answered 201; stored value[x]: valueInteger
+info valueInteger holding a string: $validate answered 200 with 1 error(s): Error parsing JSON: the primitive value mu
+server round trip: 13 passed, 0 failed
+
+== Experiments: what the compiler and System.Text.Json do without the mapping
+
+f01-serializer-defaults: build: succeeded
+  1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit"
+  3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.Observa
+  4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+
+f02-structural-classifier: build: succeeded
+  1 complex types: a Quantity: Quantity
+  4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Comple
+  6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify un
+
+f03-new-release-adds-types: build: FAILED
+  error CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). Fo
+
+
+f04-source-generation: build: succeeded
+  6 warnings SYSLIB1227 (union cases share a JSON value type)
+  2 write a boolean: {"resourceType":"Observation","status":"final","valueBoolean":false}
+  6 two value[x]: JsonException: Observation has more than one value[x]: valueInteger and valueString.

@@ -1,0 +1,44 @@
+### f01-serializer-defaults
+build: succeeded
+output:
+  1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit":"beats/minute"}}
+  2 write one holding a string: {"resourceType":"Observation","status":"final","value":"positive"}
+  3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.ObservationValue' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $.value | LineNumber: 0 | BytePositionInLine: 56.
+  4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+  5 read a string under the plain name: JsonException: JSON value type 'String' is ambiguous for union type 'Fhir.Choice.ObservationValue' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $.value | LineNumber: 0 | BytePositionInLine: 48.
+
+### f02-structural-classifier
+build: succeeded
+output:
+  1 complex types: a Quantity: Quantity
+  2 complex types: a Range: Range
+  3 complex types: a Period: Period
+  4 complex types: a Quantity with only an extension: JsonException: The custom type classifier for union type 'Complex' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  5 complex types: an empty object: JsonException: The custom type classifier for union type 'Complex' returned null for JSON token type 'StartObject'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+  6 primitives: the string "positive": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  7 primitives: the string "14:30:00": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  8 primitives: the string "2026-11": NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  9 primitives: true: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  10 primitives: 7: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+  11 write a time: NotSupportedException: The JsonUnionTypeStructuralClassifier cannot classify union type 'Primitive' because the case types 'System.String' and 'Fhir.Choice.FhirTime' can both deserialize JSON values of type 'String'. At most one case without object property metadata per JSON value type is supported.
+
+### f03-new-release-adds-types
+build: FAILED
+  error CS8509: The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Attachment' is not covered. 
+
+### f04-source-generation
+build: succeeded
+  warning SYSLIB1227: Union type 'Medication': case types 'CodeableConcept', 'Reference' all serialize as JSON value type 'Object'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+  warning SYSLIB1227: Union type 'ObservationValue': case types 'FhirTime', 'FhirDateTime' all serialize as JSON value type 'Array'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+  warning SYSLIB1227: Union type 'ObservationValue': case types 'Quantity', 'CodeableConcept', 'Range', 'Ratio', 'SampledData', 'FhirTime', 'FhirDateTime', 'Period' all serialize as JSON value type 'Object'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+  warning SYSLIB1227: Union type 'ObservationValue': case types 'bool', 'FhirTime', 'FhirDateTime' all serialize as JSON value type 'Boolean'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+  warning SYSLIB1227: Union type 'ObservationValue': case types 'int', 'FhirTime', 'FhirDateTime' all serialize as JSON value type 'Number'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+  warning SYSLIB1227: Union type 'ObservationValue': case types 'string', 'FhirTime', 'FhirDateTime' all serialize as JSON value type 'String'. Set JsonUnionAttribute.TypeClassifier to provide a custom classifier that can disambiguate. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1227) 
+output:
+  1 write a Quantity: {"resourceType":"Observation","status":"final","valueQuantity":{"value":72,"unit":"beats/minute"}}
+  2 write a boolean: {"resourceType":"Observation","status":"final","valueBoolean":false}
+  3 write a time: {"resourceType":"Observation","status":"final","valueTime":"14:30:00"}
+  4 read a Quantity: Quantity
+  5 read an integer: Int32
+  6 two value[x]: JsonException: Observation has more than one value[x]: valueInteger and valueString.
+

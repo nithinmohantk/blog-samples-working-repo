@@ -1,0 +1,9 @@
+### f01-serializer-defaults
+build: succeeded
+output:
+  1 write an Observation holding a Quantity: {"resourceType":"Observation","status":"final","value":{"value":72,"unit":"beats/minute"}}
+  2 write one holding a string: {"resourceType":"Observation","status":"final","value":"positive"}
+  3 read its own output back: JsonException: JSON value type 'Object' is ambiguous for union type 'Fhir.Choice.ObservationValue' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $.value | LineNumber: 0 | BytePositionInLine: 56.
+  4 read FHIR JSON (valueQuantity): union holds: nothing; valueQuantity kept as an unknown property: True
+  5 read a string under the plain name: JsonException: JSON value type 'String' is ambiguous for union type 'Fhir.Choice.ObservationValue' because multiple case types can use this value type. Specify a custom type classifier to support deserialization. Path: $.value | LineNumber: 0 | BytePositionInLine: 48.
+
