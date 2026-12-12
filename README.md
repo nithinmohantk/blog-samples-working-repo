@@ -108,6 +108,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `aurora-mysql-cluster-groups-tested` | [Aurora MySQL Database Cluster Groups, Tested: Routing Endpoint, Session Rules and an Online Data Move](https://www.dataa.dev/2026/12/08/aurora-mysql-database-cluster-groups-tested-routing-endpoint-online-data-move/) | Python, SQL |
 | `csharp15-closed-vs-unions` | [C# 15 Closed Hierarchies Against Union Types: One Domain Model in Two Shapes](https://www.dataa.dev/2026/12/09/csharp-15-closed-hierarchies-against-union-types-one-domain-model/) | C#, Python |
 | `dotnet11-runtime-async-api` | [Runtime Async in a .NET 11 API: Stack Traces, Binary Size and Allocations, Measured](https://www.dataa.dev/2026/12/10/runtime-async-dotnet-11-api-stack-traces-binary-size-allocations-measured/) | C# |
+| `fhir-choice-types-csharp15-unions` | [FHIR Choice Types as C# 15 Unions: value[x] Mapped to JSON and Tested Against the Official Examples](https://www.dataa.dev/2026/12/12/fhir-choice-types-csharp-15-unions-value-x-json-official-examples/) | C#, Docker |
 
 ## Verification status
 
