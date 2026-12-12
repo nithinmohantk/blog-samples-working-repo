@@ -1,0 +1,15 @@
+# docker compose -f docker/compose.yaml up --build --abort-on-container-exit --exit-code-from tests
+services:
+  fhir:
+    image: hapiproject/hapi:v8.0.0
+
+  tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      - fhir
+    environment:
+      FHIR_BASE: http://fhir:8080/fhir
+    volumes:
+      - ../out-local:/out
