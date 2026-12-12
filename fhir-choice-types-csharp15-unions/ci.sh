@@ -12,5 +12,6 @@ docker rm -f fhir > /dev/null
 # The same run the way a reader would do it on a laptop: everything in containers.
 ./run-local.sh > "$out/docker-run.txt" 2>&1 || status=1
 cp out-local/summary.txt "$out/docker-summary.txt" 2>/dev/null
+cp out-local/summary-*.txt "$out/" 2>/dev/null
 cp out-local/docker-host.txt "$out/docker-host.txt" 2>/dev/null
 exit $status

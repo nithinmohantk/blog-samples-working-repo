@@ -2,6 +2,7 @@
 services:
   fhir:
     image: hapiproject/hapi:v8.0.0
+    attach: false   # keep the server's log out of the terminal; docker compose logs fhir shows it
 
   tests:
     build:
