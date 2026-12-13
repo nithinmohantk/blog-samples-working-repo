@@ -217,6 +217,17 @@ windows-plan)
     log "stack $os: $(az rest --method post --uri "$(az webapp show -g "$RG" -n "$(app $os)" --query id -o tsv)/config/metadata/list?api-version=2023-12-01" --query "properties.CURRENT_STACK" -o tsv 2>/dev/null)"
   done
   ;;
+package)
+  # Deploys by pointing both apps at the same public zip (WEBSITE_RUN_FROM_PACKAGE). Needs only the management API.
+  names; PKG="$2"
+  log "== run from package $(stamp) UTC"
+  for os in ${3:-linux windows}; do
+    t=$(now_ms); az webapp config appsettings set -g "$RG" -n "$(app $os)" --settings WEBSITE_RUN_FROM_PACKAGE="$PKG" -o none 2>"$STATE/err.txt" || { grep -vE "^\s*$" "$STATE/err.txt" | mask | cut -c1-230 | head -8; }
+    t1=$(now_ms); code=000
+    for i in $(seq 1 150); do code=$(curl -s -o "$STATE/first.json" -w '%{http_code}' --max-time 20 "$(url $os)/diag/start"); [ "$code" = 200 ] && grep -q processStartUtc "$STATE/first.json" && break; sleep 2; done
+    log "setting applied on $os in $(( (t1-t)/1000 )) s; the API answered $(( ($(now_ms)-t1)/1000 )) s later (status $code)"
+  done
+  ;;
 deploy)
   names; PKG="$2"; curl -sfL "$PKG" -o "$STATE/app.zip" || { echo "package download failed"; exit 1; }
   log "== deploy $(stamp) UTC, package $(sha256sum "$STATE/app.zip" | cut -c1-12)"
