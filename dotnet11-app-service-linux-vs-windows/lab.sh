@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Lab for "one package on App Service Linux and Windows". Runs in Azure Cloud Shell (bash).
-#   ./lab.sh create <package url>   resource group, two B1 plans, two apps, deploy the same zip to both
+#   ./lab.sh create <package url>   resource group, two B1 plans, two apps, then "package" for both
+#   ./lab.sh package <package url>  point both apps at the same public zip (WEBSITE_RUN_FROM_PACKAGE)
+#   ./lab.sh deploy <package url>   zip deploy instead (did not work from Cloud Shell: no token for the deployment endpoint)
 #   ./lab.sh probes                 what each app reports about its host, and the differences
 #   ./lab.sh edge                   requests that a front end may treat differently
 #   ./lab.sh cold [rounds]          restart each app and time the first answer
@@ -40,13 +42,7 @@ create)
   log "app linux: $(( ($(now_ms)-t)/1000 )) s"
   t=$(now_ms); az webapp create -g "$RG" -p plan-windows -n "$WIN" --runtime "${WINDOWS_RUNTIME:-dotnet:11}" --https-only true -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt"
   log "app windows: $(( ($(now_ms)-t)/1000 )) s"
-  for os in linux windows; do
-    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || { grep -vE "^\s*$" "$STATE/err.txt" | mask | cut -c1-230 | head -14; }
-    log "deploy $os: $(( ($(now_ms)-t)/1000 )) s"
-    t=$(now_ms); code=000
-    for i in $(seq 1 120); do code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$(url $os)/"); [ "$code" = 200 ] && break; sleep 2; done
-    log "first 200 from $os after deploy returned: $(( ($(now_ms)-t)/1000 )) s (last status $code)"
-  done
+  bash "$0" package "$PKG"
   for os in linux windows; do
     log "config $os: $(az webapp config show -g "$RG" -n "$(app $os)" --query "{stack:linuxFxVersion, net:netFrameworkVersion, alwaysOn:alwaysOn, http20:http20Enabled, bitness64:use32BitWorkerProcess, minTls:minTlsVersion, ftps:ftpsState, pipeline:managedPipelineMode}" -o json | tr -d '\n ' )"
     log "metadata $os: $(az webapp config show -g "$RG" -n "$(app $os)" --query "windowsFxVersion" -o tsv) $(az rest --method post --uri "$(az webapp show -g "$RG" -n "$(app $os)" --query id -o tsv)/config/metadata/list?api-version=2023-12-01" --query "properties.CURRENT_STACK" -o tsv 2>/dev/null)"
@@ -244,5 +240,5 @@ teardown)
   az group delete -n "$RG" --yes -o none
   log "resource group exists: $(az group exists -n "$RG"); web apps named aslw-*: $(az webapp list --query "length([?starts_with(name,'aslw-')])" -o tsv); plans named plan-linux or plan-windows: $(az appservice plan list --query "length([?name=='plan-linux' || name=='plan-windows'])" -o tsv)"
   ;;
-*) sed -n 2,10p "$0" ;;
+*) sed -n 2,12p "$0" ;;
 esac
