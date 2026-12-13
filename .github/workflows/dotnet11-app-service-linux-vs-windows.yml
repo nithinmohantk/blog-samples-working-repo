@@ -1,4 +1,4 @@
-name: .NET 11 on App Service: Linux and Windows
+name: ".NET 11 on App Service, Linux and Windows"
 
 on:
   push:
