@@ -34,13 +34,14 @@ create)
   log "== create $(stamp) UTC, region $LOC, package $(sha256sum "$STATE/app.zip" | cut -c1-12), $(stat -c %s "$STATE/app.zip") bytes"
   az group create -n "$RG" -l "$LOC" -o none
   t=$(now_ms); az appservice plan create -g "$RG" -n plan-linux --is-linux --sku B1 -o none; log "plan linux (B1): $(( ($(now_ms)-t)/1000 )) s"
-  t=$(now_ms); az appservice plan create -g "$RG" -n plan-windows --sku B1 -o none; log "plan windows (B1): $(( ($(now_ms)-t)/1000 )) s"
+  # Azure CLI 2.91 creates a Linux plan unless told otherwise: Windows has to be asked for.
+  t=$(now_ms); az appservice plan create -g "$RG" -n plan-windows --sku B1 --is-linux false -o none; log "plan windows (B1): $(( ($(now_ms)-t)/1000 )) s"
   t=$(now_ms); az webapp create -g "$RG" -p plan-linux -n "$LIN" --runtime "${LINUX_RUNTIME:-DOTNETCORE:11.0}" --https-only true -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt"
   log "app linux: $(( ($(now_ms)-t)/1000 )) s"
   t=$(now_ms); az webapp create -g "$RG" -p plan-windows -n "$WIN" --runtime "${WINDOWS_RUNTIME:-dotnet:11}" --https-only true -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt"
   log "app windows: $(( ($(now_ms)-t)/1000 )) s"
   for os in linux windows; do
-    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt" | tail -3
+    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || { grep -vE "^\s*$" "$STATE/err.txt" | mask | cut -c1-230 | head -14; }
     log "deploy $os: $(( ($(now_ms)-t)/1000 )) s"
     t=$(now_ms); code=000
     for i in $(seq 1 120); do code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$(url $os)/"); [ "$code" = 200 ] && break; sleep 2; done
@@ -202,11 +203,25 @@ status)
   log "group exists: $(az group exists -n "$RG"); plans: $(az appservice plan list -g "$RG" --query "[].{n:name,sku:sku.name,kind:kind,state:status}" -o json 2>/dev/null | tr -d '\n ')"
   names; for os in linux windows; do log "$os app: state $(az webapp show -g "$RG" -n "$(app $os)" --query state -o tsv 2>/dev/null), GET / $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$(url $os)/")"; done
   ;;
+windows-plan)
+  # Replaces a plan-windows that was created as Linux by the CLI default with a Windows one.
+  names
+  log "== recreate the Windows plan $(stamp) UTC; before: $(az appservice plan show -g "$RG" -n plan-windows --query "{kind:kind,reserved:reserved}" -o json | tr -d '\n ')"
+  az webapp delete -g "$RG" -n "$WIN" -o none; az appservice plan delete -g "$RG" -n plan-windows --yes -o none
+  t=$(now_ms); az appservice plan create -g "$RG" -n plan-windows --sku B1 --is-linux false -o none 2>/dev/null; log "plan windows (B1, --is-linux false): $(( ($(now_ms)-t)/1000 )) s"
+  t=$(now_ms); az webapp create -g "$RG" -p plan-windows -n "$WIN" --runtime "${WINDOWS_RUNTIME:-dotnet:11}" --https-only true -o none 2>"$STATE/err.txt" || { grep -vE "^\s*$" "$STATE/err.txt" | mask | cut -c1-230 | head -14; }
+  log "app windows: $(( ($(now_ms)-t)/1000 )) s"
+  for os in linux windows; do
+    log "plan $os: $(az appservice plan show -g "$RG" -n plan-$os --query "{kind:kind,reserved:reserved,sku:sku.name,workers:sku.capacity}" -o json | tr -d '\n ')"
+    log "config $os: $(az webapp config show -g "$RG" -n "$(app $os)" --query "{linuxFx:linuxFxVersion, windowsFx:windowsFxVersion, net:netFrameworkVersion, alwaysOn:alwaysOn, http20:http20Enabled, use32Bit:use32BitWorkerProcess, minTls:minTlsVersion, ftps:ftpsState}" -o json | tr -d '\n ')"
+    log "stack $os: $(az rest --method post --uri "$(az webapp show -g "$RG" -n "$(app $os)" --query id -o tsv)/config/metadata/list?api-version=2023-12-01" --query "properties.CURRENT_STACK" -o tsv 2>/dev/null)"
+  done
+  ;;
 deploy)
   names; PKG="$2"; curl -sfL "$PKG" -o "$STATE/app.zip" || { echo "package download failed"; exit 1; }
   log "== deploy $(stamp) UTC, package $(sha256sum "$STATE/app.zip" | cut -c1-12)"
   for os in ${3:-linux windows}; do
-    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt" | tail -3
+    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || { grep -vE "^\s*$" "$STATE/err.txt" | mask | cut -c1-230 | head -14; }
     log "deploy $os: $(( ($(now_ms)-t)/1000 )) s"
     t=$(now_ms); code=000
     for i in $(seq 1 120); do code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$(url $os)/"); [ "$code" = 200 ] && break; sleep 2; done
