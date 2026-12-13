@@ -80,17 +80,22 @@ public static class ShutdownRecord
 
     public static void Attach(IHostApplicationLifetime lifetime)
     {
-        try { _previous = File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : "(no record)"; }
+        // Read the previous process's record, then clear it, so a record is never reported twice.
+        try
+        {
+            _previous = File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : "(no record)";
+            File.WriteAllText(FilePath, "(started, no stop signal recorded)");
+        }
         catch (Exception ex) { _previous = ex.GetType().Name; }
 
         long stoppingAt = 0;
         lifetime.ApplicationStopping.Register(() =>
         {
             stoppingAt = Stopwatch.GetTimestamp();
-            TryWrite($"pid {Environment.ProcessId}: stopping signalled, not yet stopped");
+            TryWrite("stopping signalled, not yet stopped");
         });
         lifetime.ApplicationStopped.Register(() =>
-            TryWrite($"pid {Environment.ProcessId}: stopped {(int)Stopwatch.GetElapsedTime(stoppingAt).TotalMilliseconds} ms after the stop signal"));
+            TryWrite($"stopped {(int)Stopwatch.GetElapsedTime(stoppingAt).TotalMilliseconds} ms after the stop signal"));
     }
 
     public static string ReadPrevious() => _previous ?? "(not read)";

@@ -74,10 +74,13 @@ public static partial class Probes
         {
             string home = Environment.GetEnvironmentVariable("HOME") ?? throw new InvalidOperationException("HOME is not set");
             string marker = Path.Combine(home, "probe-marker.txt");
+            // The process id is no use as an identity here: in a container it is the same after every restart.
+            using Process self = Process.GetCurrentProcess();
+            string identity = self.StartTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
             string previous = File.Exists(marker) ? File.ReadAllText(marker) : "";
-            File.WriteAllText(marker, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+            File.WriteAllText(marker, identity);
             return previous.Length == 0 ? "no marker from an earlier process"
-                : previous == Environment.ProcessId.ToString(CultureInfo.InvariantCulture) ? "marker written by this process"
+                : previous == identity ? "marker written by this process"
                 : "yes: marker from an earlier process found";
         });
 
