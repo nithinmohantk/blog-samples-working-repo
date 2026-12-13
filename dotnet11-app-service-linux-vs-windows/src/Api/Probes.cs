@@ -84,6 +84,17 @@ public static partial class Probes
         // Time and culture
         Add("T1", "Find time zone by Windows id 'GMT Standard Time'", () => TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time").BaseUtcOffset.ToString());
         Add("T2", "Find time zone by IANA id 'Europe/Dublin'", () => TimeZoneInfo.FindSystemTimeZoneById("Europe/Dublin").BaseUtcOffset.ToString());
+        Add("T2b", "Europe/Dublin: local time and daylight flag for noon UTC on 15 January and 15 July 2026", () =>
+        {
+            TimeZoneInfo dublin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Dublin");
+            string At(int month)
+            {
+                var utc = new DateTime(2026, month, 15, 12, 0, 0, DateTimeKind.Utc);
+                DateTime local = TimeZoneInfo.ConvertTimeFromUtc(utc, dublin);
+                return $"{local:HH:mm} (daylight saving: {dublin.IsDaylightSavingTime(local)}, offset {dublin.GetUtcOffset(utc)})";
+            }
+            return $"January {At(1)}; July {At(7)}; standard name '{dublin.StandardName}', daylight name '{dublin.DaylightName}'";
+        });
         Add("T3", "Local time zone and current culture", () =>
             $"time zone '{TimeZoneInfo.Local.Id}', culture '{CultureInfo.CurrentCulture.Name}', UI culture '{CultureInfo.CurrentUICulture.Name}'");
         Add("T4", "Format 1234.5 as currency and 3 November 2026 as a short date in en-IE", () =>
