@@ -1,0 +1,14 @@
+ 
+32288 Api
+2607 Api.deps.json
+62976 Api.dll
+34372 Api.pdb
+472 Api.runtimeconfig.json
+53 Api.staticwebassets.endpoints.json
+4096 Data
+26920 Microsoft.Win32.SystemEvents.dll
+422224 System.Drawing.Common.dll
+1228112 System.Private.Windows.Core.dll
+173352 System.Private.Windows.GdiPlus.dll
+4096 runtimes
+813 web.config

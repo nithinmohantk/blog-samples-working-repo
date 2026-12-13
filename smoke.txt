@@ -1,0 +1,33 @@
+{"processId":2989,"processName":"dotnet","processStartUtc":"2026-12-13T13:41:56.1487941Z","hostStartedAfterMs":119,"firstRequestAfterMs":603,"uptimeSeconds":0,"os":"Ubuntu 26.04.1 LTS","osArchitecture":"X64","processArchitecture":"X64","runtime":".NET 11.0.1","runtimeIdentifier":"linux-x64","processorCount":4,"serverGc":true,"gcLatencyMode":"Interactive","memoryLimitMb":15700,"webServer":"Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl","previousShutdown":"(no record)","sku":null,"platformVersionSet":false,"environmentName":"(not set)"}
+F1 | Is the file system case sensitive? | yes: report.txt does not find Report.txt
+F2 | Read Data/Templates/Order.txt by its exact name | Order {id} for {customer}
+F3 | Read the same file as data/templates/order.txt | DirectoryNotFoundException: Could not find a part of the path '/home/…/…/…/…/…/…/data/…/…'.
+F4 | Read the same file as Data\Templates\Order.txt (backslashes in a string) | FileNotFoundException: Could not find file '/home\…\…\…\…\…\…\Data\…\…'.
+F5 | Directory separator and newline | separator '/', newline is 1 character(s)
+F6 | Delete a file that is open for reading | deleted while open
+F7 | Create a file named 'a:b.txt' | created
+F8 | Is the content root writable? | yes
+F9 | Shape of the content root, temp and HOME paths | content root /home/…/…/…/…/…/…; temp /tmp; HOME /home/…
+F10 | Does a file in HOME survive from the previous process? | no marker from an earlier process
+T1 | Find time zone by Windows id 'GMT Standard Time' | 00:00:00
+T2 | Find time zone by IANA id 'Europe/Dublin' | 01:00:00
+T2b | Europe/Dublin: local time and daylight flag for noon UTC on 15 January and 15 July 2026 | January 12:00 (daylight saving: True, offset 00:00:00); July 13:00 (daylight saving: False, offset 01:00:00); standard name 'Greenwich Mean Time', daylight name 'Irish Standard Time'
+T3 | Local time zone and current culture | time zone 'Etc/UTC', culture '', UI culture ''
+T4 | Format 1234.5 as currency and 3 November 2026 as a short date in en-IE | €1,234.50 and 03/11/2026
+T5 | Sort 'apple', 'Äpfel', 'Zebra', 'zebra', 'co-op', 'coop' in en-IE | Äpfel, apple, co-op, coop, zebra, Zebra
+T6 | Globalization library in use | invariant mode False; culture-sensitive IndexOf of LF in CRLF: 1; collation version 34969
+W1 | System.Drawing: create a 10 by 10 bitmap | TypeInitializationException: The type initializer for 'Windows.Win32.PInvokeGdiPlus' threw an exception.
+W2 | Read a registry value | PlatformNotSupportedException: Registry is not supported on this platform.
+W3 | Windows identity of the process | PlatformNotSupportedException: Windows Principal functionality is not supported on this platform.
+W4 | Call kernel32.dll (GetTickCount64) | DllNotFoundException: Unable to load shared library 'kernel32.dll' or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you're using glibc, consider setting the LD_DEBUG environment variable: 
+W5 | Call libc (getpid) | called
+W6 | Start 'cmd.exe /c ver' | Win32Exception: An error occurred trying to start process 'cmd.exe' with working directory '/home/…/…/…/…/…/…'. No such file or directory
+W7 | Start '/bin/sh -c uname' | ran: Linux
+W8 | User the process runs as | a non-root account, uid 1001
+W9 | Open the CurrentUser/My certificate store | opened, 1 certificate(s)
+W10 | Logging providers registered by the default host | ConsoleLoggerProvider, DebugLoggerProvider, EventSourceLoggerProvider
+D1 | Data protection: round trip, and where the key ring is kept | round trip ok; user profile .aspnet/DataProtection-Keys: 1 key file(s), key stored unencrypted
+H1 | Container or virtual machine signals | DOTNET_RUNNING_IN_CONTAINER=(not set); /.dockerenv exists: False
+H2 | Port and URL settings the platform passes to the app | PORT=(not set); WEBSITES_PORT=(not set); ASPNETCORE_URLS=http://<host>:5088; ASPNETCORE_HTTP_PORTS=(not set); HTTP_PLATFORM_PORT=(not set); ASPNETCORE_PORT=(not set); ASPNETCORE_IIS_PHYSICAL_PATH=(not set)
+H3 | Forwarded headers setting | ASPNETCORE_FORWARDEDHEADERS_ENABLED=(not set)
+{"scheme":"http","isHttps":false,"protocol":"HTTP/1.1","hostMatchesPublicName":false,"hostHasPort":true,"remoteAddressKind":"loopback","forwardedForFirstIsPublic":false,"headersPresent":[],"forwardedProto":"","pathBase":""}

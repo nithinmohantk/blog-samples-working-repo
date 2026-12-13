@@ -1,0 +1,17 @@
+commit: dde421b9656463ee82bfafa4fcf6de52b7e66a54
+run: https://github.com/nithinmohantk/blog-samples-working-repo/actions/runs/49116816181
+date: 2026-12-13T13:41:57Z
+outcome: success
+8.0.134 [/usr/share/dotnet/sdk]
+8.0.206 [/usr/share/dotnet/sdk]
+8.0.319 [/usr/share/dotnet/sdk]
+8.0.428 [/usr/share/dotnet/sdk]
+9.0.124 [/usr/share/dotnet/sdk]
+9.0.205 [/usr/share/dotnet/sdk]
+9.0.321 [/usr/share/dotnet/sdk]
+10.0.115 [/usr/share/dotnet/sdk]
+10.0.204 [/usr/share/dotnet/sdk]
+10.0.303 [/usr/share/dotnet/sdk]
+10.0.404 [/usr/share/dotnet/sdk]
+11.0.100 [/usr/share/dotnet/sdk]
+11.0.101 [/usr/share/dotnet/sdk]
