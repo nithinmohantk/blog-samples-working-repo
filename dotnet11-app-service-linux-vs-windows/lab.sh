@@ -14,7 +14,12 @@ LOC="${LOC:-swedencentral}"
 STATE="$HOME/aslab"; mkdir -p "$STATE"
 log() { echo "$@" | tee -a "$STATE/results.txt"; }
 stamp() { date -u +%H:%M:%S; }
-names() { LIN=$(cat "$STATE/linux.name"); WIN=$(cat "$STATE/windows.name"); LINURL="https://$LIN.azurewebsites.net"; WINURL="https://$WIN.azurewebsites.net"; }
+# Cloud Shell sessions can be ephemeral: if the saved names are gone, read them back from the resource group.
+names() {
+  [ -s "$STATE/linux.name" ] || az webapp list -g "$RG" --query "[?starts_with(name,'aslw-linux-')].name | [0]" -o tsv > "$STATE/linux.name"
+  [ -s "$STATE/windows.name" ] || az webapp list -g "$RG" --query "[?starts_with(name,'aslw-windows-')].name | [0]" -o tsv > "$STATE/windows.name"
+  LIN=$(cat "$STATE/linux.name"); WIN=$(cat "$STATE/windows.name"); LINURL="https://$LIN.azurewebsites.net"; WINURL="https://$WIN.azurewebsites.net"
+}
 url() { [ "$1" = linux ] && echo "$LINURL" || echo "$WINURL"; }
 app() { [ "$1" = linux ] && echo "$LIN" || echo "$WIN"; }
 mask() { sed -E "s/$LIN/<linux-app>/g; s/$WIN/<windows-app>/g; s/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/<guid>/g; s/\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b/<address>/g"; }
@@ -190,6 +195,22 @@ for m in j.get('value', []):
   for os in linux windows; do
     log "plan $os:"; az monitor metrics list --resource "$(az appservice plan show -g "$RG" -n plan-$os --query id -o tsv)" --metric MemoryPercentage CpuPercentage --interval PT1M --offset 30m --aggregation Average -o json 2>/dev/null | summarize | tee -a "$STATE/results.txt"
     log "app $os:"; az monitor metrics list --resource "$(az webapp show -g "$RG" -n "$(app $os)" --query id -o tsv)" --metric MemoryWorkingSet AverageMemoryWorkingSet PrivateBytes --interval PT1M --offset 30m --aggregation Average -o json 2>/dev/null | summarize | tee -a "$STATE/results.txt"
+  done
+  ;;
+status)
+  log "== status $(stamp) UTC"
+  log "group exists: $(az group exists -n "$RG"); plans: $(az appservice plan list -g "$RG" --query "[].{n:name,sku:sku.name,kind:kind,state:status}" -o json 2>/dev/null | tr -d '\n ')"
+  names; for os in linux windows; do log "$os app: state $(az webapp show -g "$RG" -n "$(app $os)" --query state -o tsv 2>/dev/null), GET / $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$(url $os)/")"; done
+  ;;
+deploy)
+  names; PKG="$2"; curl -sfL "$PKG" -o "$STATE/app.zip" || { echo "package download failed"; exit 1; }
+  log "== deploy $(stamp) UTC, package $(sha256sum "$STATE/app.zip" | cut -c1-12)"
+  for os in ${3:-linux windows}; do
+    t=$(now_ms); az webapp deploy -g "$RG" -n "$(app $os)" --src-path "$STATE/app.zip" --type zip -o none 2>"$STATE/err.txt" || mask < "$STATE/err.txt" | tail -3
+    log "deploy $os: $(( ($(now_ms)-t)/1000 )) s"
+    t=$(now_ms); code=000
+    for i in $(seq 1 120); do code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$(url $os)/"); [ "$code" = 200 ] && break; sleep 2; done
+    log "first 200 from $os after deploy returned: $(( ($(now_ms)-t)/1000 )) s (last status $code)"
   done
   ;;
 teardown)
