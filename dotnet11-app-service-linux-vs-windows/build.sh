@@ -12,7 +12,7 @@ ls -l publish | awk '{print $5, $9}' > "$out/package-files.txt"
 cat publish/web.config > "$out/web.config.published.txt"
 sha256sum "$out/app.zip" | cut -d' ' -f1 > "$out/app.zip.sha256"
 # Smoke test on the build machine, so a broken package never reaches Azure.
-ASPNETCORE_URLS=http://127.0.0.1:5088 dotnet publish/Api.dll > "$out/smoke-server.txt" 2>&1 &
+(cd publish && ASPNETCORE_URLS=http://127.0.0.1:5088 exec dotnet Api.dll) > "$out/smoke-server.txt" 2>&1 &
 pid=$!
 for i in $(seq 1 40); do curl -fs http://127.0.0.1:5088/ > /dev/null 2>&1 && break; sleep 0.5; done
 {

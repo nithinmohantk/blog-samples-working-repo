@@ -4,8 +4,6 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
-using Microsoft.Extensions.Options;
 
 namespace Api;
 
@@ -30,6 +28,7 @@ public static partial class Probes
         }
 
         string root = environment.ContentRootPath;
+        string binaries = AppContext.BaseDirectory;
         string scratch = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(scratch);
 
@@ -40,11 +39,11 @@ public static partial class Probes
             return File.Exists(Path.Combine(scratch, "report.txt")) ? "no: report.txt finds Report.txt" : "yes: report.txt does not find Report.txt";
         });
         Add("F2", "Read Data/Templates/Order.txt by its exact name", () =>
-            File.ReadAllText(Path.Combine(root, "Data", "Templates", "Order.txt")).Trim());
+            File.ReadAllText(Path.Combine(binaries, "Data", "Templates", "Order.txt")).Trim());
         Add("F3", "Read the same file as data/templates/order.txt", () =>
-            File.ReadAllText(Path.Combine(root, "data", "templates", "order.txt")).Trim());
+            File.ReadAllText(Path.Combine(binaries, "data", "templates", "order.txt")).Trim());
         Add("F4", @"Read the same file as Data\Templates\Order.txt (backslashes in a string)", () =>
-            File.ReadAllText(Path.Combine(root, @"Data\Templates\Order.txt")).Trim());
+            File.ReadAllText(Path.Combine(binaries, @"Data\Templates\Order.txt")).Trim());
         Add("F5", "Directory separator and newline", () =>
             $"separator '{Path.DirectorySeparatorChar}', newline is {Environment.NewLine.Length} character(s)");
         Add("F6", "Delete a file that is open for reading", () =>
@@ -137,14 +136,27 @@ public static partial class Probes
             string.Join(", ", services.GetServices<ILoggerProvider>().Select(p => p.GetType().Name).Order()));
 
         // Data protection
-        Add("D1", "Where data protection keys are kept and how they are protected at rest", () =>
+        Add("D1", "Data protection: round trip, and where the key ring is kept", () =>
         {
             IDataProtector protector = services.GetRequiredService<IDataProtectionProvider>().CreateProtector("probe");
             string roundTrip = protector.Unprotect(protector.Protect("ok"));
-            KeyManagementOptions options = services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
-            IKey? key = services.GetRequiredService<IKeyManager>().GetAllKeys().OrderByDescending(k => k.CreationDate).FirstOrDefault();
-            return $"round trip {roundTrip}; repository {options.XmlRepository?.GetType().Name ?? "(default)"}; encryptor {options.XmlEncryptor?.GetType().Name ?? "none"}; " +
-                   $"newest key created {(key is null ? "n/a" : (DateTimeOffset.UtcNow - key.CreationDate).TotalMinutes < 5 ? "by this deployment" : "earlier")}";
+            string home = Environment.GetEnvironmentVariable("HOME") ?? "";
+            (string Label, string Path)[] places =
+            [
+                ("HOME/ASP.NET/DataProtection-Keys", Path.Combine(home, "ASP.NET", "DataProtection-Keys")),
+                ("user profile .aspnet/DataProtection-Keys", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".aspnet", "DataProtection-Keys")),
+                ("local application data ASP.NET/DataProtection-Keys", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASP.NET", "DataProtection-Keys")),
+            ];
+            var found = places.Where(p => Directory.Exists(p.Path)).Select(p =>
+            {
+                string[] files = Directory.GetFiles(p.Path, "key-*.xml");
+                string protection = files.Length == 0 ? "no key files"
+                    : File.ReadAllText(files[0]) is var xml && xml.Contains("encryptedSecret", StringComparison.Ordinal)
+                        ? "key encrypted at rest (" + (xml.Contains("dpapi", StringComparison.OrdinalIgnoreCase) ? "DPAPI" : "other") + ")"
+                        : "key stored unencrypted";
+                return $"{p.Label}: {files.Length} key file(s), {protection}";
+            }).ToArray();
+            return $"round trip {roundTrip}; " + (found.Length == 0 ? "no key directory found (keys in memory only)" : string.Join("; ", found));
         });
 
         // Process and host
@@ -152,7 +164,7 @@ public static partial class Probes
             $"DOTNET_RUNNING_IN_CONTAINER={Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") ?? "(not set)"}; /.dockerenv exists: {File.Exists("/.dockerenv")}");
         Add("H2", "Port and URL settings the platform passes to the app", () =>
             string.Join("; ", new[] { "PORT", "WEBSITES_PORT", "ASPNETCORE_URLS", "ASPNETCORE_HTTP_PORTS", "HTTP_PLATFORM_PORT", "ASPNETCORE_PORT", "ASPNETCORE_IIS_PHYSICAL_PATH" }
-                .Select(name => $"{name}={(Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? (name.Contains("PATH") ? "(set)" : Scrub(value)) : "(not set)")}")));
+                .Select(name => $"{name}={(Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? (name.Contains("PATH") ? "(set)" : HostPart().Replace(value, "//<host>")) : "(not set)")}")));
         Add("H3", "Forwarded headers setting", () =>
             $"ASPNETCORE_FORWARDEDHEADERS_ENABLED={Environment.GetEnvironmentVariable("ASPNETCORE_FORWARDEDHEADERS_ENABLED") ?? "(not set)"}");
 
@@ -224,6 +236,9 @@ public static partial class Probes
 
     [System.Text.RegularExpressions.GeneratedRegex(@"([A-Za-z]:\\|/)[^\s'""]+")]
     private static partial System.Text.RegularExpressions.Regex Paths();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"//[^:/;]+")]
+    private static partial System.Text.RegularExpressions.Regex HostPart();
 
     [DllImport("kernel32.dll")]
     private static extern ulong GetTickCount64();
