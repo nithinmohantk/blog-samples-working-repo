@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071A33"/><stop offset="1" stop-color="#0B2A50"/></linearGradient></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="48" y="62" font-size="31" font-weight="700" fill="#FFFFFF">Post-Quantum TLS on Azure App Service: <tspan fill="#50E6FF">Who Gets X25519MLKEM768</tspan></text>
+<text x="48" y="96" font-size="18" fill="#A9BBD1">99 client configurations against one app, every handshake read on the wire</text>
+<rect x="40" y="118" width="1296" height="560" rx="14" fill="#0C2C52" stroke="#235A8F"/>
+<text x="118" y="150" font-size="14" font-weight="700" fill="#A9BBD1" letter-spacing="1">CLIENT</text>
+<text x="560" y="150" font-size="14" font-weight="700" fill="#A9BBD1" letter-spacing="1">OUTCOME</text>
+<text x="760" y="150" font-size="14" font-weight="700" fill="#A9BBD1" letter-spacing="1">WHAT HAPPENED</text>
+<rect x="56" y="164" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="184" width="42" height="42" rx="9" fill="#107C10"/><text x="93" y="212" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">{}</text>
+<text x="130" y="200" font-size="20" font-weight="700" fill="#FFFFFF">Current distribution images</text><text x="130" y="224" font-size="15" fill="#A9BBD1">Ubuntu 26.04, Debian 13, Alpine 3.22+, UBI 10</text>
+<rect x="560" y="188" width="170" height="34" rx="17" fill="none" stroke="#9FE29F" stroke-width="2"/><circle cx="580" cy="205" r="6" fill="#9FE29F"/><text x="594" y="211" font-size="15" font-weight="700" fill="#9FE29F">HYBRID</text>
+<text x="760" y="211" font-size="17" fill="#E6EEF8">X25519MLKEM768, one round trip</text>
+<rect x="56" y="249" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="269" width="42" height="42" rx="9" fill="#B36B00"/><text x="93" y="297" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">{}</text>
+<text x="130" y="285" font-size="20" font-weight="700" fill="#FFFFFF">.NET 8 to 11</text><text x="130" y="309" font-size="15" fill="#A9BBD1">TLS comes from the image, not the runtime</text>
+<rect x="560" y="273" width="170" height="34" rx="17" fill="none" stroke="#FFD08A" stroke-width="2"/><circle cx="580" cy="290" r="6" fill="#FFD08A"/><text x="594" y="296" font-size="15" font-weight="700" fill="#FFD08A">FOLLOWS IMAGE</text>
+<text x="760" y="285" font-size="17" fill="#E6EEF8">Hybrid on Alpine and Ubuntu 26.04; retry on Debian 12,</text>
+<text x="760" y="308" font-size="17" fill="#E6EEF8">Ubuntu 24.04, Azure Linux 3.0</text>
+<rect x="56" y="334" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="354" width="42" height="42" rx="9" fill="#107C10"/><text x="93" y="382" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">{}</text>
+<text x="130" y="370" font-size="20" font-weight="700" fill="#FFFFFF">Node 22+, Go 1.24+, Java 25 and 27</text><text x="130" y="394" font-size="15" fill="#A9BBD1">Python on Debian 13 or Alpine images</text>
+<rect x="560" y="358" width="170" height="34" rx="17" fill="none" stroke="#9FE29F" stroke-width="2"/><circle cx="580" cy="375" r="6" fill="#9FE29F"/><text x="594" y="381" font-size="15" font-weight="700" fill="#9FE29F">HYBRID</text>
+<text x="760" y="381" font-size="17" fill="#E6EEF8">X25519MLKEM768, one round trip</text>
+<rect x="56" y="419" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="439" width="42" height="42" rx="9" fill="#B36B00"/><text x="93" y="467" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">{}</text>
+<text x="130" y="455" font-size="20" font-weight="700" fill="#FFFFFF">OpenSSL 3.0 clients</text><text x="130" y="479" font-size="15" fill="#A9BBD1">Node 18 and 20, Java 11, Go 1.22, Ubuntu 24.04</text>
+<rect x="560" y="443" width="170" height="34" rx="17" fill="none" stroke="#FFD08A" stroke-width="2"/><circle cx="580" cy="460" r="6" fill="#FFD08A"/><text x="594" y="466" font-size="15" font-weight="700" fill="#FFD08A">RETRY</text>
+<text x="760" y="466" font-size="17" fill="#E6EEF8">HelloRetryRequest, then secp521r1: two round trips</text>
+<rect x="56" y="504" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="524" width="42" height="42" rx="9" fill="#D13438"/><text x="93" y="552" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">×</text>
+<text x="130" y="540" font-size="20" font-weight="700" fill="#FFFFFF">Group list with X25519 only</text><text x="130" y="564" font-size="15" fill="#A9BBD1">No NIST curve, no hybrid group</text>
+<rect x="560" y="528" width="170" height="34" rx="17" fill="none" stroke="#FFB3B5" stroke-width="2"/><circle cx="580" cy="545" r="6" fill="#FFB3B5"/><text x="594" y="551" font-size="15" font-weight="700" fill="#FFB3B5">REFUSED</text>
+<text x="760" y="551" font-size="17" fill="#E6EEF8">Alert 70; the front end takes NIST curves or the hybrid</text>
+<rect x="56" y="589" width="1264" height="82" rx="10" fill="#103A66" stroke="#2A6299"/>
+<rect x="72" y="609" width="42" height="42" rx="9" fill="#D13438"/><text x="93" y="637" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">?</text>
+<text x="130" y="625" font-size="20" font-weight="700" fill="#FFFFFF">The application</text><text x="130" y="649" font-size="15" fill="#A9BBD1">Behind the App Service front end</text>
+<rect x="560" y="613" width="170" height="34" rx="17" fill="none" stroke="#FFB3B5" stroke-width="2"/><circle cx="580" cy="630" r="6" fill="#FFB3B5"/><text x="594" y="636" font-size="15" font-weight="700" fill="#FFB3B5">NO SIGNAL</text>
+<text x="760" y="636" font-size="17" fill="#E6EEF8">Sees X-Forwarded-TlsVersion, nothing about the group</text>
+<text x="48" y="712" font-size="17" fill="#50E6FF" font-weight="600">First ClientHello to final ServerHello, runner about 134 ms away: 134.7 ms without a retry, 270.5 ms with one</text>
+<text x="48" y="748" font-size="14" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text>
+</svg>
