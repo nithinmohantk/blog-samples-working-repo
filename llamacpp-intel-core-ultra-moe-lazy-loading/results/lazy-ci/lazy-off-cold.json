@@ -1,0 +1,16 @@
+{
+ "label": "lazy-off-cold",
+ "exit": 0,
+ "timed_out": false,
+ "seconds": 117.1,
+ "peak_rss_mib": 15098,
+ "peak_anon_mib": 1660,
+ "peak_file_mib": 14589,
+ "final_rss_mib": 64,
+ "final_anon_mib": 55,
+ "final_file_mib": 9,
+ "read_from_disk_mib": 30068,
+ "major_faults": 461115,
+ "swap_mib": 852,
+ "mem_total_mib": 15982
+}

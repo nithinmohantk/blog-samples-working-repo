@@ -1,0 +1,3 @@
+vulkan asset: llama-b13435-bin-win-vulkan-x64.zip
+openvino asset: llama-b13435-bin-win-openvino-2026.5.1-x64.zip
+sycl asset: llama-b13435-bin-win-sycl-x64.zip

@@ -106,7 +106,7 @@ function Invoke-One([string] $Name, [object[]] $Extra, [int] $Round) {
         TimedOut          = $timedOut
         Seconds           = [math]::Round($clock.Elapsed.TotalSeconds, 1)
         PromptTokPerSec   = & $rate 'prompt eval time =.*?([\d.]+) tokens per second'
-        GenTokPerSec      = & $rate '(?m)^\S*\s*eval time =.*?([\d.]+) tokens per second'
+        GenTokPerSec      = & $rate '(?<!prompt )eval time =.*?([\d.]+) tokens per second'
         LoadMs            = & $rate 'load time =\s*([\d.]+) ms'
         PeakWorkingSetMiB = $peak.WorkingSet
         PeakPrivateMiB    = $peak.Private

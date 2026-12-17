@@ -111,6 +111,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `fhir-choice-types-csharp15-unions` | [FHIR Choice Types as C# 15 Unions: value[x] Mapped to JSON and Tested Against the Official Examples](https://www.dataa.dev/2026/12/12/fhir-choice-types-csharp-15-unions-value-x-json-official-examples/) | C#, Docker |
 | `dotnet11-app-service-linux-vs-windows` | [.NET 11 on Azure App Service, Linux by Default: One Package on Linux and Windows, Tested](https://www.dataa.dev/2026/12/13/dotnet-11-azure-app-service-linux-default-one-package-linux-windows-tested/) | C#, Bash |
 | `pqtls-app-service-client-matrix` | [Post-Quantum TLS on Azure App Service and Functions: Which Clients Get X25519MLKEM768, Tested](https://www.dataa.dev/2026/12/14/post-quantum-tls-azure-app-service-functions-which-clients-get-x25519mlkem768-tested/) | Python, C#, Bash |
+| `llamacpp-intel-core-ultra-moe-lazy-loading` | [Beyond VRAM: Qwen4-35B on an Intel Core Ultra 7 268V with llama.cpp, Expert Offload and SSD-Backed Embeddings](https://www.dataa.dev/2026/12/17/beyond-vram-qwen4-35b-intel-core-ultra-7-268v-llama-cpp-expert-offload-ssd-backed-embeddings/) | PowerShell, Python, Bash |
 
 ## Verification status
 

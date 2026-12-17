@@ -1,0 +1,10 @@
+0.00.446.013 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+1.55.598.510 I common_perf_print:    sampling time =     103.46 ms
+1.55.598.515 I common_perf_print:    samplers time =      25.06 ms /   149 tokens
+1.55.598.524 I common_perf_print:        load time =   28386.44 ms
+1.55.598.526 I common_perf_print: prompt eval time =   28384.59 ms /    21 tokens ( 1351.65 ms per token,     0.74 tokens per second)
+1.55.598.527 I common_perf_print:        eval time =   29218.84 ms /   127 runs   (  230.07 ms per token,     4.35 tokens per second)
+1.55.598.536 I common_perf_print:       total time =   57742.90 ms /   148 tokens
+1.55.598.537 I common_perf_print: unaccounted time =      36.01 ms /   0.1 %      (total - sampling - prompt eval - eval) / (total)
+1.55.598.537 I common_perf_print:    graphs reused =        126
+1.55.598.538 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)

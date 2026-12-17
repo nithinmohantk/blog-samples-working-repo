@@ -1,0 +1,10 @@
+download seconds: 133
+ 
+11876524128 Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+11520258240 Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+               total        used        free      shared  buff/cache   available
+Mem:           15982         957         183          45       15232       15024
+4
+model name	: Intel(R) Xeon(R) 6973P-C
+version: 1.2.0-dev (build 13435, commit 0c93da0d7)
+built with GNU 11.4.0 for Linux x86_64
