@@ -1,0 +1,79 @@
+name: "llama.cpp memory placement flags"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "llamacpp-intel-core-ultra-moe-lazy-loading/**"
+      - ".github/workflows/llamacpp-intel-core-ultra-moe-lazy-loading.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+concurrency:
+  group: llamacpp-moe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record release assets, help text and model sizes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./llamacpp-intel-core-ultra-moe-lazy-loading/ci-discover.sh b13435 out
+      - uses: actions/upload-artifact@v4
+        with: { name: discover, path: out/ }
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Windows Vulkan and OpenVINO packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force out/windows | Out-Null
+          $assets = gh release view b13435 --repo ggml-org/llama.cpp --json assets --jq '.assets[].name'
+          foreach ($kind in 'vulkan','openvino','sycl') {
+            $a = $assets | Where-Object { $_ -match "bin-win-$kind.*x64\.zip$" } | Select-Object -First 1
+            "$kind asset: $a" | Add-Content out/windows/assets.txt
+            if (-not $a -or $kind -eq 'sycl') { continue }
+            $d = "$env:RUNNER_TEMP\$kind"; New-Item -ItemType Directory -Force $d | Out-Null
+            gh release download b13435 --repo ggml-org/llama.cpp -p $a -D $d
+            Expand-Archive "$d\$a" -DestinationPath $d -Force
+            Get-ChildItem $d -Recurse -Filter *.exe | ForEach-Object { $_.Name } | Sort-Object | Set-Content "out/windows/$kind-exes.txt"
+            $exe = Get-ChildItem $d -Recurse -Filter llama.exe | Select-Object -First 1
+            if ($exe) {
+              & $exe.FullName cli --list-devices *> "out/windows/$kind-list-devices.txt"
+              & $exe.FullName cli --help *> "out/windows/$kind-help.txt"
+              & $exe.FullName --help *> "out/windows/$kind-top-help.txt"
+            }
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: out/ }
+
+  publish:
+    needs: [discover, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Publish the results
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > run.txt
+          git init -q -b ci-results-llamacpp-intel-core-ultra-moe-lazy-loading
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-llamacpp-intel-core-ultra-moe-lazy-loading
