@@ -17,7 +17,7 @@ create)
   echo "== create $(stamp) UTC, region $LOC"
   az group create -n "$RG" -l "$LOC" --tags purpose=blog-test -o none && echo "group ok $(stamp)"
   az appservice plan create -g "$RG" -n plan-pqtls --is-linux --sku B1 -o none && echo "plan ok (Linux B1) $(stamp)"
-  az webapp create -g "$RG" -p plan-pqtls -n "$APP" --runtime "DOTNETCORE:11.0" --https-only true -o none 2>&1 | mask | cut -c1-200 | tail -3; echo "app ok $(stamp)"
+  az webapp create -g "$RG" -p plan-pqtls -n "$APP" --runtime "dotnet:11" --https-only true -o none 2>&1 | mask | cut -c1-200 | tail -3; echo "app ok $(stamp)"
   az webapp config appsettings set -g "$RG" -n "$APP" --settings WEBSITE_RUN_FROM_PACKAGE="$PKG" -o none && echo "package set $(stamp)"
   for i in $(seq 1 30); do
     body=$(curl -s -m 20 "https://$APP.azurewebsites.net/tls" | head -c 400)
