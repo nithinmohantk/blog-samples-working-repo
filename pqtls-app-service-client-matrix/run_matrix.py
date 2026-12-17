@@ -140,6 +140,12 @@ def linux():
                                ("t3 timing, classical share first", "-groups X25519:X25519MLKEM768")]:
             record(label, f"docker exec pqtool sh -c \"{S_CLIENT.format(options).replace('$', chr(92) + '$')}\"", repeat=10)
     sh("docker rm -f pqtool")
+    # What the application behind the front end is told about the session (meaningful for the App Service target).
+    sh("docker rm -f pqtool; docker run -d --name pqtool --add-host " + f"{HOST}:{bridge} -e T={HOST} {tool} sleep 600")
+    sh("docker exec pqtool sh -c 'apt-get update -qq && apt-get install -y -qq curl ca-certificates'", 600)
+    for label, options in [("d1 app view, hybrid handshake", "--curves X25519MLKEM768"), ("d2 app view, classical handshake", "--curves X25519"), ("d3 app view, TLS 1.2", "--tls-max 1.2")]:
+        record(label, f"docker exec pqtool sh -c \"curl -s -m 30 {options} https://\\$T/tls | head -c 1200 | grep headerNames || echo 'result: no /tls endpoint on this target'\"")
+    sh("docker rm -f pqtool")
     for label, image, extra, command in OPENSSL_CONF_RUNS:
         run(label, image, command, extra=extra)
     # The runner itself.

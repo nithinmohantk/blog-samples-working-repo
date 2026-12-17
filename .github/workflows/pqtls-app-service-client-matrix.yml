@@ -79,6 +79,30 @@ jobs:
           path: out/
           if-no-files-found: warn
 
+  app:
+    # The small application deployed behind the front end. Built here because the package has to be public
+    # for WEBSITE_RUN_FROM_PACKAGE; it contains no settings and no names.
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: Publish and package
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet publish pqtls-app-service-client-matrix/app -c Release -o "$RUNNER_TEMP/site" --nologo -v q
+          mkdir pkg && (cd "$RUNNER_TEMP/site" && zip -q -r "$GITHUB_WORKSPACE/pkg/app.zip" .)
+          sha256sum pkg/app.zip | cut -c1-64 > pkg/app.zip.sha256
+          cd pkg
+          git init -q -b ci-results-pqtls-app-service-client-matrix-app
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Package for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-pqtls-app-service-client-matrix-app
+
   publish:
     needs: clients
     if: always()
