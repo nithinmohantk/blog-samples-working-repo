@@ -32,6 +32,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - name: Windows Vulkan and OpenVINO packages
         shell: pwsh
         env:
@@ -54,6 +55,18 @@ jobs:
               & $exe.FullName --help *> "out/windows/$kind-top-help.txt"
             }
           }
+          # The benchmark script: parse check, dry run, and one real pass on the CPU with a small model.
+          $s = "llamacpp-intel-core-ultra-moe-lazy-loading/Invoke-PlacementBench.ps1"
+          $errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $s), [ref]$null, [ref]$errors)
+          "parse errors: $($errors.Count) $($errors | ForEach-Object { $_.Message })" | Set-Content out/windows/bench-parse.txt
+          & $s -LlamaDir C:\x -Model C:\m.gguf -DryRun *> out/windows/bench-dryrun.txt
+          $cpu = "$env:RUNNER_TEMP\cpu"; New-Item -ItemType Directory -Force $cpu | Out-Null
+          gh release download b13435 --repo ggml-org/llama.cpp -p "llama-b13435-bin-win-cpu-x64.zip" -D $cpu
+          Expand-Archive "$cpu\llama-b13435-bin-win-cpu-x64.zip" -DestinationPath $cpu -Force
+          $bin = (Get-ChildItem $cpu -Recurse -Filter llama-completion.exe | Select-Object -First 1).DirectoryName
+          curl.exe -sL -o "$cpu\small.gguf" "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf"
+          "small model bytes: $((Get-Item "$cpu\small.gguf").Length)" | Add-Content out/windows/bench-parse.txt
+          try { & $s -LlamaDir $bin -Model "$cpu\small.gguf" -OutDir out/windows/bench-smoke -Only 'A-cpu-only' -Repeat 1 -Tokens 48 -ContextSize 1024 *> out/windows/bench-smoke.txt } catch { "smoke failed: $_" | Add-Content out/windows/bench-smoke.txt }
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
