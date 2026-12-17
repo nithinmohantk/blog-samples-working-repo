@@ -1,0 +1,17 @@
+{"label": "(runner)", "exit": 0, "output": ["Windows 2025Server AMD64"]}
+{"label": "dotnet 8", "exit": 0, "output": ["dotnet 8.0.34 | Microsoft Windows 10.0.26100 | X64", "result: SslStream Tls13 TLS_AES_256_GCM_SHA384", "result: HttpClient HTTP/1.1 status 200"]}
+{"label": "dotnet latest installed", "exit": 0, "output": ["dotnet 11.0.1 | Microsoft Windows 10.0.26100 | X64", "result: SslStream Tls13 TLS_AES_256_GCM_SHA384", "result: HttpClient HTTP/1.1 status 200"]}
+{"label": "python", "exit": 0, "output": ["python 3.14.11 | OpenSSL 3.5.10 1 Dec 2026", "result: TLSv1.3 TLS_AES_256_GCM_SHA384 group: (not exposed by this Python)"]}
+{"label": "node", "exit": 0, "output": ["node v24.24.0 | OpenSSL 3.5.10", "result: TLSv1.3 TLS_AES_256_GCM_SHA384 ephemeral: {\"type\":\"TLSGroup\",\"name\":\"X25519MLKEM768\"}"]}
+{"label": "go", "exit": 0, "output": ["go go1.27.5", "result: TLS 1.3 TLS_AES_256_GCM_SHA384", "go: creating new go.mod: module probe", "go: to add module requirements and sums:", "\tgo mod tidy"]}
+{"label": "java", "exit": 0, "output": ["java 25.0.5.1 | Eclipse Adoptium", "result: TLSv1.3 TLS_AES_256_GCM_SHA384"]}
+{"label": "os", "exit": 0, "output": ["Microsoft Windows Server 2025 Datacenter build 26100"]}
+{"label": "curl.exe (Schannel)", "exit": 0, "output": ["curl 8.21.0 (Windows) libcurl/8.21.0 Schannel zlib/1.3.2 WinIDN WinLDAP", "Release-Date: 2026-06-24", "Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt mqtts pop3 pop3s smtp smtps telnet tftp ws wss", "Features: alt-svc AsynchDNS HSTS HTTPS-proxy IDN IPv6 Kerberos Largefile libz SPNEGO SSL SSPI threadsafe Unicode UnixSockets", "result: http 200 over HTTP/1.1"]}
+{"label": "Windows PowerShell 5.1 (.NET Framework)", "exit": 0, "output": ["533509", "result: http 200"]}
+{"label": "PowerShell 7", "exit": 0, "output": ["result: http 200"]}
+{"label": "schannel curves before", "exit": 0, "output": ["NistP384, NistP256"]}
+{"label": "schannel curve policy on this runner", "exit": 0, "output": ["result: policy EccCurves = NistP384, NistP256"]}
+{"label": "schannel set curve order", "exit": 0, "output": ["result: X25519MLKEM768, curve25519, NistP256, NistP384"]}
+{"label": "after enabling: curl.exe (Schannel)", "exit": 0, "output": ["result: http 200 over HTTP/1.1"]}
+{"label": "after enabling: Windows PowerShell 5.1", "exit": 0, "output": ["result: http 200"]}
+{"label": "after enabling: dotnet latest installed", "exit": 0, "output": ["dotnet 11.0.1 | Microsoft Windows 10.0.26100 | X64", "result: SslStream Tls13 TLS_AES_256_GCM_SHA384", "result: HttpClient HTTP/1.1 status 200"]}
