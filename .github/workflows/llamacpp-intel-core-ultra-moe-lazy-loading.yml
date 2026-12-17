@@ -59,8 +59,21 @@ jobs:
         if: always()
         with: { name: windows, path: out/ }
 
+  lazy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lazy tensor loading on a machine smaller than the model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./llamacpp-intel-core-ultra-moe-lazy-loading/ci-lazy.sh b13435 UD-IQ2_XXS out/lazy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lazy, path: out/ }
+
   publish:
-    needs: [discover, windows]
+    needs: [discover, windows, lazy]
     if: always()
     runs-on: ubuntu-latest
     steps:
