@@ -1,0 +1,112 @@
+name: "Post-quantum TLS client matrix"
+
+on:
+  push:
+    branches: [main, "run/pqtls-**"]
+    paths:
+      - "pqtls-app-service-client-matrix/**"
+      - ".github/workflows/pqtls-app-service-client-matrix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+concurrency:
+  group: pqtls-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clients:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, kind: linux }
+          - { os: windows-2022, kind: windows }
+          - { os: windows-2025, kind: windows }
+          - { os: macos-15, kind: macos }
+          - { os: macos-26, kind: macos }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hide the target in the log
+        shell: bash
+        run: echo "::add-mask::$(cat pqtls-app-service-client-matrix/target.txt)"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            11.0.x
+      - uses: actions/setup-python@v5
+        if: matrix.kind != 'linux'
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        if: matrix.kind != 'linux'
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        if: matrix.kind != 'linux'
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/setup-go@v5
+        if: matrix.kind != 'linux'
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Publish the .NET probe
+        shell: bash
+        run: dotnet publish pqtls-app-service-client-matrix/clients/dotnet -c Release -o "$RUNNER_TEMP/probe" --nologo -v q
+
+      - name: Run the clients (Linux and macOS)
+        if: matrix.kind != 'windows'
+        continue-on-error: true
+        run: sudo -E env "PATH=$PATH" python3 pqtls-app-service-client-matrix/run_matrix.py ${{ matrix.kind }} "$GITHUB_WORKSPACE/out/${{ matrix.os }}" "$RUNNER_TEMP/probe"
+
+      - name: Run the clients (Windows)
+        if: matrix.kind == 'windows'
+        continue-on-error: true
+        shell: pwsh
+        run: python pqtls-app-service-client-matrix/run_matrix.py windows "$env:GITHUB_WORKSPACE/out/${{ matrix.os }}" "$env:RUNNER_TEMP/probe"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.os }}
+          path: out/
+          if-no-files-found: warn
+
+  publish:
+    needs: clients
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish the results
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch=ci-results-pqtls-app-service-client-matrix
+          if [ "$GITHUB_REF_NAME" != "main" ]; then branch="$branch-target"; fi
+          python3 pqtls-app-service-client-matrix/summarize.py out > out/summary.md || true
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > out/run.txt
+          target="$(cat pqtls-app-service-client-matrix/target.txt)"
+          if grep -rIl -- "$target" out; then echo "target name found in the results"; exit 1; fi
+          cd out
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

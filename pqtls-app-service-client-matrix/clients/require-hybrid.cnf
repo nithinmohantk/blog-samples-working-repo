@@ -1,0 +1,12 @@
+# OpenSSL configuration that makes every client using the system defaults offer the hybrid group only.
+# A handshake with a server that cannot do X25519MLKEM768 then fails instead of falling back.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_configuration
+
+[ssl_configuration]
+system_default = tls_defaults
+
+[tls_defaults]
+Groups = X25519MLKEM768

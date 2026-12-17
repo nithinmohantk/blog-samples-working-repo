@@ -1,0 +1,12 @@
+# OpenSSL configuration that makes every client using the system defaults offer classical groups only.
+# The hybrid exchange is then never used, even with a server that supports it.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_configuration
+
+[ssl_configuration]
+system_default = tls_defaults
+
+[tls_defaults]
+Groups = X25519:secp256r1:secp384r1
