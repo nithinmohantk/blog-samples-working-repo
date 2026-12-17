@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#C7D3E3"/></marker></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="48" y="62" font-size="31" font-weight="700" fill="#FFFFFF">Qwen4-35B on a Core Ultra 7 268V: <tspan fill="#FF9900">Where the Weights Live</tspan></text>
+<text x="48" y="96" font-size="18" fill="#A9BBD1">llama.cpp b13435, Vulkan on the integrated Arc 140V, 32 GB of memory shared by CPU and GPU</text>
+<rect x="40" y="122" width="880" height="520" rx="14" fill="#14243A" stroke="#2B4365"/>
+<text x="60" y="154" font-size="14" font-weight="700" fill="#A9BBD1" letter-spacing="1">ONE POOL OF PHYSICAL MEMORY: 32 GB LPDDR5X</text>
+<rect x="60" y="172" width="410" height="210" rx="12" fill="#1B2F4B" stroke="#FF9900" stroke-width="2"/>
+<rect x="78" y="190" width="42" height="42" rx="9" fill="#8C4FFF"/><text x="99" y="218" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">GPU</text>
+<text x="134" y="218" font-size="20" font-weight="700" fill="#FFFFFF">Arc 140V via Vulkan</text>
+<text x="80" y="260" font-size="16" fill="#E6EEF8">Attention and non-expert weights</text>
+<text x="80" y="285" font-size="16" fill="#E6EEF8">Experts of the upper layers</text>
+<text x="80" y="310" font-size="16" fill="#A9BBD1">Shared memory, not dedicated VRAM</text>
+<text x="80" y="335" font-size="16" fill="#A9BBD1">Reported budget: 18,502 MiB</text>
+<rect x="490" y="172" width="410" height="210" rx="12" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<rect x="508" y="190" width="42" height="42" rx="9" fill="#ED7100"/><text x="529" y="218" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">CPU</text>
+<text x="564" y="218" font-size="20" font-weight="700" fill="#FFFFFF">CPU host buffers</text>
+<text x="510" y="260" font-size="16" fill="#E6EEF8">Experts of the first N layers</text>
+<text x="510" y="285" font-size="16" fill="#E6EEF8">(--n-cpu-moe N, or all with --cpu-moe)</text>
+<text x="510" y="310" font-size="16" fill="#A9BBD1">Computed by the CPU cores</text>
+<text x="510" y="335" font-size="16" fill="#A9BBD1">Same RAM as the GPU column</text>
+<rect x="60" y="402" width="840" height="220" rx="12" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<rect x="78" y="420" width="42" height="42" rx="9" fill="#3B6EF5"/><text x="99" y="448" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">OS</text>
+<text x="134" y="448" font-size="20" font-weight="700" fill="#FFFFFF">Windows page cache</text>
+<text x="80" y="490" font-size="16" fill="#E6EEF8">Whatever is left holds recently read pages of the model files</text>
+<text x="80" y="515" font-size="16" fill="#E6EEF8">Rows of the n-gram table that were looked up stay here until memory is needed</text>
+<text x="80" y="540" font-size="16" fill="#A9BBD1">The first thing to shrink when the two columns above grow</text>
+<text x="80" y="565" font-size="16" fill="#A9BBD1">At 99% memory in use there is very little of it</text>
+<rect x="980" y="122" width="356" height="520" rx="14" fill="#14243A" stroke="#2B4365"/>
+<text x="1000" y="154" font-size="14" font-weight="700" fill="#A9BBD1" letter-spacing="1">NVMe SSD</text>
+<rect x="1000" y="172" width="316" height="210" rx="12" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<rect x="1018" y="190" width="42" height="42" rx="9" fill="#7AA116"/><text x="1039" y="218" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="1074" y="218" font-size="20" font-weight="700" fill="#FFFFFF">Shard 1: 16.0 GiB</text>
+<text x="1020" y="260" font-size="16" fill="#E6EEF8">Model weights, IQ3_XXS</text>
+<text x="1020" y="285" font-size="16" fill="#E6EEF8">Memory-mapped,</text>
+<text x="1020" y="310" font-size="16" fill="#A9BBD1">then resident</text>
+<text x="1020" y="335" font-size="16" fill="#A9BBD1">in RAM while running</text>
+<rect x="1000" y="402" width="316" height="220" rx="12" fill="#1B2F4B" stroke="#FF9900" stroke-width="2"/>
+<rect x="1018" y="420" width="42" height="42" rx="9" fill="#7AA116"/><text x="1039" y="448" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="1074" y="448" font-size="20" font-weight="700" fill="#FFFFFF">Shard 2: 10.7 GiB</text>
+<text x="1020" y="490" font-size="16" fill="#E6EEF8">Per-layer n-gram table</text>
+<text x="1020" y="515" font-size="16" fill="#E6EEF8">--lazy-mode on:</text>
+<text x="1020" y="540" font-size="16" fill="#A9BBD1">rows read on demand,</text>
+<text x="1020" y="565" font-size="16" fill="#A9BBD1">never loaded whole</text>
+<line x1="973" y1="277" x2="927" y2="277" stroke="#C7D3E3" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="973" y1="512" x2="927" y2="512" stroke="#C7D3E3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+<text x="48" y="686" font-size="17" fill="#FF9900" font-weight="600">Measured on the 268V with --n-cpu-moe 20: 9.7 tokens/s generation, CPU and GPU both saturated, memory 99% in use</text>
+<text x="48" y="714" font-size="15" fill="#A9BBD1">Solid arrow: loaded at start. Dashed arrow: read while generating.</text>
+<text x="48" y="748" font-size="14" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
