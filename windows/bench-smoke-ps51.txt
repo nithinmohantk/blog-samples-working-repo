@@ -1,0 +1,28 @@
+
+
+Config            : A-cpu-only
+Run               : 1
+ExitCode          : 0
+GenTokPerSec      : 63.47
+PromptTokPerSec   : 221.94
+PeakWorkingSetMiB : 834
+PeakGpuSharedMiB  : 0
+ReadFromDiskMiB   : 11
+
+
+
+
+
+Config            : A-cpu-only
+Run               : 2
+ExitCode          : 0
+GenTokPerSec      : 79.42
+PromptTokPerSec   : 236.36
+PeakWorkingSetMiB : 834
+PeakGpuSharedMiB  : 0
+ReadFromDiskMiB   : 11
+
+
+
+Results in out/windows/bench-smoke-ps51
+ps51 exit: 0

@@ -1,0 +1,2 @@
+Available devices:
+  OPENVINO0: GGML_OPENVINO_DEVICE=CPU (selected) - AMD EPYC 9V74 80-Core Processor                 (16378 MiB, 13339 MiB free)

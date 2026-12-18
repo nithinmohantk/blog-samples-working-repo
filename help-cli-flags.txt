@@ -1,0 +1,156 @@
+39:-fa,   --flash-attn [on|off|auto]       set Flash Attention use ('on', 'off', or 'auto', default: 'auto')
+40-                                        (env: LLAMA_ARG_FLASH_ATTN)
+41--p,    --prompt PROMPT                  prompt to start generation with; for system message, use -sys
+42:--perf, --no-perf                       whether to enable internal libllama performance timings (default:
+43-                                        false)
+44-                                        (env: LLAMA_ARG_PERF)
+45--f,    --file FNAME                     a file containing the prompt (default: none)
+46--bf,   --binary-file FNAME              binary file containing the prompt (default: none)
+47--e,    --escape, --no-escape            whether to process escapes sequences (\n, \r, \t, \', \", \\)
+48-                                        (default: true)
+--
+78:-ctk,  --cache-type-k TYPE              KV cache data type for K
+79-                                        allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl,
+80-                                        q5_0, q5_1
+81-                                        (default: f16)
+82-                                        (env: LLAMA_ARG_CACHE_TYPE_K)
+83--ctv,  --cache-type-v TYPE              KV cache data type for V
+84-                                        allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl,
+--
+92:-lm,   --load-mode MODE                 model loading mode (default: auto)
+93-                                        - auto: mmap, unless a device does not support it
+94-                                        - none: no special loading mode
+95-                                        - mmap: memory-map model (if mmap disabled, slower load but may reduce
+96-                                        pageouts if not using mlock)
+97-                                        - mlock: force system to keep model in RAM rather than swapping or
+98-                                        compressing
+--
+104:-lzm,  --lazy-mode MODE                 on-demand reading of certain tensors, for example per-layer embeddings
+105-                                        (default: auto)
+106-                                        - on: read the rows of such tensors from disk on demand instead of
+107-                                        keeping them resident (requires mmap)
+108-                                        - auto: on, but only for tensors larger than 4 GiB
+109-                                        - off: always keep them resident
+110-                                        (env: LLAMA_ARG_LAZY_MODE)
+--
+120:-dev,  --device <dev1,dev2,..>          comma-separated list of devices to use for offloading (none = don't
+121-                                        offload)
+122:                                        use --list-devices to see a list of available devices
+123-                                        (env: LLAMA_ARG_DEVICE)
+124:--list-devices                          print list of available devices and exit
+125:-ot,   --override-tensor <tensor name pattern>=<buffer type>,...
+126-                                        override tensor buffer type
+127-                                        (env: LLAMA_ARG_OVERRIDE_TENSOR)
+128:-cmoe, --cpu-moe                        keep all Mixture of Experts (MoE) weights in the CPU
+129-                                        (env: LLAMA_ARG_CPU_MOE)
+130:-ncmoe, --n-cpu-moe N                   keep the Mixture of Experts (MoE) weights of the first N layers in the
+131-                                        CPU
+132-                                        (env: LLAMA_ARG_N_CPU_MOE)
+133:--moe-cache-mib N                       GPU cache size in MiB for the MoE experts kept in the CPU. with
+134-                                        multiple GPUs, it is split among them like the layers (--tensor-split)
+135-                                        (default: 0, disabled)
+136-                                        (env: LLAMA_ARG_MOE_CACHE_MIB)
+137:--moe-cache-cpu-share F                 share of the MoE cache misses that the CPU computes from the host
+138-                                        experts instead of uploading them to the GPU once the cache is full,
+139-                                        from 0 to 1 (default: 0.00)
+140-                                        (env: LLAMA_ARG_MOE_CACHE_CPU_SHARE)
+141:--moe-cache-fit                         pick the MoE cache arguments that are not given from the free memory
+142:                                        and the CPUs: the experts kept in the CPU, --moe-cache-mib,
+143:                                        --load-mode, --threads, --threads-batch, --ubatch-size and
+144-                                        --batch-size
+145-                                        (env: LLAMA_ARG_MOE_CACHE_FIT)
+146:-ncffn, --n-cpu-ffn N                   keep the dense FFN weights of the first N layers in the CPU
+147:                                        (dense models; for MoE expert weights use --n-cpu-moe)
+148-                                        (env: LLAMA_ARG_N_CPU_FFN)
+149:-ngl,  --gpu-layers, --n-gpu-layers N   max. number of layers to store in VRAM, either an exact number,
+150-                                        'auto', or 'all' (default: auto)
+151-                                        (env: LLAMA_ARG_N_GPU_LAYERS)
+152--sm,   --split-mode {none,layer,row,tensor}
+153-                                        how to split the model across multiple GPUs, one of:
+154-                                        - none: use one GPU only
+155-                                        - layer (default): split layers and KV across GPUs (pipelined)
+--
+166:-fit,  --fit [on|off]                   whether to adjust unset arguments to fit in device memory ('on' or
+167-                                        'off', default: 'on')
+168-                                        (env: LLAMA_ARG_FIT)
+169:-fitt, --fit-target MiB0,MiB1,MiB2,...
+170:                                        target margin per device for --fit, comma-separated list of values,
+171-                                        single value is broadcast across all devices, default: 1024
+172-                                        (env: LLAMA_ARG_FIT_TARGET)
+173:-fitc, --fit-ctx N                      minimum ctx size that can be set by --fit option, default: 4096
+174-                                        (env: LLAMA_ARG_FIT_CTX)
+175---check-tensors                         check model tensor data for invalid values (default: false)
+176---override-kv KEY=TYPE:VALUE,...        advanced option to override model metadata by key. to specify multiple
+177-                                        overrides, either use comma-separated values.
+178-                                        types: int, float, bool, str. example: --override-kv
+179-                                        tokenizer.ggml.add_bos_token=bool:false,tokenizer.ggml.add_eos_token=bool:false
+--
+195:--ple, --shard FNAME,...                extra GGUF shards for the model, comma separated; may be given more
+196-                                        than once
+197:                                        paths may live anywhere, including on different drives; --ple is an
+198:                                        alias for --shard
+199-                                        (env: LLAMA_ARG_SHARD)
+200--mu,   --model-url MODEL_URL            model download url (default: unused)
+201-                                        (env: LLAMA_ARG_MODEL_URL)
+202--dr,   --docker-repo [<repo>/]<model>[:quant]
+203-                                        Docker Hub model repository. repo is optional, default to ai/. quant
+204-                                        is optional, default to :latest.
+--
+251:--spec-draft-type-k, -ctkd, --cache-type-k-draft TYPE
+252-                                        KV cache data type for K for the draft model
+253-                                        allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl,
+254-                                        q5_0, q5_1
+255-                                        (default: f16)
+256-                                        (env: LLAMA_ARG_SPEC_DRAFT_CACHE_TYPE_K)
+257---spec-draft-type-v, -ctvd, --cache-type-v-draft TYPE
+--
+363:--spec-draft-override-tensor, -otd, --override-tensor-draft <tensor name pattern>=<buffer type>,...
+364-                                        override tensor buffer type for draft model
+365:--spec-draft-cpu-moe, -cmoed, --cpu-moe-draft
+366-                                        keep all Mixture of Experts (MoE) weights in the CPU for the draft
+367-                                        model
+368-                                        (env: LLAMA_ARG_SPEC_DRAFT_CPU_MOE)
+369:--spec-draft-n-cpu-moe, --spec-draft-ncmoe, -ncmoed, --n-cpu-moe-draft N
+370-                                        keep the Mixture of Experts (MoE) weights of the first N layers in the
+371-                                        CPU for the draft model
+372-                                        (env: LLAMA_ARG_SPEC_DRAFT_N_CPU_MOE)
+373---spec-draft-n-max N                    number of tokens to draft for speculative decoding (default: 3)
+374-                                        (env: LLAMA_ARG_SPEC_DRAFT_N_MAX)
+375---spec-draft-n-min N                    minimum number of draft tokens to use for speculative decoding
+--
+400:--spec-draft-device, -devd, --device-draft <dev1,dev2,..>
+401-                                        comma-separated list of devices to use for offloading the draft model
+402:                                        (none = don't offload, default: follows --device)
+403:                                        use --list-devices to see a list of available devices
+404:--spec-draft-ngl, -ngld, --gpu-layers-draft, --n-gpu-layers-draft N
+405-                                        max. number of draft model layers to store in VRAM, either an exact
+406-                                        number, 'auto', or 'all' (default: auto)
+407-                                        (env: LLAMA_ARG_N_GPU_LAYERS_DRAFT)
+408---spec-draft-model, -md, --model-draft FNAME
+409-                                        draft model for speculative decoding (default: unused)
+410-                                        (env: LLAMA_ARG_SPEC_DRAFT_MODEL)
+--
+466:--show-timings, --no-show-timings       whether to show timing information after each response (default: true)
+467-                                        (env: LLAMA_ARG_SHOW_TIMINGS)
+468--sysf, --system-prompt-file FNAME       a file containing the system prompt (default: none)
+469--r,    --reverse-prompt PROMPT          halt generation at PROMPT, return control in interactive mode
+470--sp,   --special                        special tokens output enabled (default: false)
+471--st,   --single-turn                    run conversation for a single turn only, then exit when done
+472-                                        will not be interactive if first turn is predefined with --prompt
+--
+481:--mmproj-auto, --no-mmproj, --no-mmproj-auto
+482-                                        whether to use multimodal projector file (if available), useful when
+483-                                        using -hf (default: enabled)
+484-                                        (env: LLAMA_ARG_MMPROJ_AUTO)
+485---mmproj-offload, --no-mmproj-offload   whether to enable GPU offloading for multimodal projector (default:
+486-                                        enabled)
+487-                                        (env: LLAMA_ARG_MMPROJ_OFFLOAD)
+--
+489:                                        follows --device)
+490:                                        use --list-devices to see a list of available devices
+491-                                        (env: MTMD_BACKEND_DEVICE)
+492---image, --audio, --video FILE          path to an image, audio, or video file. use with multimodal models,
+493-                                        use comma-separated values for multiple files
+494---image-min-tokens N                    minimum number of tokens each image can take, only used by vision
+495-                                        models with dynamic resolution (default: read from model)
+496-                                        (env: LLAMA_ARG_IMAGE_MIN_TOKENS)

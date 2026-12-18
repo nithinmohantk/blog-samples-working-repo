@@ -1,0 +1,2 @@
+linux asset: llama-b13435-bin-ubuntu-x64.tar.gz
+llama-cli: ./llama-b13435/llama-cli  unified: ./llama-b13435/llama

@@ -1,0 +1,13 @@
+Usage: ./llama-b13435/llama <command> [options]
+
+Available commands:
+  serve           HTTP API server
+  cli             Command-line interactive interface
+  download        Download a model
+  service         Manage the background server
+  version         Show version
+  licenses        Show third-party licenses
+  help            Show available commands
+
+Run './llama-b13435/llama help all' to show additional commands.
+Run './llama-b13435/llama <command> --help' for command-specific usage.

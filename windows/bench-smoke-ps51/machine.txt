@@ -1,0 +1,12 @@
+﻿date: 2026-12-18T07:57:16.1647810+00:00
+cpu: AMD EPYC 9V74 80-Core Processor                
+ram_mib: 16379 free_mib: 13062
+gpu: Microsoft Hyper-V Video driver 10.0.26100.1150
+os: Microsoft Windows Server 2025 Datacenter build 26100
+power: High performance ac=
+model_file_mib: 409
+powershell: 5.1.26100.34029
+llama: version: 1.2.0-dev (build 13435, commit 0c93da0d7)
+devices:
+Available devices:
+  (none)

@@ -1,0 +1,3 @@
+﻿"Config","Run","ExitCode","TimedOut","Seconds","PromptTokPerSec","GenTokPerSec","LoadMs","PeakWorkingSetMiB","PeakPrivateMiB","PeakGpuSharedMiB","PeakGpuDedicatedMiB","ReadFromDiskMiB","Log"
+"A-cpu-only","1","0","False","1.7","221.94","63.47","426.88","834","865","0","0","11","A-cpu-only-run1.log"
+"A-cpu-only","2","0","False","1.6","236.36","79.42","379.69","834","865","0","0","11","A-cpu-only-run2.log"
