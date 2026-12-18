@@ -57,6 +57,8 @@ $configs = [ordered]@{
     'I-all-on-gpu'          = @('-ngl', 'all', '--fit', 'off') + $engram
     'J-cpu-moe-cache-4096'  = @('-ngl', 'all', '-cmoe', '--moe-cache-mib', '4096', '--fit', 'off') + $engram
     'K-cache-1024-share-50' = @('-ngl', 'all', '-cmoe', '--moe-cache-mib', '1024', '--moe-cache-cpu-share', '0.5', '--fit', 'off') + $engram
+    # llama.cpp warns that CPU overrides with mmap are slower; this is configuration C without mmap.
+    'L-cpu-moe-load-none'   = @('-ngl', 'all', '-cmoe', '--fit', 'off', '-lm', 'none', '-ot', 'per_layer_token_embd=CPU')
 }
 
 function Get-GpuProcessMemoryMiB([int] $ProcessId, [string] $Kind) {
