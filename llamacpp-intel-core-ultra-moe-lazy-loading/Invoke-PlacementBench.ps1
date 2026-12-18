@@ -53,6 +53,10 @@ $configs = [ordered]@{
     'F-cpu-moe-cache-1024'  = @('-ngl', 'all', '-cmoe', '--moe-cache-mib', '1024', '--fit', 'off') + $engram
     'G-cpu-moe-cache-fit'   = @('-ngl', 'all', '-cmoe', '--moe-cache-fit', '-lzm', 'on')      # no -ot: see the article
     'H-lazy-off'            = @('-ngl', 'all', '-cmoe', '--fit', 'off', '-lm', 'mmap', '-lzm', 'off', '-ot', 'per_layer_token_embd=CPU')
+    # For machines where everything may fit: no experts held back, a larger cache, and a CPU share of the misses.
+    'I-all-on-gpu'          = @('-ngl', 'all', '--fit', 'off') + $engram
+    'J-cpu-moe-cache-4096'  = @('-ngl', 'all', '-cmoe', '--moe-cache-mib', '4096', '--fit', 'off') + $engram
+    'K-cache-1024-share-50' = @('-ngl', 'all', '-cmoe', '--moe-cache-mib', '1024', '--moe-cache-cpu-share', '0.5', '--fit', 'off') + $engram
 }
 
 function Get-GpuProcessMemoryMiB([int] $ProcessId, [string] $Kind) {
@@ -67,8 +71,9 @@ function Invoke-One([string] $Name, [object[]] $Extra, [int] $Round) {
     $arguments = @($common + $Extra | ForEach-Object { $_.ToString() })
     if ($DryRun) { "{0}: llama-completion.exe {1}" -f $Name, ($arguments -join ' '); return $null }
 
+    # One quoted argument string: works in Windows PowerShell 5.1 (.NET Framework) and PowerShell 7 alike.
     $info = [System.Diagnostics.ProcessStartInfo]::new($exe)
-    foreach ($a in $arguments) { [void] $info.ArgumentList.Add($a) }
+    $info.Arguments = ($arguments | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
     $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true; $info.UseShellExecute = $false
     $process = [System.Diagnostics.Process]::new(); $process.StartInfo = $info
     $output = [System.Text.StringBuilder]::new()
@@ -117,6 +122,12 @@ function Invoke-One([string] $Name, [object[]] $Extra, [int] $Round) {
     }
 }
 
+# Native tools write banners to the error stream; under 'Stop' Windows PowerShell 5.1 turns that into an exception.
+function Invoke-Tool([string] $Path, [string[]] $ToolArgs) {
+    $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { & $Path @ToolArgs 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $previous }
+}
+
 # What the machine is, without names or serial numbers.
 if (-not $DryRun) {
     $os = Get-CimInstance Win32_OperatingSystem
@@ -128,8 +139,9 @@ if (-not $DryRun) {
         "os: $($os.Caption) build $($os.BuildNumber)"
         "power: $((Get-CimInstance -Namespace root\cimv2\power -ClassName Win32_PowerPlan -Filter 'IsActive=true' -ErrorAction SilentlyContinue).ElementName) ac=$((Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue).BatteryStatus)"
         "model_file_mib: $([math]::Round((Get-Item $Model).Length / 1MB))"
-        "llama: $((& (Join-Path $LlamaDir 'llama-cli.exe') --version 2>&1 | Select-Object -First 1))"
-        "devices:"; (& (Join-Path $LlamaDir 'llama-cli.exe') --list-devices 2>&1)
+        "powershell: $($PSVersionTable.PSVersion)"
+        "llama: $(Invoke-Tool (Join-Path $LlamaDir 'llama-cli.exe') @('--version') | Select-Object -First 1)"
+        "devices:"; (Invoke-Tool (Join-Path $LlamaDir 'llama-cli.exe') @('--list-devices'))
     ) | Set-Content (Join-Path $OutDir 'machine.txt') -Encoding utf8
 }
 
