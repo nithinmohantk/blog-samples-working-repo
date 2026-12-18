@@ -67,12 +67,16 @@ jobs:
           curl.exe -sL -o "$cpu\small.gguf" "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf"
           "small model bytes: $((Get-Item "$cpu\small.gguf").Length)" | Add-Content out/windows/bench-parse.txt
           try { & $s -LlamaDir $bin -Model "$cpu\small.gguf" -OutDir out/windows/bench-smoke -Only 'A-cpu-only' -Repeat 1 -Tokens 48 -ContextSize 1024 *> out/windows/bench-smoke.txt } catch { "smoke failed: $_" | Add-Content out/windows/bench-smoke.txt }
+          # The same pass under Windows PowerShell 5.1, which is what most people have open.
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $s -LlamaDir $bin -Model "$cpu\small.gguf" -OutDir out/windows/bench-smoke-ps51 -Only A-cpu-only -Repeat 2 -Tokens 48 -ContextSize 1024 *> out/windows/bench-smoke-ps51.txt
+          "ps51 exit: $LASTEXITCODE" | Add-Content out/windows/bench-smoke-ps51.txt
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows, path: out/ }
 
   lazy:
+    if: "!contains(github.event.head_commit.message, '[no-lazy]')"
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
