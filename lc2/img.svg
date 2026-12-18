@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="48" y="58" font-size="31" font-weight="700" fill="#FFFFFF">Qwen4-35B on a 64 GB Intel Laptop: <tspan fill="#FF9900">Generation Speed by Placement</tspan></text>
+<text x="48" y="90" font-size="17" fill="#A9BBD1">Core Ultra 7 265H, Arc 140T, llama.cpp b13435 Vulkan, UD-Q4_K_XL, 6 threads, median of 3 runs, tokens per second</text>
+<rect x="40" y="108" width="1296" height="572" rx="14" fill="#14243A" stroke="#2B4365"/>
+<text x="504" y="155" font-size="16.5" fill="#E6EEF8" text-anchor="end">Default, no placement flags</text>
+<rect x="520" y="135" width="687" height="30" rx="5" fill="#7AA116"/>
+<text x="1217" y="156" font-size="17" font-weight="700" fill="#FFFFFF">14.32</text>
+<text x="504" y="204" font-size="16.5" fill="#E6EEF8" text-anchor="end">All layers and experts on GPU</text>
+<rect x="520" y="184" width="685" height="30" rx="5" fill="#7AA116"/>
+<text x="1215" y="205" font-size="17" font-weight="700" fill="#FFFFFF">14.28</text>
+<text x="504" y="253" font-size="16.5" fill="#E6EEF8" text-anchor="end">Experts of first 20 layers on CPU</text>
+<rect x="520" y="233" width="514" height="30" rx="5" fill="#3B6EF5"/>
+<text x="1044" y="254" font-size="17" font-weight="700" fill="#FFFFFF">10.70</text>
+<text x="504" y="302" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU + automatic cache fit (10 GiB)</text>
+<rect x="520" y="282" width="496" height="30" rx="5" fill="#8C4FFF"/>
+<text x="1026" y="303" font-size="17" font-weight="700" fill="#FFFFFF">10.33</text>
+<text x="504" y="351" font-size="16.5" fill="#E6EEF8" text-anchor="end">Experts of first 30 layers on CPU</text>
+<rect x="520" y="331" width="489" height="30" rx="5" fill="#3B6EF5"/>
+<text x="1019" y="352" font-size="17" font-weight="700" fill="#FFFFFF">10.18</text>
+<text x="504" y="400" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU, no mmap</text>
+<rect x="520" y="380" width="473" height="30" rx="5" fill="#3B6EF5"/>
+<text x="1003" y="401" font-size="17" font-weight="700" fill="#FFFFFF">9.86</text>
+<text x="504" y="449" font-size="16.5" fill="#E6EEF8" text-anchor="end">CPU only, no GPU</text>
+<rect x="520" y="429" width="448" height="30" rx="5" fill="#5A6B86"/>
+<text x="978" y="450" font-size="17" font-weight="700" fill="#FFFFFF">9.34</text>
+<text x="504" y="498" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU</text>
+<rect x="520" y="478" width="448" height="30" rx="5" fill="#3B6EF5"/>
+<text x="978" y="499" font-size="17" font-weight="700" fill="#FFFFFF">9.33</text>
+<text x="504" y="547" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU + 4 GiB cache</text>
+<rect x="520" y="527" width="287" height="30" rx="5" fill="#DD344C"/>
+<text x="817" y="548" font-size="17" font-weight="700" fill="#FFFFFF">5.98</text>
+<text x="504" y="596" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU + 1 GiB cache, CPU share 0.5</text>
+<rect x="520" y="576" width="285" height="30" rx="5" fill="#DD344C"/>
+<text x="815" y="597" font-size="17" font-weight="700" fill="#FFFFFF">5.94</text>
+<text x="504" y="645" font-size="16.5" fill="#E6EEF8" text-anchor="end">All experts on CPU + 1 GiB cache</text>
+<rect x="520" y="625" width="185" height="30" rx="5" fill="#DD344C"/>
+<text x="715" y="646" font-size="17" font-weight="700" fill="#FFFFFF">3.86</text>
+<rect x="48" y="696" width="16" height="16" rx="3" fill="#7AA116"/><text x="72" y="710" font-size="15" fill="#A9BBD1">Everything on GPU</text>
+<rect x="238.2" y="696" width="16" height="16" rx="3" fill="#3B6EF5"/><text x="262.2" y="710" font-size="15" fill="#A9BBD1">Experts held on CPU</text>
+<rect x="445.6" y="696" width="16" height="16" rx="3" fill="#8C4FFF"/><text x="469.6" y="710" font-size="15" fill="#A9BBD1">Automatic cache</text>
+<rect x="618.6" y="696" width="16" height="16" rx="3" fill="#DD344C"/><text x="642.6" y="710" font-size="15" fill="#A9BBD1">Fixed cache</text>
+<rect x="757.2" y="696" width="16" height="16" rx="3" fill="#5A6B86"/><text x="781.2" y="710" font-size="15" fill="#A9BBD1">No GPU</text>
+<text x="48" y="748" font-size="14" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
