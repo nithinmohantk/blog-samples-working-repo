@@ -1,0 +1,80 @@
+0.00.263.180 I llama_completion: llama backend init
+0.00.263.196 I llama_completion: load the model and apply lora adapter, if any
+0.00.924.343 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.00.939.542 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.939.552 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.939.617 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.939.621 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.939.636 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.939.569 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.939.716 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.939.729 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.939.701 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.939.754 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.939.772 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.939.777 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.939.783 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.939.800 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.939.817 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.939.825 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.939.821 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.939.873 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.939.841 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.939.888 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.939.904 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.939.920 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.939.936 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.940.017 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.940.128 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.00.940.167 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.940.174 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.940.181 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.940.188 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.940.210 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.06.086.495 I cmn          init: llama threadpool init, n_threads = 6
+0.10.552.417 I 
+0.10.552.463 I system_info: n_threads = 6 (n_threads_batch = 6) / 16 | Vulkan : CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.10.552.463 I 
+0.10.552.518 I sampler seed: 4294967295
+0.10.552.531 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.10.552.540 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.10.552.540 I generate: n_ctx = 4096, n_batch = 2048, n_predict = 256, n_keep = 0
+0.10.552.540 I 
+
+
+Here is a C# method that parses an ISO 8601 date string and returns null for invalid inputs:
+
+```csharp
+public static DateTime? ParseIsoDate(string input)
+{
+    if (DateTime.TryParseExact(input, "yyyy-MM-dd",
+        CultureInfo.InvariantCulture,
+        DateTimeStyles.None, out DateTime result))
+    {
+        return result;
+    }
+    return null;
+}
+```
+
+Explanation of each step:
+1. The method accepts a string parameter `input` and returns a nullable `DateTime?` type, which allows it to return either a valid DateTime value or null.
+2. `DateTime.TryParseExact` is used with the format string "yyyy-MM-dd" to strictly match the ISO 8601 date format. This ensures that only strings in exactly this format are accepted.
+3. `CultureInfo.InvariantCulture` is used to ensure consistent parsing regardless of the system's locale settings, preventing issues with different date formats in different regions.
+4. `DateTimeStyles.None` specifies that no special styles (like allowing single-digit days or ignoring leading/trailing whitespaces) should be applied.
+5. If parsing succeeds, the method returns the parsed DateTime value. If parsing
+1.00.090.915 I common_perf_print:    samplers time =      69.01 ms /   286 tokens
+1.00.090.924 I common_perf_print:        load time =   10147.12 ms
+1.00.090.929 I common_perf_print: prompt eval time =    6724.60 ms /    30 tokens (  224.15 ms per token,     4.46 tokens per second)
+1.00.090.943 I common_perf_print:        eval time =   42649.97 ms /   255 runs   (  167.25 ms per token,     5.98 tokens per second)
+
+1.00.090.944 I common_perf_print:       total time =   49538.51 ms /   285 tokens
+1.00.090.947 I common_perf_print: unaccounted time =      18.60 ms /   0.0 %      (total - sampling - prompt eval - eval) / (total)
+1.00.090.947 I common_perf_print:    graphs reused =        252
+1.00.090.948 I common_perf_print:   graph reallocs =          2    /     0        (same size) / (changed size)
+1.00.090.911 I common_perf_print:    sampling time =     145.34 ms
+

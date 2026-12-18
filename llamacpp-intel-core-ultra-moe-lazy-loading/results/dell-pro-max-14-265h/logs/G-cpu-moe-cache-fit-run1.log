@@ -1,0 +1,87 @@
+0.00.179.959 I llama_completion: llama backend init
+0.00.179.974 I llama_completion: load the model and apply lora adapter, if any
+0.02.292.231 I common_moe_cache_fit:   experts in the CPU     : kept as given
+0.02.292.222 I common_moe_cache_fit: MoE cache arguments, 20672 MiB of weights in the CPU:
+0.02.292.232 I common_moe_cache_fit:   --ubatch-size          : 2048 (2560 MiB of compute buffers on the devices)
+0.02.292.232 I common_moe_cache_fit:   --load-mode            : auto (pinned host experts only help the CUDA backend)
+0.02.292.233 I common_moe_cache_fit:   --moe-cache-cpu-share  : 0.00 (not measured on this machine)
+0.02.292.234 I common_moe_cache_fit:   --threads              : 6, batch 6 (not changed)
+0.02.292.234 I common_moe_cache_fit:   --moe-cache-mib        : 10134 (37035 free - 2324 model - 163 context - 2560 compute - 1024 margin - 72, at most the 20672 MiB of host weights)
+0.02.292.244 I common_moe_cache_fit: same as: --moe-cache-mib 10134 --moe-cache-cpu-share 0.00 -lm auto -t 6 -tb 6 -ub 2048
+0.03.900.602 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.03.900.613 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.03.900.629 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.03.900.672 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.03.900.676 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.03.900.692 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.03.900.752 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.03.900.766 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.03.900.779 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.03.900.804 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.03.900.818 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.03.900.822 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.03.900.827 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.03.900.843 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.03.900.858 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.03.900.863 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.03.900.868 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.03.900.896 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.03.900.924 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.03.900.940 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.03.900.956 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.03.900.972 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.03.900.987 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.03.901.003 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.03.901.020 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.03.901.036 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.03.901.042 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.03.901.047 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.03.901.051 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.03.901.069 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.28.548.862 I cmn          init: llama threadpool init, n_threads = 6
+0.32.494.519 I 
+0.32.494.828 I system_info: n_threads = 6 (n_threads_batch = 6) / 16 | Vulkan : CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.32.494.834 I 
+0.32.495.080 I sampler seed: 4294967295
+0.32.495.100 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.32.495.112 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.32.495.112 I generate: n_ctx = 4096, n_batch = 2048, n_predict = 256, n_keep = 0
+0.32.495.112 I 
+
+
+Here is a C# method that parses an ISO 8601 date string and returns null for invalid inputs:
+
+```csharp
+public static DateTime? ParseIsoDate(string input)
+{
+    if (DateTime.TryParseExact(input, "yyyy-MM-dd",
+        CultureInfo.InvariantCulture,
+        DateTimeStyles.None, out DateTime result))
+    {
+        return result;
+    }
+    return null;
+}
+```
+
+Explanation of each step:
+1. The method accepts a string parameter `input` and returns a nullable `DateTime?` type, which allows it to return either a valid DateTime value or null.
+2. `DateTime.TryParseExact` is used with the format string "yyyy-MM-dd" to strictly match the ISO 8601 date format. This ensures that only strings in exactly this format are accepted.
+3. `CultureInfo.InvariantCulture` is used to ensure consistent parsing regardless of the system's locale settings, preventing issues with different date formats in different regions.
+4. `DateTimeStyles.None` specifies that no special styles (like allowing single-digit days or ignoring leading/trailing whitespaces) should be applied.
+5. If parsing succeeds, the method returns the parsed DateTime value. If parsing
+
+0.59.034.035 I common_perf_print:    sampling time =     154.72 ms
+0.59.034.039 I common_perf_print:    samplers time =      75.06 ms /   286 tokens
+0.59.034.047 I common_perf_print:        load time =   29125.00 ms
+0.59.034.053 I common_perf_print: prompt eval time =    1079.20 ms /    30 tokens (   35.97 ms per token,    27.80 tokens per second)
+0.59.034.056 I common_perf_print:        eval time =   25287.33 ms /   255 runs   (   99.17 ms per token,    10.08 tokens per second)
+0.59.034.058 I common_perf_print:       total time =   26539.53 ms /   285 tokens
+0.59.034.061 I common_perf_print: unaccounted time =      18.29 ms /   0.1 %      (total - sampling - prompt eval - eval) / (total)
+0.59.034.066 I common_perf_print:    graphs reused =        252
+0.59.034.067 I common_perf_print:   graph reallocs =          2    /     0        (same size) / (changed size)
+

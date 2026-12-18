@@ -1,0 +1,74 @@
+0.00.238.641 I llama_completion: load the model and apply lora adapter, if any
+0.00.238.632 I llama_completion: llama backend init
+0.00.634.135 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.00.686.603 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.686.629 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.686.672 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.686.676 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.686.691 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.686.751 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.686.765 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.686.801 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.686.778 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.686.614 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.686.815 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.686.819 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.686.824 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.686.839 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.686.854 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.686.858 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.686.862 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.686.876 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.686.904 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.686.918 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.686.932 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.686.947 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.686.961 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.686.976 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.686.990 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.00.687.006 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.687.011 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.687.021 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.687.037 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.00.687.016 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.09.478.356 I cmn          init: llama threadpool init, n_threads = 6
+0.12.178.376 I 
+0.12.178.562 I system_info: n_threads = 6 (n_threads_batch = 6) / 16 | Vulkan : CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.12.178.576 I 
+0.12.178.716 I sampler seed: 4294967295
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.12.178.778 I sampler params: 
+0.12.178.819 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.12.178.820 I generate: n_ctx = 4096, n_batch = 2048, n_predict = 256, n_keep = 0
+0.12.178.820 I 
+
+
+The method uses DateTime.TryParseExact with the format "yyyy-MM-dd" and InvariantCulture. It returns a nullable DateTime. If parsing fails, it returns null. Example:
+
+public static DateTime? ParseIsoDate(string input)
+{
+    if (DateTime.TryParseExact(input, "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.None, out DateTime result))
+    {
+        return result;
+    }
+    return null;
+}
+
+
+
+0.33.730.011 I common_perf_print:    sampling time =     107.87 ms
+0.33.730.014 I common_perf_print:    samplers time =      46.61 ms /   233 tokens
+0.33.730.015 I common_perf_print:        load time =   11858.30 ms
+0.33.730.017 I common_perf_print: prompt eval time =    1589.62 ms /    30 tokens (   52.99 ms per token,    18.87 tokens per second)
+0.33.730.019 I common_perf_print:        eval time =   19840.91 ms /   202 runs   (   98.22 ms per token,    10.18 tokens per second)
+0.33.730.020 I common_perf_print:       total time =   21551.65 ms /   232 tokens
+0.33.730.022 I common_perf_print: unaccounted time =      13.24 ms /   0.1 %      (total - sampling - prompt eval - eval) / (total)
+0.33.730.023 I common_perf_print:    graphs reused =        201
+0.33.730.024 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)
+This approach is safe because it does not throw exceptions on invalid input; instead, it returns null, making it suitable for handling user-provided or external data. The use of InvariantCulture ensures consistent parsing regardless of the system's locale settings. The DateTimeStyles.None flag specifies that no special handling (like allowing single-digit days or ignoring leading/trailing whitespaces) is applied, enforcing strict format matching. This method is ideal for scenarios where you need to validate and parse dates without risking runtime exceptions. [end of text]
+

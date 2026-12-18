@@ -1,0 +1,12 @@
+date: 2026-12-18T08:26:54.0267460+00:00
+cpu: Intel(R) Core(TM) Ultra 7 265H
+ram_mib: 64981 free_mib: 48279
+gpu: Intel(R) Arc(TM) 140T GPU (32GB) driver 32.0.101.9028
+os: Microsoft Windows 11 Pro build 26300
+power: Balanced ac=2
+model_file_mib: 23574
+powershell: 7.7.1
+llama: version: 1.2.0-dev (build 13435, commit 0c93da0d7)
+devices:
+Available devices:
+  Vulkan0: Intel(R) Arc(TM) 140T GPU (32GB) (37039 MiB, 37038 MiB free)

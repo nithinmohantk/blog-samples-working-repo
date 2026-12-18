@@ -1,10 +1,13 @@
 # llama.cpp on an Intel Core Ultra 7 268V: expert offload and SSD-backed embeddings
 
-Sample for the article [Beyond VRAM: Qwen4-35B on an Intel Core Ultra 7 268V with llama.cpp, Expert Offload and SSD-Backed Embeddings](https://www.dataa.dev/2026/12/17/beyond-vram-qwen4-35b-intel-core-ultra-7-268v-llama-cpp-expert-offload-ssd-backed-embeddings/).
+Sample for two articles:
+
+- [llama.cpp on a 64 GB Intel Laptop: Twelve Placement Configurations for Qwen4-35B, Measured](https://www.dataa.dev/2026/12/18/llama-cpp-64gb-intel-laptop-twelve-placement-configurations-qwen4-35b-measured/)
+- [Beyond VRAM: Qwen4-35B on an Intel Core Ultra 7 268V with llama.cpp, Expert Offload and SSD-Backed Embeddings](https://www.dataa.dev/2026/12/17/beyond-vram-qwen4-35b-intel-core-ultra-7-268v-llama-cpp-expert-offload-ssd-backed-embeddings/).
 
 | Path | Purpose |
 |---|---|
-| `Invoke-PlacementBench.ps1` | Windows: runs one model through eight placement configurations and records speed, working set, GPU shared memory and disk reads |
+| `Invoke-PlacementBench.ps1` | Windows (PowerShell 5.1 or 7): runs one model through twelve placement configurations and records speed, working set, GPU shared memory and disk reads |
 | `measure.py` | Linux: runs a command and samples its resident memory (anonymous and file-backed), disk reads and major faults from `/proc` |
 | `ci-lazy.sh` | Linux, CPU only: `--lazy-mode` on, auto and off with a model larger than the machine's RAM |
 | `ci-discover.sh` | Records the release assets, the help text of the placement flags and the model file sizes |
@@ -44,6 +47,30 @@ other applications open. Flags: `--load-mode mmap --lazy-mode on -ot per_layer_t
 
 Figures are from the llama.cpp timing line and Windows Task Manager. This is one run, not a benchmark.
 
+### Dell Pro Max 14, Core Ultra 7 265H, Arc 140T, 64 GB, Windows 11 Pro build 26300 (18 December 2026)
+
+llama.cpp b13435 Vulkan, UD-Q4_K_XL (23,574 MiB plus the 10.7 GiB table), 30-token prompt, up to 256 tokens,
+`-t 6 -c 4096`, Balanced power mode on mains, 48,279 MiB free at the start. Median of 3 runs.
+Raw data: `results/dell-pro-max-14-265h/` (summary, machine description, all 36 logs).
+
+| Id | Configuration | Generation t/s | Prompt t/s | Load s | Peak working set MiB | Peak GPU shared MiB |
+|---|---|---|---|---|---|---|
+| B | default, `--fit` decides | 14.32 | 39.7 | 27.7 | 46,493 | 23,549 |
+| I | `-ngl all` | 14.28 | 42.3 | 26.7 | 46,492 | 23,548 |
+| E | `-ngl all -ncmoe 20` | 10.70 | 22.8 | 16.5 | 33,713 | 14,158 |
+| G | `-ngl all -cmoe --moe-cache-fit` (picked 10,134 MiB) | 10.33 | 28.6 | 27.9 | 36,241 | 36,047 |
+| D | `-ngl all -ncmoe 30` | 10.18 | 18.9 | 12.4 | 26,170 | 8,782 |
+| L | `-ngl all -cmoe -lm none` | 9.86 | 47.0 | 37.4 | 34,987 | 23,809 |
+| A | `-ngl 0` | 9.34 | 12.7 | 4.3 | 16,837 | 640 |
+| C | `-ngl all -cmoe` | 9.33 | 17.1 | 7.6 | 18,249 | 3,126 |
+| H | C with `-lzm off` | 9.33 | 17.0 | 8.8 | 18,457 | 3,126 |
+| J | C with `--moe-cache-mib 4096` | 5.98 | 4.5 | 9.6 | 22,998 | 7,251 |
+| K | C with `--moe-cache-mib 1024 --moe-cache-cpu-share 0.5` | 5.94 | 17.0 | 8.3 | 19,914 | 4,156 |
+| F | C with `--moe-cache-mib 1024` | 3.86 | 16.6 | 10.3 | 19,925 | 4,156 |
+
+An earlier pass with 4 threads and less free memory is in `summary-first-run-4-threads.csv` (A 7.96, B 13.82, C 9.24 t/s).
+The `ReadFromDiskMiB` column counts explicit reads only and does not reflect memory-mapped access.
+
 ### Lazy loading on a 16 GB machine without a GPU (17 December 2026)
 
 Hosted Linux runner, 4 vCPU (Xeon 6973P-C), 15,982 MiB RAM, b13435 CPU build, UD-IQ2_XXS
@@ -70,6 +97,6 @@ names, the executables in the Vulkan package and the model file sizes.
 
 ## Limits
 
-The 268V figures are one run. The MoE cache, `--moe-cache-fit`, `--cpu-moe`, SYCL and OpenVINO inference were not run.
+The 268V figures are one run; the MoE cache and automatic fit were measured only on the 265H. SYCL and OpenVINO inference were not run.
 The Linux test has no GPU and measures only the effect of lazy reading on memory and disk.
-The benchmark script was checked on a hosted Windows machine with the CPU package and a 0.6B model, not on the 268V.
+The benchmark script is smoke-tested on a hosted Windows machine under PowerShell 5.1 and 7 with the CPU package and a 0.6B model.

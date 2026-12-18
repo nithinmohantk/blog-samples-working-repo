@@ -1,0 +1,72 @@
+0.00.417.214 I llama_completion: llama backend init
+0.00.417.234 I llama_completion: load the model and apply lora adapter, if any
+0.00.958.473 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.00.988.055 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.988.082 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.988.133 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.988.272 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.988.291 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.988.339 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.988.554 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.988.609 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.988.653 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.988.728 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.988.826 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.988.840 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.988.854 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.988.898 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.988.943 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.988.954 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.988.965 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.989.008 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.989.092 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.989.137 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.989.176 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.989.221 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.989.261 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.989.306 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.989.393 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.989.412 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.989.427 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.989.439 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.989.486 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.00.989.351 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.05.996.669 I cmn          init: llama threadpool init, n_threads = 6
+0.10.969.211 I 
+0.10.969.306 I system_info: n_threads = 6 (n_threads_batch = 6) / 16 | Vulkan : CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.10.969.312 I 
+0.10.969.508 I sampler seed: 4294967295
+0.10.969.549 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.10.969.576 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.10.969.577 I generate: n_ctx = 4096, n_batch = 2048, n_predict = 256, n_keep = 0
+0.10.969.578 I 
+
+
+The method uses DateTime.TryParseExact with the format "yyyy-MM-dd" and InvariantCulture. It returns the parsed DateTime if successful, otherwise null. Example:
+
+public DateTime? ParseIsoDate(string input)
+{
+    if (DateTime.TryParseExact(input, "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.None, out DateTime result))
+        return result;
+    return null;
+}
+
+
+
+1.15.425.780 I common_perf_print:    sampling time =     133.45 ms
+1.15.425.783 I common_perf_print:    samplers time =      62.96 ms /   272 tokens
+1.15.425.785 I common_perf_print:        load time =   10419.39 ms
+1.15.425.789 I common_perf_print: prompt eval time =    1880.34 ms /    30 tokens (   62.68 ms per token,    15.95 tokens per second)
+1.15.425.793 I common_perf_print:        eval time =   62425.83 ms /   241 runs   (  259.03 ms per token,     3.86 tokens per second)
+1.15.425.794 I common_perf_print:       total time =   64456.59 ms /   271 tokens
+1.15.425.797 I common_perf_print: unaccounted time =      16.97 ms /   0.0 %      (total - sampling - prompt eval - eval) / (total)
+1.15.425.799 I common_perf_print:    graphs reused =        238
+1.15.425.800 I common_perf_print:   graph reallocs =          1    /     0        (same size) / (changed size)
+Explanation: TryParseExact attempts to parse the string using the exact format. If parsing fails, it returns false and the method returns null. Using InvariantCulture ensures consistent parsing regardless of the system's locale settings. The nullable return type (DateTime?) allows the method to represent the absence of a valid date. This approach is robust because it validates both the format and the semantic validity of the date (e.g., rejecting "2023-02-30" as an invalid date). The DateTimeStyles.None flag ensures no special handling of time zones or other styles. This method is suitable for parsing ISO 8601 date strings in applications where invalid input should be gracefully handled by returning null rather than throwing an exception. [end of text]
+
