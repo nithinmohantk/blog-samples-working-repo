@@ -1,6 +1,6 @@
 # Policy-based routing on AWS Transit Gateway: selective inspection
 
-Sample for the article [Policy-Based Routing on AWS Transit Gateway: Selective Inspection Without Extra VPCs](https://www.dataa.dev/?s=Policy-Based+Routing+on+AWS+Transit+Gateway).
+Sample for the article [Policy-Based Routing on AWS Transit Gateway: Selective Inspection Without Extra VPCs](https://www.dataa.dev/2026/08/04/policy-based-routing-aws-transit-gateway-selective-inspection-without-extra-vpcs/).
 
 **No AWS account is used and no transit gateway is created.** The sample is an offline model of the documented
 evaluation rules plus a boto3 applier that is checked against the EC2 API definition with botocore's Stubber.
