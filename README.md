@@ -112,6 +112,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `dotnet11-app-service-linux-vs-windows` | [.NET 11 on Azure App Service, Linux by Default: One Package on Linux and Windows, Tested](https://www.dataa.dev/2026/12/13/dotnet-11-azure-app-service-linux-default-one-package-linux-windows-tested/) | C#, Bash |
 | `pqtls-app-service-client-matrix` | [Post-Quantum TLS on Azure App Service and Functions: Which Clients Get X25519MLKEM768, Tested](https://www.dataa.dev/2026/12/14/post-quantum-tls-azure-app-service-functions-which-clients-get-x25519mlkem768-tested/) | Python, C#, Bash |
 | `llamacpp-intel-core-ultra-moe-lazy-loading` | [llama.cpp on a 64 GB Intel Laptop: Twelve Placement Configurations for Qwen4-35B, Measured](https://www.dataa.dev/2026/12/18/llama-cpp-64gb-intel-laptop-twelve-placement-configurations-qwen4-35b-measured/); [Beyond VRAM: Qwen4-35B on an Intel Core Ultra 7 268V with llama.cpp, Expert Offload and SSD-Backed Embeddings](https://www.dataa.dev/2026/12/17/beyond-vram-qwen4-35b-intel-core-ultra-7-268v-llama-cpp-expert-offload-ssd-backed-embeddings/) | PowerShell, Python, Bash |
+| `tgw-policy-based-routing-inspection` | Policy-Based Routing on AWS Transit Gateway: Selective Inspection Without Extra VPCs | Python |
 
 ## Verification status
 
