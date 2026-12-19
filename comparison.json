@@ -1,0 +1,236 @@
+[
+ {
+  "design": "Policy-based routing",
+  "attachments": 3,
+  "route_tables": 3,
+  "policy_tables": 2,
+  "policy_entries": 6,
+  "delivered": 8,
+  "symmetric": 8,
+  "inspected_when_required": 4,
+  "required": 4,
+  "inspected_unnecessarily": 0,
+  "flows": [
+   {
+    "flow": "Web tier A to app tier B, HTTPS",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-a > spoke-b"
+   },
+   {
+    "flow": "App tier A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "App tier A to database subnet B, metrics on TCP 9187",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-a > spoke-b"
+   },
+   {
+    "flow": "Sensitive subnet A to app tier B, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "Sensitive subnet A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "App tier B to sensitive subnet A, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-b > inspection > spoke-a"
+   },
+   {
+    "flow": "App tier B to web tier A, DNS over UDP",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-b > spoke-a"
+   },
+   {
+    "flow": "App tier A to app tier B, ICMP echo",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-a > spoke-b"
+   }
+  ]
+ },
+ {
+  "design": "Inspect everything",
+  "attachments": 3,
+  "route_tables": 3,
+  "policy_tables": 0,
+  "policy_entries": 0,
+  "delivered": 8,
+  "symmetric": 8,
+  "inspected_when_required": 4,
+  "required": 4,
+  "inspected_unnecessarily": 4,
+  "flows": [
+   {
+    "flow": "Web tier A to app tier B, HTTPS",
+    "required": false,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "App tier A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "App tier A to database subnet B, metrics on TCP 9187",
+    "required": false,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "Sensitive subnet A to app tier B, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "Sensitive subnet A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   },
+   {
+    "flow": "App tier B to sensitive subnet A, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-b > inspection > spoke-a"
+   },
+   {
+    "flow": "App tier B to web tier A, DNS over UDP",
+    "required": false,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-b > inspection > spoke-a"
+   },
+   {
+    "flow": "App tier A to app tier B, ICMP echo",
+    "required": false,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b"
+   }
+  ]
+ },
+ {
+  "design": "Split VPCs",
+  "attachments": 5,
+  "route_tables": 3,
+  "policy_tables": 0,
+  "policy_entries": 0,
+  "delivered": 8,
+  "symmetric": 8,
+  "inspected_when_required": 4,
+  "required": 4,
+  "inspected_unnecessarily": 1,
+  "flows": [
+   {
+    "flow": "Web tier A to app tier B, HTTPS",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-a > spoke-b"
+   },
+   {
+    "flow": "App tier A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b-database"
+   },
+   {
+    "flow": "App tier A to database subnet B, metrics on TCP 9187",
+    "required": false,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a > inspection > spoke-b-database"
+   },
+   {
+    "flow": "Sensitive subnet A to app tier B, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a-sensitive > inspection > spoke-b"
+   },
+   {
+    "flow": "Sensitive subnet A to database B, PostgreSQL",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-a-sensitive > inspection > spoke-b-database"
+   },
+   {
+    "flow": "App tier B to sensitive subnet A, HTTPS",
+    "required": true,
+    "forward": true,
+    "reply": true,
+    "delivered": true,
+    "path": "spoke-b > inspection > spoke-a-sensitive"
+   },
+   {
+    "flow": "App tier B to web tier A, DNS over UDP",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-b > spoke-a"
+   },
+   {
+    "flow": "App tier A to app tier B, ICMP echo",
+    "required": false,
+    "forward": false,
+    "reply": false,
+    "delivered": true,
+    "path": "spoke-a > spoke-b"
+   }
+  ]
+ }
+]

@@ -1,0 +1,39 @@
+design                attachments  route tables  policy entries  delivered  symmetric  inspected when required  inspected unnecessarily
+Policy-based routing           3             3               6       8/8       8/8                   4/4                     0
+Inspect everything             3             3               0       8/8       8/8                   4/4                     4
+Split VPCs                     5             3               0       8/8       8/8                   4/4                     1
+
+Policy-based routing
+  Web tier A to app tier B, HTTPS                  direct     (not required)  spoke-a > spoke-b
+  App tier A to database B, PostgreSQL             inspected  (required)  spoke-a > inspection > spoke-b
+  App tier A to database subnet B, metrics on TCP 9187 direct     (not required)  spoke-a > spoke-b
+  Sensitive subnet A to app tier B, HTTPS          inspected  (required)  spoke-a > inspection > spoke-b
+  Sensitive subnet A to database B, PostgreSQL     inspected  (required)  spoke-a > inspection > spoke-b
+  App tier B to sensitive subnet A, HTTPS          inspected  (required)  spoke-b > inspection > spoke-a
+  App tier B to web tier A, DNS over UDP           direct     (not required)  spoke-b > spoke-a
+  App tier A to app tier B, ICMP echo              direct     (not required)  spoke-a > spoke-b
+Inspect everything
+  Web tier A to app tier B, HTTPS                  inspected  (not required)  spoke-a > inspection > spoke-b
+  App tier A to database B, PostgreSQL             inspected  (required)  spoke-a > inspection > spoke-b
+  App tier A to database subnet B, metrics on TCP 9187 inspected  (not required)  spoke-a > inspection > spoke-b
+  Sensitive subnet A to app tier B, HTTPS          inspected  (required)  spoke-a > inspection > spoke-b
+  Sensitive subnet A to database B, PostgreSQL     inspected  (required)  spoke-a > inspection > spoke-b
+  App tier B to sensitive subnet A, HTTPS          inspected  (required)  spoke-b > inspection > spoke-a
+  App tier B to web tier A, DNS over UDP           inspected  (not required)  spoke-b > inspection > spoke-a
+  App tier A to app tier B, ICMP echo              inspected  (not required)  spoke-a > inspection > spoke-b
+Split VPCs
+  Web tier A to app tier B, HTTPS                  direct     (not required)  spoke-a > spoke-b
+  App tier A to database B, PostgreSQL             inspected  (required)  spoke-a > inspection > spoke-b-database
+  App tier A to database subnet B, metrics on TCP 9187 inspected  (not required)  spoke-a > inspection > spoke-b-database
+  Sensitive subnet A to app tier B, HTTPS          inspected  (required)  spoke-a-sensitive > inspection > spoke-b
+  Sensitive subnet A to database B, PostgreSQL     inspected  (required)  spoke-a-sensitive > inspection > spoke-b-database
+  App tier B to sensitive subnet A, HTTPS          inspected  (required)  spoke-b > inspection > spoke-a-sensitive
+  App tier B to web tier A, DNS over UDP           direct     (not required)  spoke-b > spoke-a
+  App tier A to app tier B, ICMP echo              direct     (not required)  spoke-a > spoke-b
+
+lint policy-based: 0 errors, 0 findings
+lint policy-based, reverse rules missing: 4 errors, 4 findings
+  PBR072 error   10.1.1.10:40001 > 10.2.20.10:5432/6: asymmetric inspection: forward inspected, reply direct; a stateful firewall drops this flow
+  PBR072 error   10.1.10.10:40003 > 10.2.1.10:443/6: asymmetric inspection: forward inspected, reply direct; a stateful firewall drops this flow
+  PBR072 error   10.1.10.10:40004 > 10.2.20.10:5432/6: asymmetric inspection: forward inspected, reply direct; a stateful firewall drops this flow
+  PBR072 error   10.2.1.10:40005 > 10.1.10.10:443/6: asymmetric inspection: forward direct, reply inspected; a stateful firewall drops this flow
