@@ -1,0 +1,34 @@
+name: "Transit Gateway policy-based routing: offline model"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tgw-policy-based-routing-inspection/**"
+      - ".github/workflows/tgw-policy-based-routing-inspection.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: ./tgw-policy-based-routing-inspection/ci.sh
+      - name: Publish the results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tgw-policy-based-routing-inspection/results
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > run.txt
+          git init -q -b ci-results-tgw-policy-based-routing-inspection
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-tgw-policy-based-routing-inspection
