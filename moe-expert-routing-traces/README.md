@@ -24,7 +24,8 @@ It records which experts the router of a Mixture-of-Experts model selects for ev
 git clone --depth 1 --branch b13435 https://github.com/ggml-org/llama.cpp.git
 mkdir llama.cpp/examples/moe-trace && cp tool/* llama.cpp/examples/moe-trace/
 echo 'add_subdirectory(moe-trace)' >> llama.cpp/examples/CMakeLists.txt
-cmake -S llama.cpp -B build -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+cmake -S llama.cpp -B build -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF \
+  -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_OPENSSL=OFF
 cmake --build build --target llama-moe-trace -j
 
 # 2. one trace per document
