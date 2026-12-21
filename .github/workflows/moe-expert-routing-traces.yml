@@ -1,0 +1,55 @@
+name: "MoE expert routing traces"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "moe-expert-routing-traces/**"
+      - ".github/workflows/moe-expert-routing-traces.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+concurrency:
+  group: moe-routing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analysis-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analysis script on a synthetic trace
+        run: |
+          python3 -m pip -q install numpy
+          cd moe-expert-routing-traces
+          python3 make_synthetic_trace.py /tmp/syn.csv.gz
+          python3 analyze.py --experts 64 --out /tmp/syn --groups doc-a=x,doc-b=x,doc-c=y /tmp/syn.csv.gz
+          test -s /tmp/syn/metrics.json
+
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trace expert routing on the CPU
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./moe-expert-routing-traces/ci.sh b13435 UD-IQ2_XXS out 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: trace, path: out/ }
+      - name: Publish the results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > run.txt
+          git init -q -b ci-results-moe-expert-routing-traces
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-moe-expert-routing-traces

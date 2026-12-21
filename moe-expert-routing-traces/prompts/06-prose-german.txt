@@ -1,0 +1,5 @@
+Die Umstellung eines Krankenhauses auf elektronische Verordnungen scheitert selten an der Technik. Die Schnittstellen sind beschrieben, die Nachrichtenformate sind genormt, und die Hersteller liefern Adapter für die gängigen Systeme. Schwierig wird es an den Stellen, an denen ein Ablauf bisher von Menschen zusammengehalten wurde. Eine Pflegekraft, die eine unleserliche Dosierung telefonisch nachfragt, ist in keinem Prozessdiagramm verzeichnet, und doch hängt die Sicherheit der Patienten an genau diesem Anruf.
+
+Wer ein solches System einführt, sollte deshalb zuerst die stillen Kontrollen aufschreiben. Dazu gehört die Frage, wer eine Verordnung ändern darf, nachdem die Apotheke sie bereits gesehen hat, und was geschieht, wenn zwei Ärzte gleichzeitig an derselben Medikation arbeiten. Erst danach lohnt es sich, über Bildschirmmasken und Antwortzeiten zu sprechen.
+
+Im nächsten Abschnitt geht es um die Schulung der Stationen und um die ersten vier Wochen nach der Umstellung:

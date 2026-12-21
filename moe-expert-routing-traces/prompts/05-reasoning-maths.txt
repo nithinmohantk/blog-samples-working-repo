@@ -1,0 +1,9 @@
+Problem. A queue receives messages at a steady rate of 240 per minute. Three workers read from it. Each worker handles one message in 0.6 seconds on average, and after every 500 messages a worker pauses for 12 seconds to refresh its credentials. A fourth worker can be added, but it is slower and needs 0.9 seconds per message with the same pause rule.
+
+Question 1. With three workers, does the queue grow, shrink or stay level over an hour?
+
+Worked answer. One worker without pauses handles 60 / 0.6 = 100 messages per minute. Handling 500 messages takes 500 x 0.6 = 300 seconds, and then the worker pauses for 12 seconds, so one cycle is 312 seconds for 500 messages. That is 500 / 312 = 1.6026 messages per second, or about 96.15 messages per minute per worker. Three workers handle about 288.46 messages per minute. The arrival rate is 240 per minute, so the queue shrinks, and the spare capacity is about 48.46 messages per minute.
+
+Question 2. One of the three workers fails. How fast does the queue grow, and how many messages are waiting after 45 minutes if it started empty?
+
+Worked answer.

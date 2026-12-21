@@ -1,0 +1,32 @@
+-- Slow query report, synthetic data, PostgreSQL 19
+-- Table sizes: prescription 48,200,113 rows; dispense_event 131,904,771 rows
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT p.id, p.authored_on, count(d.id) AS dispenses, max(d.occurred_at) AS last_dispense
+FROM prescription AS p
+LEFT JOIN dispense_event AS d ON d.prescription_id = p.id
+WHERE p.organisation_id = 4711
+  AND p.authored_on >= now() - interval '30 days'
+  AND p.status IN ('active', 'on-hold')
+GROUP BY p.id, p.authored_on
+ORDER BY p.authored_on DESC
+LIMIT 200;
+
+ Limit  (cost=918342.11..918342.61 rows=200 width=32) (actual time=8412.337..8412.402 rows=200 loops=1)
+   Buffers: shared hit=18233 read=402117
+   ->  Sort  (cost=918342.11..918611.48 rows=107748 width=32) (actual time=8412.335..8412.371 rows=200 loops=1)
+         Sort Key: p.authored_on DESC
+         Sort Method: top-N heapsort  Memory: 48kB
+         ->  HashAggregate  (cost=912607.90..913685.38 rows=107748 width=32) (actual time=8371.920..8399.115 rows=96412 loops=1)
+               ->  Hash Right Join  (cost=41288.07..909912.31 rows=359412 width=24) (actual time=611.204..8201.770 rows=301557 loops=1)
+                     Hash Cond: (d.prescription_id = p.id)
+                     ->  Seq Scan on dispense_event d  (cost=0.00..522910.71 rows=131904771 width=16) (actual time=0.011..4102.556 rows=131904771 loops=1)
+                     ->  Hash  (cost=39941.22..39941.22 rows=107748 width=16) (actual time=598.331..598.332 rows=96412 loops=1)
+                           ->  Index Scan using prescription_org_authored_idx on prescription p  (actual time=0.044..561.902 rows=96412 loops=1)
+ Planning Time: 0.412 ms
+ Execution Time: 8413.118 ms
+
+2026-01-15 09:30:02.114 UTC [20411] LOG:  duration: 8413.556 ms  statement: SELECT p.id, p.authored_on, count(d.id) ...
+2026-01-15 09:30:02.115 UTC [20411] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp20411.3", size 148316160
+
+Diagnosis and the index that removes the sequential scan:

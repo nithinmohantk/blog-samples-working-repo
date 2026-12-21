@@ -1,0 +1,37 @@
+The following is a synthetic FHIR R4 resource written for a test. It describes no real person.
+
+{
+  "resourceType": "MedicationRequest",
+  "id": "example-synthetic-0001",
+  "meta": { "profile": ["http://example.org/fhir/StructureDefinition/test-medicationrequest"] },
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      { "system": "http://snomed.info/sct", "code": "000000000", "display": "Example product 500 mg oral tablet" }
+    ],
+    "text": "Example product 500 mg tablets"
+  },
+  "subject": { "reference": "Patient/example-synthetic-patient", "display": "Test Patient" },
+  "authoredOn": "2026-01-15T09:30:00Z",
+  "requester": { "reference": "Practitioner/example-synthetic-prescriber" },
+  "dosageInstruction": [
+    {
+      "sequence": 1,
+      "text": "One tablet three times a day for seven days",
+      "timing": { "repeat": { "frequency": 3, "period": 1, "periodUnit": "d", "boundsDuration": { "value": 7, "unit": "d", "system": "http://unitsofmeasure.org", "code": "d" } } },
+      "route": { "coding": [ { "system": "http://snomed.info/sct", "code": "26643006", "display": "Oral route" } ] },
+      "doseAndRate": [ { "doseQuantity": { "value": 1, "unit": "tablet" } } ]
+    }
+  ],
+  "dispenseRequest": {
+    "numberOfRepeatsAllowed": 0,
+    "quantity": { "value": 21, "unit": "tablet" },
+    "expectedSupplyDuration": { "value": 7, "unit": "d", "system": "http://unitsofmeasure.org", "code": "d" }
+  }
+}
+
+A second synthetic resource, the MedicationDispense that fulfils the request above, in the same style:
+
+{
+  "resourceType": "MedicationDispense",

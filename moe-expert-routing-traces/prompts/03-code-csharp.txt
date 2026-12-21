@@ -1,0 +1,38 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Microsoft.Extensions.Logging;
+
+namespace Prescribing.Outbox;
+
+public sealed record OutboxMessage(Guid Id, string Topic, ReadOnlyMemory<byte> Payload, DateTimeOffset CreatedAt, int Attempts);
+
+public interface IOutboxStore
+{
+    Task<IReadOnlyList<OutboxMessage>> ClaimBatchAsync(int size, TimeSpan lease, CancellationToken ct);
+    Task MarkSentAsync(Guid id, CancellationToken ct);
+    Task ReleaseAsync(Guid id, string reason, CancellationToken ct);
+}
+
+public interface IMessagePublisher
+{
+    Task PublishAsync(string topic, ReadOnlyMemory<byte> payload, string idempotencyKey, CancellationToken ct);
+}
+
+/// <summary>
+/// Reads claimed rows from the outbox table and publishes them. A row is marked as sent only after the
+/// broker confirms it, so a crash between the two steps produces a duplicate, never a loss.
+/// </summary>
+public sealed class OutboxDispatcher(IOutboxStore store, IMessagePublisher publisher, ILogger<OutboxDispatcher> logger)
+{
+    private static readonly ActivitySource Source = new("Prescribing.Outbox");
+    private readonly ConcurrentDictionary<string, int> _failuresByTopic = new();
+
+    public async Task<int> DispatchOnceAsync(int batchSize, CancellationToken ct)
+    {
+        var batch = await store.ClaimBatchAsync(batchSize, TimeSpan.FromSeconds(30), ct);
+        var sent = 0;
+
+        foreach (var message in batch)
+        {
+            using var activity = Source.StartActivity("outbox.publish");
+            activity?.SetTag("messaging.destination.name", message.Topic);
