@@ -1,0 +1,2 @@
+5 files scanned: 0 action, 0 warn, 0 info
+exit=0

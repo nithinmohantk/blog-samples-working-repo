@@ -1,0 +1,9 @@
+exit=0
+lines mentioning websocket: 7
+lines mentioning spdy: 0
+	Sec-Websocket-Protocol: v5.channel.k8s.io
+	Sec-Websocket-Accept: f1rMJTR+Oev0DHJlmVH0+AkJufs=
+	Sec-Websocket-Protocol: v5.channel.k8s.io
+	Upgrade: websocket
+I1221 20:05:31.475605   14330 websocket.go:134] "Subprotocol negotiated" protocol="v5.channel.k8s.io"
+I1221 20:05:31.475692   14330 websocket.go:269] "Websocket read starts" deadline="1m1s"

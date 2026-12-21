@@ -1,0 +1,7 @@
+kind create exit=1 after 64 s
+ERROR: failed to create cluster: failed to init node with kubeadm: command "docker exec --privileged gate-control-plane kubeadm init --config=/kind/kubeadm.conf --skip-token-print --v=6" failed with error: exit status 1
+error: error execution phase wait-control-plane: cannot obtain client without bootstrap: could not bootstrap the admin user in file admin.conf: unable to create ClusterRoleBinding: context deadline exceeded
+--- kubelet journal
+Dec 21 20:06:27 gate-control-plane kubelet[242]: panic: failed to merge global and in-flight KubeletConfiguration while setting defaults, error: unrecognized feature gate: PodSchedulingReadiness
+Dec 21 20:06:28 gate-control-plane kubelet[260]: panic: failed to merge global and in-flight KubeletConfiguration while setting defaults, error: unrecognized feature gate: PodSchedulingReadiness
+--- kube-apiserver log

@@ -1,0 +1,4 @@
+$ /home/runner/bin/kubectl-old --kuberc /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/../k8s-138-upgrade-readiness/fixtures/before/kuberc get namespaces default
+NAME      STATUS   AGE
+default   Active   23s
+exit=0

@@ -1,0 +1,4 @@
+$ /home/runner/bin/kubectl-new apply --dry-run=server -f /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/after/workload.yaml
+pod/legacy-batch created (server dry run)
+service/ledger created (server dry run)
+exit=0

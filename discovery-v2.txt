@@ -1,0 +1,3 @@
+Accept: application/json;g=apidiscovery.k8s.io;v=v2;as=APIGroupDiscoveryList
+HTTP/1.1 200 OK
+Content-Type: application/json;g=apidiscovery.k8s.io;v=v2;as=APIGroupDiscoveryList

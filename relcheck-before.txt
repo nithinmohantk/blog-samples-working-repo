@@ -1,0 +1,38 @@
+ACTION R138-ENVFILE /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/batch.env:1
+       Env-file entry has a hash immediately after a closing single quote. The v1.38 kubelet rejects the entry instead of ignoring the suffix.
+       -> Put a space before an intended comment, or move an intended literal suffix inside the quotes.
+ACTION R138-GATE    /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kube-apiserver.yaml:12
+       Feature gate PodSchedulingReadiness was removed in v1.38. A v1.38 component given it reports an unrecognized feature gate.
+       -> Delete PodSchedulingReadiness from --feature-gates and from component configuration before upgrading that component.
+ACTION R138-GATE    /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kube-apiserver.yaml:12
+       Feature gate CRDValidationRatcheting was removed in v1.38. A v1.38 component given it reports an unrecognized feature gate.
+       -> Delete CRDValidationRatcheting from --feature-gates and from component configuration before upgrading that component.
+ACTION R138-LOCKED  /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kube-apiserver.yaml:12
+       Feature gate DRADeviceTaints is locked on in v1.38 and cannot be set to false.
+       -> Remove the DRADeviceTaints=false setting. If a workload depended on the feature being off, test it on v1.38 first.
+ACTION R138-API     /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kube-apiserver.yaml:13
+       apidiscovery.k8s.io/v2beta1 is not served by v1.38.
+       -> Use apidiscovery.k8s.io/v2.
+ACTION R138-GATE    /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kubelet-config.yaml:5
+       Feature gate NodeSwap was removed in v1.38. A v1.38 component given it reports an unrecognized feature gate.
+       -> Delete NodeSwap from --feature-gates and from component configuration before upgrading that component.
+ACTION R138-GATE    /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kubelet-config.yaml:6
+       Feature gate KubeletTracing was removed in v1.38. A v1.38 component given it reports an unrecognized feature gate.
+       -> Delete KubeletTracing from --feature-gates and from component configuration before upgrading that component.
+ACTION R138-LOCKED  /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/kubelet-config.yaml:7
+       Feature gate PodLevelResources is locked on in v1.38 and cannot be set to false.
+       -> Remove the PodLevelResources=false setting. If a workload depended on the feature being off, test it on v1.38 first.
+ACTION R138-API     /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/metrics-client.yaml:6
+       metrics.k8s.io/v1alpha1 is not served by v1.38.
+       -> Use metrics.k8s.io/v1.
+ACTION R138-IP      /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml:8
+       IPv4 address 010.20.030.4 has leading zeros. A v1.38 API server rejects it when the object is created.
+       -> Write it in canonical form: 10.20.30.4.
+ACTION R138-IP      /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml:12
+       IPv4-mapped IPv6 address ::ffff:10.0.0.53. A v1.38 API server rejects it when the object is created.
+       -> Write the plain IPv4 address: 10.0.0.53.
+ACTION R138-IP      /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml:25
+       IPv4 address 010.0.0.0 has leading zeros. A v1.38 API server rejects it when the object is created.
+       -> Write it in canonical form: 10.0.0.0.
+5 files scanned: 12 action, 0 warn, 0 info
+exit=1

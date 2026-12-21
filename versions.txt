@@ -1,0 +1,14 @@
+kind v0.33.0 go1.26.7 linux/amd64
+--- new client
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+--- old client
+Client Version: v1.37.4
+Kustomize Version: v5.8.1
+--- server
+v1.38.0 bc998a1c03da86cbfa27d4904077a94ac827033f 2026-12-16T13:24:48Z
+--- nodes
+NAME                 STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+k138-control-plane   Ready    control-plane   22s   v1.38.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1024-azure (amd64)   containerd://2.3.4
+--- runtime
+containerd github.com/containerd/containerd/v2 v2.3.4 db8809540e1a7a9da5d518876894933ff55692ab

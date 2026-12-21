@@ -1,0 +1,21 @@
+before: spec.resources={"limits":{"cpu":"400m","memory":"128Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"400m","memory":"128Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=1 observed=1
+before cgroup: cpu.max=40000 100000 memory.max=134217728
+$ kubectl patch pod resize-demo --subresource resize (cpu limit 400m -> 800m, memory limit 128Mi -> 256Mi)
+pod/resize-demo patched
+after 1x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 1x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+after 2x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 2x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+after 3x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 3x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+after 4x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 4x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+after 5x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 5x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+after 6x5s: spec.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"800m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=2 observed=2
+after 6x5s cgroup: cpu.max=80000 100000 memory.max=268435456
+conditions: PodReadyToStartContainers=True() Initialized=True() Ready=True() ContainersReady=True() PodScheduled=True() 
+old client patch:
+pod/resize-demo patched
+after old client: spec.resources={"limits":{"cpu":"600m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} status.resources={"limits":{"cpu":"600m","memory":"256Mi"},"requests":{"cpu":"200m","memory":"96Mi"}} qos=Burstable restarts=0 0 generation=3 observed=3
+cgroup: cpu.max=60000 100000 memory.max=268435456

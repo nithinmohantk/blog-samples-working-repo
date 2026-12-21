@@ -1,0 +1,3 @@
+Accept: application/json;g=apidiscovery.k8s.io;v=v2beta1;as=APIGroupDiscoveryList
+HTTP/1.1 406 Not Acceptable
+Content-Type: application/json

@@ -1,0 +1,4 @@
+$ /home/runner/bin/kubectl-new apply --dry-run=server -f /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml
+Error from server (Invalid): error when creating "/home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml": Pod "legacy-batch" is invalid: [spec.dnsConfig.nameservers[0]: Invalid value: "::ffff:10.0.0.53": must not be an IPv4-mapped IPv6 address, spec.hostAliases[0].ip: Invalid value: "010.20.030.4": must not have leading 0s]
+Error from server (Invalid): error when creating "/home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/fixtures/before/workload.yaml": Service "ledger" is invalid: spec.LoadBalancerSourceRanges[0]: Invalid value: "010.0.0.0/8": must not have leading 0s in IP or prefix length
+exit=1

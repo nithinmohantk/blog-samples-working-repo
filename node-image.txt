@@ -1,0 +1,42 @@
+Error response from daemon: failed to resolve reference "docker.io/kindest/node:v1.38.0": docker.io/kindest/node:v1.38.0: not found
+Building using release "v1.38.0" artifacts
+Starting to build Kubernetes
+Downloading "https://dl.k8s.io/v1.38.0/kubernetes-server-linux-amd64.tar.gz"
+Finished building Kubernetes
+Building node image ...
+Building in container: kind-build-1797883471-1261673719
+import 2026 12 21@sha256:57dfa99126a72f2	saved	
+application/vnd.oci.image.index.v1+json sha256:57dfa99126a72f2913bb7fc9a522b4a12e590ba35e41fbb45832b1589163c711
+Importing	elapsed: 2.9 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:57dfa99126a72f2	saved	
+registry.k8s.io/kube proxy amd64:v1.38.0	saved	
+application/vnd.oci.image.index.v1+json sha256:57dfa99126a72f2913bb7fc9a522b4a12e590ba35e41fbb45832b1589163c711
+application/vnd.docker.distribution.manifest.v2+json sha256:c2f24b3dfcc7556a5940b7e15ec851a10cae405a3b58c2ae7fb505907fa12df6
+Importing	elapsed: 2.9 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:9547c97e7a872a7	saved	
+application/vnd.oci.image.index.v1+json sha256:9547c97e7a872a78038dd4709145a8b06e1e31b83a89039755f098b120025097
+Importing	elapsed: 3.1 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:9547c97e7a872a7	saved	
+registry.k8s.io/kube apiserver amd64:v1.	saved	
+application/vnd.oci.image.index.v1+json sha256:9547c97e7a872a78038dd4709145a8b06e1e31b83a89039755f098b120025097
+application/vnd.docker.distribution.manifest.v2+json sha256:a65aed9fe65ea0c7ddba86a0398dcf1aaab7b6017902ce1b98851c6593147dbe
+Importing	elapsed: 3.1 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:66912ae8c73be88	saved	
+application/vnd.oci.image.index.v1+json sha256:66912ae8c73be88c91cb4a25b134a79751429fe6a2c389802dc1a9e4ff3d00f1
+Importing	elapsed: 3.2 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:66912ae8c73be88	saved	
+registry.k8s.io/kube scheduler amd64:v1.	saved	
+application/vnd.oci.image.index.v1+json sha256:66912ae8c73be88c91cb4a25b134a79751429fe6a2c389802dc1a9e4ff3d00f1
+application/vnd.docker.distribution.manifest.v2+json sha256:7b942ae99ed8c2f7ac43dfca73caf71b59e1f1883c0b3928656b8b2d2ce19d21
+Importing	elapsed: 3.2 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:85b358028b03400	saved	
+application/vnd.oci.image.index.v1+json sha256:85b358028b034006cf408318d4169e67d83c616c45b678157b9e2d0f6417466f
+Importing	elapsed: 3.2 s	total:   0.0 B	(0.0 B/s)	
+import 2026 12 21@sha256:85b358028b03400	saved	
+registry.k8s.io/kube controller manager 	saved	
+application/vnd.oci.image.index.v1+json sha256:85b358028b034006cf408318d4169e67d83c616c45b678157b9e2d0f6417466f
+application/vnd.docker.distribution.manifest.v2+json sha256:33d24a94db2edeaea8a4241a61173df8a1b8cea42f61b8ef52700c4daea9e3af
+Importing	elapsed: 3.2 s	total:   0.0 B	(0.0 B/s)	
+Image "kindest/node:v1.38.0" build completed.
+source: built with kind build node-image --type release v1.38.0 (exit 0)
+sha256:0896a2678c268fb50f797ccfe86398f20d900d0012ea5ba30fa2b43068f87020 2026-12-21T20:04:54.742391848Z

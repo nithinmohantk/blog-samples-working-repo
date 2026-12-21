@@ -1,0 +1,3 @@
+coordination.k8s.io/v1
+resource.k8s.io/v1
+scheduling.k8s.io/v1

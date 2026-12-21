@@ -1,0 +1,5 @@
+exit=0
+warning: --output=plaintext-openapiv2 is deprecated and will be removed in a future release. Use --output=plaintext.
+KIND:     Pod
+VERSION:  v1
+

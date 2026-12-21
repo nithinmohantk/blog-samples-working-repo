@@ -1,0 +1,2 @@
+pod/resize-demo created
+pod/resize-demo condition met

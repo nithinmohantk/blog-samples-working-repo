@@ -1,0 +1,3 @@
+$ /home/runner/bin/kubectl-new apply -f /home/runner/work/blog-samples-working-repo/blog-samples-working-repo/k8s-138-release-check/../k8s-138-upgrade-readiness/fixtures/before/report-worker.yaml
+deployment.apps/report-worker created
+exit=0

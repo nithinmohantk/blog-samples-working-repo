@@ -1,0 +1,1 @@
+kubelet_cri_losing_support: not exposed (the runtime answers RuntimeConfig)

@@ -1,0 +1,2 @@
+Dec 21 20:05:05 k138-control-plane kubelet[241]: I1221 20:05:05.042380     241 server.go:1537] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="systemd"
+Dec 21 20:05:09 k138-control-plane kubelet[742]: I1221 20:05:09.292424     742 server.go:1537] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="systemd"
