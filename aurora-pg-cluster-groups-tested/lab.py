@@ -298,7 +298,7 @@ def db(target: str, user: str | None = None, password: str | None = None, tls: b
         user, password = user or "groupadmin", password or secret("admin")
     else:
         user, password = user or "labadmin", password or secret("master")
-    return psycopg.connect(host="127.0.0.1", port=PORTS[target], user=user, password=password, dbname=database,
+    return psycopg.connect(host="127.0.0.1", port=PORTS[target], user=user, password=password, dbname=("postgres_dbclustergroup" if target == "router" and database == "postgres" else database),
                            sslmode="require" if tls else "disable", connect_timeout=15, autocommit=autocommit)
 
 
@@ -306,6 +306,12 @@ def q(conn, sql: str, args=None):
     with conn.cursor() as cursor:
         cursor.execute(sql, args)
         return cursor.fetchall() if cursor.description else cursor.statusmessage
+
+
+def cols(conn, sql: str):
+    with conn.cursor() as cursor:
+        cursor.execute(sql)
+        return [d.name for d in cursor.description]
 
 
 def attempt(label: str, call) -> None:
@@ -340,6 +346,161 @@ def explore() -> None:
     for name in ("m1", "m2"):
         attempt(f"{name} direct version", lambda name=name: q(db(name), "select version(), aurora_version()"))
         attempt(f"{name} schemas", lambda name=name: q(db(name), "select nspname from pg_namespace where nspname ilike '%cluster%' or nspname ilike '%rout%' order by 1"))
+
+
+def seed() -> None:
+    """Two tenant databases, one per member, and matching users. Direct connections to the members."""
+    say(f"== seed {now()}")
+    for name, tenant, marker in (("m1", "tenant_a", "served by m1"), ("m2", "tenant_b", "served by m2")):
+        admin = db(name)
+        for statement in (f"create database {tenant}", "create database ghost_on_m2" if name == "m2" else "select 1",
+                          f"create role app_user login password '{secret('app')}'"):
+            attempt(f"[{name}] {statement.split(' password')[0]}", lambda statement=statement: q(admin, statement))
+        tenant_conn = db(name, database=tenant)
+        for statement in ("create table if not exists customers (id int primary key, name text not null, note varchar(20))",
+                          f"insert into customers values (1, '{marker}', 'a'), (2, 'second', 'b'), (3, 'third', 'c') on conflict do nothing",
+                          "grant select, insert, update, delete on customers to app_user",
+                          f"grant connect on database {tenant} to app_user"):
+            attempt(f"[{name}/{tenant}] {statement[:70]}", lambda statement=statement: q(tenant_conn, statement))
+    attempt("[m1] role groupadmin exists on the member", lambda: q(db("m1"), "select rolname from pg_roles where rolname in ('groupadmin', 'app_user', 'labadmin') order by 1"))
+
+
+def route() -> None:
+    state = load()
+    say(f"== route {now()}")
+    admin = db("router")
+    for table in ("member_cluster_mappings", "data_mappings", "router_users", "routing_rules", "scaleout_tables", "collocations", "session_pins", "routing_functions"):
+        attempt(f"columns of dbclustergroup_sys.{table}", lambda table=table: cols(admin, f"select * from dbclustergroup_sys.{table} limit 0"))
+    model = rds.meta.service_model.operation_model("ModifyDBClusterGroup").input_shape
+    say(f"ModifyDBClusterGroup input: {json.dumps({k: v.type_name for k, v in model.members.items()})}")
+    rec = model.members.get("RoutingEndpointConfiguration")
+    if rec is not None:
+        say(f"RoutingEndpointConfiguration members: {json.dumps({k: v.type_name for k, v in rec.members.items()})}")
+    aliases = dict((c, a) for a, c in q(admin, "select * from dbclustergroup_sys.member_cluster_mappings"))
+    a1, a2 = aliases[state["members"]["m1"]["cluster"]], aliases[state["members"]["m2"]["cluster"]]
+    ins = "insert into dbclustergroup_sys.data_mappings (cluster_db_name, router_db_name, member_cluster_alias, router_collocation_group) values (%s, %s, %s, %s)"
+    for label, args in (("map tenant_a to m1", ("tenant_a", "tenant_a", a1, "cg_tenant_a")), ("map tenant_b to m2", ("tenant_b", "tenant_b", a2, "cg_tenant_b")),
+                        ("map a database that does not exist on the member", ("ghost_on_m1", "ghost_on_m1", a1, "cg_ghost")),
+                        ("map with an unknown alias", ("tenant_x", "tenant_x", "no-such-member", "cg_x")),
+                        ("map tenant_a a second time, to m2", ("tenant_a", "tenant_a", a2, "cg_tenant_a2")),
+                        ("map a router name that differs from the member name", ("tenant_b", "tenant_b_alias", a2, "cg_tenant_b_alias"))):
+        attempt(label, lambda args=args: q(admin, ins, args))
+    attempt("data_mappings", lambda: q(admin, "select * from dbclustergroup_sys.data_mappings order by 1"))
+    time.sleep(5)
+    who = "select current_database(), aurora_db_instance_identifier(), inet_server_port()"
+    for database in ("tenant_a", "tenant_b", "tenant_b_alias", "ghost_on_m1", "ghost_on_m2", "not_mapped"):
+        attempt(f"connect to router database {database} as admin, who serves", lambda database=database: q(db("router", database=database), who))
+    a = db("router", database="tenant_a")
+    for label, sql in (("read a mapped table", "select * from customers order by id"),
+                       ("catalog query in a mapped database", "select count(*) from pg_class where relname = 'customers'"),
+                       ("other tenant by three-part name", "select * from tenant_b.public.customers"),
+                       ("session values seen by a routed statement", "select current_setting('transaction_isolation'), current_setting('TimeZone'), current_setting('DateStyle'), current_setting('application_name'), current_user, session_user"),
+                       ("TLS between router and member", "select ssl, version, cipher from pg_stat_ssl where pid = pg_backend_pid()"),
+                       ("client address seen by the member is the client", "select inet_client_addr() is not null, inet_client_port() is not null"),
+                       ("DDL through the router", "create table routed_ddl (id int primary key)"),
+                       ("DDL arrived on the member", "select count(*) from pg_class where relname = 'routed_ddl'"),
+                       ("42 characters into varchar(20)", "insert into customers values (90, 'long', repeat('x', 42))"),
+                       ("temporary table", "create temporary table t_tmp (id int)"),
+                       ("temporary table still there in the next statement", "select count(*) from t_tmp"),
+                       ("session SET", "set application_name = 'routed-app'"),
+                       ("session SET visible in the next statement", "show application_name"),
+                       ("advisory lock", "select pg_advisory_lock(42)"),
+                       ("LISTEN", "listen lab_channel"),
+                       ("server-side cursor outside a transaction", "declare c cursor with hold for select 1")):
+        attempt(label, lambda sql=sql: q(a, sql))
+    pids = [q(a, "select pg_backend_pid()")[0][0] for _ in range(6)]
+    say(f"backend pids for six autocommit statements on one router connection: {len(set(pids))} distinct")
+    b = db("router", database="tenant_a")
+    say(f"second router connection shares a backend with the first: {q(b, 'select pg_backend_pid()')[0][0] in set(pids)}")
+    attempt("member sessions from the router (pg_stat_activity on m1)", lambda: q(db("m1"), "select usename, application_name, count(*) from pg_stat_activity where datname = 'tenant_a' group by 1, 2 order by 1, 2"))
+    t = db("router", database="tenant_a", autocommit=False)
+    attempt("transaction: insert", lambda: q(t, "insert into customers values (50, 'in txn', 't')"))
+    attempt("transaction: pid stays the same inside", lambda: len({q(t, "select pg_backend_pid()")[0][0] for _ in range(4)}))
+    attempt("transaction: failing statement", lambda: q(t, "select 1/0"))
+    attempt("transaction: statement after the failure", lambda: q(t, "select 1"))
+    attempt("transaction: commit after a failure", lambda: (t.commit(), "commit returned")[1])
+    attempt("row 50 after that commit (direct on m1)", lambda: q(db("m1", database="tenant_a"), "select count(*) from customers where id = 50"))
+    import psycopg
+    p = db("router", database="tenant_a")
+    attempt("server-side prepared statement, run 3 times", lambda: [p.execute("select name from customers where id = %s", (i,), prepare=True).fetchone()[0] for i in (1, 2, 3)])
+    attempt("COPY out through the router", lambda: sum(1 for _ in p.cursor().copy("copy customers to stdout")))
+    attempt("pipeline mode", lambda: _pipeline(p))
+    for label, sql in (("create router user app_user", f"create user app_user password '{secret('app')}'"),
+                       ("create router user orphan (no member user)", f"create user orphan password '{secret('orphan')}'"),
+                       ("router users", "select * from dbclustergroup_sys.router_users")):
+        attempt(label.split(" password")[0], lambda sql=sql: q(admin, sql))
+    time.sleep(3)
+    attempt("app_user through the router", lambda: q(db("router", user="app_user", password=secret("app"), database="tenant_a"), "select current_user, count(*) from customers group by 1"))
+    attempt("app_user reads data_mappings", lambda: q(db("router", user="app_user", password=secret("app")), "select count(*) from dbclustergroup_sys.data_mappings"))
+    attempt("app_user wrong password", lambda: q(db("router", user="app_user", password="wrong-password", database="tenant_a"), "select 1"))
+    attempt("orphan: connect and read", lambda: q(db("router", user="orphan", password=secret("orphan"), database="tenant_a"), "select count(*) from customers"))
+    attempt("member sees the routed user as", lambda: q(db("router", user="app_user", password=secret("app"), database="tenant_a"), "select session_user, current_user, inet_client_addr() is null"))
+
+
+def _pipeline(conn) -> str:
+    with conn.pipeline():
+        c1 = conn.execute("select 1")
+        c2 = conn.execute("select count(*) from customers")
+    return f"{c1.fetchone()[0]}, {c2.fetchone()[0]}"
+
+
+def latency() -> None:
+    say(f"== latency {now()}")
+    for label, conn in (("direct to the member", db("m1", database="tenant_a")), ("through the routing endpoint", db("router", database="tenant_a"))):
+        for _ in range(50):
+            q(conn, "select name from customers where id = 1")
+        samples = []
+        for i in range(1000):
+            start = time.perf_counter()
+            q(conn, "select name from customers where id = %s", (1 + i % 3,))
+            samples.append((time.perf_counter() - start) * 1000)
+        samples.sort()
+        say(f"{label}: p50 {samples[499]:.2f} ms, p95 {samples[949]:.2f} ms, p99 {samples[989]:.2f} ms, mean {statistics.fmean(samples):.2f} ms")
+    for label, target in (("direct", "m1"), ("router", "router")):
+        times = []
+        for _ in range(20):
+            start = time.perf_counter()
+            db(target, database="tenant_a").close()
+            times.append((time.perf_counter() - start) * 1000)
+        times.sort()
+        say(f"connect + TLS + auth, {label}: median {times[10]:.0f} ms, max {times[-1]:.0f} ms")
+
+
+def passthrough() -> None:
+    state = load()
+    say(f"== passthrough {now()}")
+    start = time.monotonic()
+    for attempt_args in ({"RoutingEndpointConfiguration": {"Parameters": {"enable_direct_passthrough": "1"}}},):
+        try:
+            rds.modify_db_cluster_group(DBClusterGroupIdentifier=state["group"], **attempt_args)
+            say(f"modify accepted with {json.dumps(attempt_args)}")
+            break
+        except Exception as error:  # noqa: BLE001
+            say(f"modify with {json.dumps(attempt_args)}: {err(error)}")
+    seen = []
+    while time.monotonic() - start < 1500:
+        g = group(state)
+        value = g.get("RoutingEndpointConfigurationInfo", {}).get("Parameters", {}).get("enable_direct_passthrough")
+        mark = f"{g['Status']}/{g.get('RoutingEndpointConfigurationInfo', {}).get('Status')}/{value}"
+        if not seen or seen[-1].split("@")[0] != mark:
+            seen.append(f"{mark}@{time.monotonic() - start:.0f}s")
+        if g["Status"] == "available" and time.monotonic() - start > 45:
+            break
+        time.sleep(15)
+    say(f"group states after the change: {seen}")
+
+
+def passcheck() -> None:
+    say(f"== passcheck {now()}")
+    who = "select current_database(), aurora_db_instance_identifier()"
+    for database in ("tenant_a", "tenant_b", "postgres", "postgres_dbclustergroup"):
+        attempt(f"connect to {database}", lambda database=database: q(db("router", database=database), who))
+    a = db("router", database="tenant_a")
+    for label, sql in (("catalog query", "select count(*) from pg_class where relname = 'customers'"), ("temporary table", "create temporary table t_tmp (id int)"),
+                       ("temporary table next statement", "select count(*) from t_tmp"), ("session SET", "set application_name = 'pass'"), ("SET visible", "show application_name"),
+                       ("advisory lock", "select pg_advisory_lock(42)"), ("LISTEN", "listen lab_channel"), ("data_mappings readable", "select count(*) from dbclustergroup_sys.data_mappings")):
+        attempt(label, lambda sql=sql: q(a, sql))
+    say(f"backend pids for six statements: {len({q(a, 'select pg_backend_pid()')[0][0] for _ in range(6)})} distinct")
 
 
 def sql() -> None:
@@ -452,6 +613,7 @@ def teardown() -> None:
 
 
 STEPS = {"shape": shape, "net": net, "group": group_step, "members": members, "tunnel": tunnel, "explore": explore,
+         "seed": seed, "route": route, "latency": latency, "passthrough": passthrough, "passcheck": passcheck,
          "sql": sql, "status": status, "count": lambda: say(counts()), "teardown": teardown}
 
 if __name__ == "__main__":
