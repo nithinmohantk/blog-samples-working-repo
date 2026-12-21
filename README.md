@@ -114,6 +114,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `llamacpp-intel-core-ultra-moe-lazy-loading` | [llama.cpp on a 64 GB Intel Laptop: Twelve Placement Configurations for Qwen4-35B, Measured](https://www.dataa.dev/2026/12/18/llama-cpp-64gb-intel-laptop-twelve-placement-configurations-qwen4-35b-measured/); [Beyond VRAM: Qwen4-35B on an Intel Core Ultra 7 268V with llama.cpp, Expert Offload and SSD-Backed Embeddings](https://www.dataa.dev/2026/12/17/beyond-vram-qwen4-35b-intel-core-ultra-7-268v-llama-cpp-expert-offload-ssd-backed-embeddings/) | PowerShell, Python, Bash |
 | `tgw-policy-based-routing-inspection` | [Policy-Based Routing on AWS Transit Gateway: Selective Inspection Without Extra VPCs](https://www.dataa.dev/2026/08/04/policy-based-routing-aws-transit-gateway-selective-inspection-without-extra-vpcs/) | Python |
 | `moe-expert-routing-traces` | [Mixture of Experts in Large Language Models: Routing, 2026 Designs and Measured Expert Use in Qwen4-35B](https://www.dataa.dev/2026/12/21/mixture-of-experts-llm-routing-2026-designs-measured-expert-use-qwen4-35b/) | C++, Python, Bash |
+| `k8s-138-release-check` | Kubernetes 1.38 Released: The Preview Checked Against v1.38.0, Removed Feature Gates and Stricter Address Validation (article pending) | Python, Bash |
 
 ## Verification status
 
