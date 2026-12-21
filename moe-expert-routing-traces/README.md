@@ -1,6 +1,6 @@
 # MoE expert routing traces
 
-Sample for the dataa.dev article **Mixture of Experts in Large Language Models: Routing, 2026 Designs and Measured Expert Use in Qwen4-35B**.
+Sample for the dataa.dev article [Mixture of Experts in Large Language Models: Routing, 2026 Designs and Measured Expert Use in Qwen4-35B](https://www.dataa.dev/2026/12/21/mixture-of-experts-llm-routing-2026-designs-measured-expert-use-qwen4-35b/).
 
 It records which experts the router of a Mixture-of-Experts model selects for every token in every layer, using llama.cpp's scheduler callback, and computes statistics over the result: load balance, how fast one token stream spreads over the experts, token-to-token locality, a cache simulation, differences between kinds of content, router weights and the effect of batching.
 
