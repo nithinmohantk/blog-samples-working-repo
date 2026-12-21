@@ -1,0 +1,8 @@
+router 1 exit 0: 0.32.280.882 I common_perf_print:        eval time =   23061.07 ms /   159 runs   (  145.04 ms per token,     6.89 tokens per second)
+random 1 exit 0: 0.36.019.522 I common_perf_print:        eval time =   23537.17 ms /   159 runs   (  148.03 ms per token,     6.76 tokens per second)
+router 2 exit 0: 0.28.721.344 I common_perf_print:        eval time =   19685.85 ms /   159 runs   (  123.81 ms per token,     8.08 tokens per second)
+random 2 exit 0: 0.32.277.115 I common_perf_print:        eval time =   20123.14 ms /   159 runs   (  126.56 ms per token,     7.90 tokens per second)
+router 3 exit 0: 0.29.185.200 I common_perf_print:        eval time =   19885.38 ms /   159 runs   (  125.07 ms per token,     8.00 tokens per second)
+random 3 exit 0: 0.32.213.683 I common_perf_print:        eval time =   19894.07 ms /   159 runs   (  125.12 ms per token,     7.99 tokens per second)
+               total        used        free      shared  buff/cache   available
+Mem:           15983         911        2799          48       12652       15071

@@ -28,6 +28,7 @@ jobs:
           python3 make_synthetic_trace.py /tmp/syn.csv.gz
           python3 analyze.py --experts 64 --out /tmp/syn --groups doc-a=x,doc-b=x,doc-c=y /tmp/syn.csv.gz
           test -s /tmp/syn/metrics.json
+          python3 reference_moe.py
 
   trace:
     runs-on: ubuntu-latest

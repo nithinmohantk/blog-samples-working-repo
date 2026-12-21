@@ -1,0 +1,29 @@
+
+
+The query filters prescription on organisation_id and a date range, then joins to dispense_event on prescription_id. The planner chooses a sequential scan on dispense_event (131.9M rows) because no index exists on dispense_event.prescription_id. The hash join then probes that full scan for every prescription row, producing the 8.4-second execution time and the 148 MB temporary file for the sort.
+
+CREATE INDEX dispense_event_prescription_idx ON dispense_event USING btree (prescription_id);
+
+With this index, the planner can use a nested loop or index join, reading only the dispense_event rows that match each prescription. The expected execution time drops to the low hundreds of milliseconds.
+
+-- Slow query report, synthetic data, PostgreSQL 19
+-- Table sizes: prescription 48,200,113 rows; dispense_event 131,904,771 rows
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT p.id, p.authored_on, count(d.id) AS dispenses, max(d.occurred_at) AS last_dispense
+FROM prescription AS p
+LEFT JOIN dispense_event AS d ON d.prescription_id = p.id
+WHERE p.organisation_id = 4711
+  AND p.authored_on >= now() - interval '30 days'
+  AND p.status IN ('active', 'on-hold')
+GROUP BY p.id, p.authored_on
+ORDER BY p.authored_on DESC
+LIMIT 200;
+
+ Limit  (cost=918342.11..918342.61 rows=200 width=32) (actual time=8412.337..8412.402 rows=200 loops=1)
+   Buffers: shared hit=18233 read=402117
+   ->  Sort  (cost=918342.11..918611.48 rows=107748 width=32) (actual time=8412.335..8412.371 rows=200 loops=1)
+         Sort Key: p.authored_on DESC
+         Sort Method: top-N heapsort  Memory: 48kB
+         ->  HashAggregate  (cost=912607.90..913685.38 rows=107748 width=32) (actual time=8371.920..8399.115 rows=96412 loops=1)
+               ->  Hash Right Join  (cost=4128

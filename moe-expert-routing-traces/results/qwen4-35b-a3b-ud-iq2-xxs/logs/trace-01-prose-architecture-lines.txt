@@ -1,0 +1,20 @@
+moe-trace: expert_count=256 expert_used_count=8 expert_shared_count=0 n_layer=40
+moe-trace: node ffn_moe_logits-0 type=f32 shape=[256,243,1] op=MUL_MAT
+moe-trace: node ffn_moe_probs-0 type=f32 shape=[256,243,1] op=SOFT_MAX
+moe-trace: node ffn_moe_probs-0 (reshaped) type=f32 shape=[1,256,243] op=RESHAPE
+moe-trace: node ffn_moe_argsort-0 type=i32 shape=[256,243,1] op=ARGSORT
+moe-trace: node ffn_moe_topk-0 type=i32 shape=[8,243,1] op=VIEW
+moe-trace: node ffn_moe_weights-0 type=f32 shape=[1,8,243] op=GET_ROWS
+moe-trace: node ffn_moe_weights-0 (reshaped) type=f32 shape=[8,243,1] op=RESHAPE
+moe-trace: node ffn_moe_weights_sum-0 type=f32 shape=[1,243,1] op=SUM_ROWS
+moe-trace: node ffn_moe_weights_sum_clamped-0 type=f32 shape=[1,243,1] op=CLAMP
+moe-trace: node ffn_moe_weights_norm-0 type=f32 shape=[8,243,1] op=DIV
+moe-trace: node ffn_moe_weights_norm-0 (reshaped) type=f32 shape=[1,8,243] op=RESHAPE
+moe-trace: node ffn_moe_gate-0 type=f32 shape=[512,8,243] op=MUL_MAT_ID
+moe-trace: node ffn_moe_up-0 type=f32 shape=[512,8,243] op=MUL_MAT_ID
+moe-trace: node ffn_moe_swiglu-0 type=f32 shape=[512,8,243] op=GLU
+moe-trace: node ffn_moe_down-0 type=f32 shape=[2048,8,243] op=MUL_MAT_ID
+moe-trace: node ffn_moe_weighted-0 type=f32 shape=[2048,8,243] op=MUL
+moe-trace: node ffn_moe_weighted-0 (view) type=f32 shape=[2048,243,1] op=VIEW
+moe-trace: node ffn_moe_out-0 type=f32 shape=[2048,243,1] op=ADD
+moe-trace: doc=01-prose-architecture prompt_tokens=243 generated=600 rows=33720 moe_layers=40 gen_seconds=100.5

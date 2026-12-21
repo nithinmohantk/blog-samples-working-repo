@@ -1,0 +1,5 @@
+[ 98%] Linking CXX shared library ../bin/libllama-common.so
+[ 98%] Built target llama-common
+[ 98%] Building CXX object examples/moe-trace/CMakeFiles/llama-moe-trace.dir/moe-trace.cpp.o
+[100%] Linking CXX executable ../../bin/llama-moe-trace
+[100%] Built target llama-moe-trace

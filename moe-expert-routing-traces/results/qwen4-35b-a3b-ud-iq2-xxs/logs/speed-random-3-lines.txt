@@ -1,0 +1,4 @@
+0.01.621.015 W llama_context: MoE random routing enabled - the output is not valid, use for benchmarks only
+0.32.213.681 I common_perf_print: prompt eval time =   10519.25 ms /   234 tokens (   44.95 ms per token,    22.24 tokens per second)
+0.32.213.683 I common_perf_print:        eval time =   19894.07 ms /   159 runs   (  125.12 ms per token,     7.99 tokens per second)
+0.32.213.683 I common_perf_print:       total time =   30513.09 ms /   393 tokens

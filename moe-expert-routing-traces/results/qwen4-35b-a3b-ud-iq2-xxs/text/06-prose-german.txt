@@ -1,0 +1,41 @@
+ die Zeit, in der das neue System neben dem alten läuft und niemand genau weiß, wo der Fehler liegt.
+
+## Was bei der Umstellung auf elektronische Verordnungen in der Praxis passiert
+
+Die Umstellung eines Krankenhauses auf elektronische Verordnungen ist selten eine reine IT-Projektarbeit. Sie berührt die Arbeitsabläufe auf jeder Station, die Zusammenarbeit mit Apotheken und die Verantwortung der Ärztinnen und Ärzte für ihre Patienten. Wer die Organisation unterschätzt, zahlt das später in Verzögerungen und in der Sicherheit der Patienten.
+
+### Die wichtigsten Punkte auf einen Blick
+
+  • Die Umstellung berührt alle Stationen und muss mit den Pflegekräften, nicht nur mit der IT, geplant werden.
+  • Die Kommunikation mit den Apotheken ist ein eigener Arbeitsablauf und muss mitgedacht werden.
+  • Die Verantwortung für die Verordnung bleibt beim Arzt, auch wenn das System Vorschläge macht.
+  • Eine gute Schulung der Mitarbeiter entscheidet über den Erfolg der Umstellung.
+  • Die Umstellung sollte schrittweise und mit klaren Übergängen erfolgen.
+
+## Die Umstellung auf elektronische Verordnungen: Was sich konkret ändert
+
+Eine elektronische Verordnung ersetzt das Papierrezept. Der Arzt stellt die Verordnung im Informationssystem des Krankenhauses aus, und die Apotheke ruft sie ab. Das klingt einfach, ist aber mit vielen Details verbunden.
+
+### Wie eine elektronische Verordnung technisch funktioniert
+
+Im Kern geht es um die Übertragung von Daten zwischen dem Informationssystem des Krankenhauses und dem System der Apotheke. Diese Übertragung folgt festgelegten Standards, damit die Apotheke die Verordnung lesen kann. Die wichtigsten Punkte sind:
+
+  • Der Arzt gibt die Medikation im System ein, inklusive Dosierung, Darreichungsform und Dauer.
+  • Die Verordnung wird mit einer Signatur versehen, die ihre Echtheit bestätigt.
+  • Die Apotheke ruft die Verordnung ab und prüft sie auf Vollständigkeit.
+  • Der Patient holt das Medikament in der Apotheke ab, und die Apotheke meldet die Abgabe zurück.
+
+### Was bei der Umstellung zu beachten ist
+
+Die Umstellung ist kein einmaliger Wechsel. Sie braucht eine sorgfältige Vorbereitung. Folgende Punkte sind entscheidend:
+
+  • Die Mitarbeiter auf allen Stationen müssen geschult werden, damit sie mit dem neuen System umgehen können.
+  • Die Kommunikation mit den Apotheken muss geklärt werden, damit die Daten korrekt ankommen.
+  • Es braucht klare Regeln, wer eine Verordnung ausstellen darf und wer sie ändern kann.
+  • Die Umstellung sollte schrittweise erfolgen, damit Fehler früh erkannt werden.
+
+## Die wichtigsten Herausforderungen bei der Umstellung
+
+Die Umstellung bringt mehrere Herausforderungen mit sich. Wer sie kennt, kann sie besser meistern.
+
+### Die Herausforderungen

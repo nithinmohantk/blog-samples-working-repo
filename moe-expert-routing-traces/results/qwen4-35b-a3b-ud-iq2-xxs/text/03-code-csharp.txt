@@ -1,0 +1,22 @@
+
+            activity?.SetTag("messaging.message.id", message.Id.ToString());
+            activity?.SetTag("messaging.message.attempt", message.Attempts);
+
+            try
+            {
+                await publisher.PublishAsync(message.Topic, message.Payload, message.Id.ToString(), ct);
+                await store.MarkSentAsync(message.Id, ct);
+                sent++;
+            }
+            catch (Exception ex)
+            {
+                var topicFailures = _failuresByTopic.AddOrUpdate(message.Topic, 1, (_, c) => c + 1);
+                logger.LogError(ex, "Outbox publish failed for topic {Topic} (attempt {Attempt}, topic failures {Failures})",
+                    message.Topic, message.Attempts, topicFailures);
+                await store.ReleaseAsync(message.Id, ex.Message, ct);
+            }
+        }
+
+        return sent;
+    }
+}

@@ -1,0 +1,19 @@
+ which option keeps the clinic writing, which option keeps the pharmacy reading, and which option requires a manual reconciliation step when the partition heals.
+
+## The three options, stated plainly
+
+The synchronous API option is the one most teams reach for first. A clinic posts a prescription to an endpoint; the service validates it, writes it to a relational table, and returns a result. The pharmacy later queries that table or receives a webhook. The data model is clean, the transactional guarantees are strong, and the operational tooling is mature. The cost is coupling: the clinic’s request is held open while the service performs every check, and a slow dependency becomes the clinic’s problem.
+
+The event-stream option inverts that coupling. The clinic publishes a `PrescriptionSubmitted` event to a topic. The service persists a projection, the pharmacy consumes the event, and any new consumer can be added later without changing the producer. The cost is that the event is the source of truth, so the team must decide what the event means, how consumers handle duplicates, and how a consumer that was down for an hour catches up without replaying the whole topic.
+
+The document-store option treats each prescription as a self-contained document, with a change feed that notifies consumers when a document changes. This is attractive when the prescription is a nested, evolving record and when the team wants to query by document shape rather than by joins. The cost is that cross-document consistency is weaker, and the change feed is not always a durable, ordered log in the way a dedicated event stream is.
+
+## Under a regional network partition
+
+A regional partition is the test that separates the options. The question is not “which system is faster” but “which system keeps doing useful work when one region cannot reach another”.
+
+The synchronous API option keeps the clinic writing only if the write path is local to the region where the clinic is. If the service’s primary database is in another region, the clinic’s request will fail or hang. The pharmacy reading path is also fragile: if the pharmacy depends on the same synchronous service, it cannot read during the partition. When the partition heals, the team must reconcile because some requests may have been accepted but not persisted, or persisted but not acknowledged.
+
+The event-stream option is the most resilient for the clinic. The clinic can publish events to a local broker or to a replicated topic; the write succeeds as soon as the event is durably accepted. The pharmacy can continue reading from its own replica of the topic, depending on the replication factor and the consumer’s offset strategy. When the partition heals, the pharmacy replays from its last committed offset. The risk is duplicate processing: a consumer that restarted may re-read events it already handled, so the team must make the consumer idempotent or use a deduplication key.
+
+The document-store option sits in between. If the store is replicated across regions, the clinic can write to a local replica, but the team

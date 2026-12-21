@@ -1,0 +1,39 @@
+
+  "id": "example-synthetic-0002",
+  "status": "completed",
+  "medicationReference": { "reference": "Medication/example-synthetic-0001" },
+  "subject": { "reference": "Patient/example-synthetic-patient" },
+  "performer": { "reference": "Organization/example-synthetic-pharmacy" },
+  "whenHandedOver": "2026-01-16T14:00:00Z",
+  "dosageInstruction": [
+    {
+      "sequence": 1,
+      "text": "One tablet three times a day for seven days",
+      "timing": { "repeat": { "frequency": 3, "period": 1, "periodUnit": "d", "boundsDuration": { "value": 7, "unit": "d", "system": "http://unitsofmeasure.org", "code": "d" } } },
+      "route": { "coding": [ { "system": "http://snomed.info/sct", "code": "26643006", "display": "Oral route" } ] },
+      "doseAndRate": [ { "doseQuantity": { "value": 1, "unit": "tablet" } } ]
+    }
+  ],
+  "quantity": { "value": 21, "unit": "tablet" },
+  "substitution": { "type": "no-substitution" }
+}
+
+The task is to write a Python script that reads both resources and prints a plain-text report with exactly these lines, in this order:
+
+1. `MedicationRequest id: <id>`
+2. `MedicationRequest status: <status>`
+3. `MedicationRequest intent: <intent>`
+4. `MedicationRequest medication: <text>`
+5. `MedicationRequest dosage text: <text>`
+6. `MedicationRequest route: <display>`
+7. `MedicationRequest repeats: <number or 0>`
+8. `MedicationRequest quantity: <value> <unit>`
+9. `MedicationRequest expected supply: <value> <unit>`
+10. `MedicationDispense id: <id>`
+11. `MedicationDispense status: <status>`
+12. `MedicationDispense medication reference: <reference>`
+13. `MedicationDispense handed over: <whenHandedOver>`
+14. `MedicationDispense dosage text: <text>`
+15. `MedicationDispense route: <display>`
+16. `MedicationDispense quantity: <value> <unit>`
+17. `Med

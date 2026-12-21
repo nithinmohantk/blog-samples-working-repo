@@ -1,0 +1,50 @@
+kind,tensors,parameters,share_of_parameters,MiB,share_of_bytes,bits_per_weight
+embeddings and n-gram tables,2,20989018112,0.3723,11259.4,0.5049,4.50
+routed experts,123,33017561088,0.5857,9312.0,0.4175,2.37
+"other layer weights (attention, norms, state)",578,1706794880,0.0303,1181.8,0.0530,5.81
+other,4,512761856,0.0091,337.7,0.0151,5.52
+shared expert,164,129058816,0.0023,129.5,0.0058,8.42
+router,41,21495808,0.0004,82.0,0.0037,32.00
+total,912,56376690560,1.0000,22302.4,1.0000,3.32
+
+tensor (per layer name),count,parameters,MiB,last shape and type
+per_layer_token_embd.weight,1,20480458752,10986.6,128x160003584 IQ4_NL
+blk.N.ffn_down_exps.weight,41,11005853696,3360.0,512x2048x256 Q4_K
+blk.N.ffn_gate_exps.weight,41,11005853696,2976.0,2048x512x256 Q4_K
+blk.N.ffn_up_exps.weight,41,11005853696,2976.0,2048x512x256 Q4_K
+blk.N.attn_qkv_gate.weight,30,754974720,405.0,2048x12288 Q4_K
+output.weight,1,508559360,333.4,2048x248320 Q5_K
+token_embd.weight,1,508559360,272.8,2048x248320 IQ4_NL
+blk.N.ssm_out.weight,30,251658240,196.9,4096x2048 Q6_K
+blk.N.attn_q.weight,11,184549376,140.2,2048x8192 Q4_K
+blk.N.hc_attn_down_inject.weight,41,87326720,87.5,8192x260 Q4_K
+blk.N.hc_ffn_down_inject.weight,41,87326720,87.5,8192x260 Q4_K
+blk.N.ffn_gate_inp.weight,41,21495808,82.0,2048x256 F32
+blk.N.attn_output.weight,11,92274688,70.1,4096x2048 Q4_K
+blk.N.hc_attn_up.weight,41,85983232,46.1,256x8192 Q4_K
+blk.N.hc_ffn_up.weight,41,85983232,46.1,256x8192 Q4_K
+blk.N.ffn_down_shexp.weight,41,42991616,43.1,512x2048 Q4_K
+blk.N.ffn_gate_shexp.weight,41,42991616,43.1,2048x512 Q4_K
+blk.N.ffn_up_shexp.weight,41,42991616,43.1,2048x512 Q4_K
+blk.N.ple_key.weight,1,16777216,32.0,2048x8192 BF16
+blk.N.indexer.q_proj.weight,11,11534336,22.0,2048x512 BF16
+blk.N.attn_k.weight,11,11534336,8.8,2048x512 Q4_K
+blk.N.attn_v.weight,11,11534336,8.8,2048x512 Q4_K
+blk.N.ple_value.weight,1,4194304,8.0,2048x2048 BF16
+blk.N.indexer.k_proj.weight,11,2883584,5.5,2048x128 BF16
+blk.N.nextn.eh_proj.weight,1,8388608,4.5,4096x2048 Q4_K
+blk.N.ssm_beta_alpha.weight,30,3932160,4.0,2048x64 Q8_0
+blk.N.ssm_conv1d.weight,30,983040,3.8,4x8192 F32
+output_hc_down.weight,1,2097152,2.1,8192x256 Q8_0
+output_hc_up.weight,1,2097152,2.1,256x8192 Q8_0
+blk.N.hc_attn_norm.weight,41,335872,1.3,8192 F32
+blk.N.hc_ffn_norm.weight,41,335872,1.3,8192 F32
+blk.N.nextn.hc_head_down.weight,1,2097152,1.1,8192x256 Q4_K
+blk.N.nextn.hc_head_up.weight,1,2097152,1.1,256x8192 Q4_K
+blk.N.ffn_gate_inp_shexp.weight,41,83968,0.3,2048 F32
+blk.N.ple_conv1d.weight,1,32768,0.1,4x8192 F16
+blk.N.ple_norm_conv.weight,1,8192,0.0,8192 F32
+blk.N.ple_norm_key.weight,1,8192,0.0,8192 F32
+blk.N.ple_norm_query.weight,1,8192,0.0,8192 F32
+output_hc_norm.weight,1,8192,0.0,8192 F32
+blk.N.nextn.hc_head_norm.weight,1,8192,0.0,8192 F32

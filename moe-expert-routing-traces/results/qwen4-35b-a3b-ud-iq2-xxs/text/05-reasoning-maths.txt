@@ -1,0 +1,29 @@
+ Two workers handle about 192.31 messages per minute. The queue grows at 240 - 192.31 = 47.69 messages per minute. After 45 minutes, the backlog is about 2,146 messages.
+
+Question 3. Should the fourth worker be added?
+
+Worked answer. The fourth worker handles 60 / 0.9 = 66.67 messages per minute without pauses. With the same pause rule, one cycle is 500 x 0.9 + 12 = 462 seconds for 500 messages, or 1.0823 messages per second, about 64.94 messages per minute. Adding it raises capacity from about 288.46 to about 353.40 messages per minute. It is worth adding only if the arrival rate rises above about 288 per minute or if the current backlog is large enough to justify the extra cost.
+
+Question 4. What is the average waiting time for a message when the queue is empty?
+
+Worked answer. With three workers and an empty queue, a message is picked up almost immediately, so the average wait is close to zero. The real waiting time appears when the arrival rate exceeds the service rate, and then it grows with the backlog.
+
+Question 5. What is the risk of the queue growing without limit?
+
+Worked answer. The risk is real if the arrival rate rises above the service rate. With three workers, the safe arrival rate is about 288 per minute. If arrivals exceed that, the backlog grows linearly and the waiting time keeps increasing.
+
+Question 6. What is the cost of adding the fourth worker?
+
+Worked answer. The fourth worker is slower, so it costs more per message. It is worth adding only when the extra capacity prevents a growing backlog or when the arrival rate is expected to rise.
+
+Question 7. What is the best way to reduce the waiting time?
+
+Worked answer. The best way is to keep the service rate above the arrival rate. That means adding workers before the backlog grows, reducing the pause time, or smoothing the arrival rate.
+
+Question 8. What is the risk of the pause rule?
+
+Worked answer. The pause rule reduces the effective service rate by about 3.8 percent for three workers and about 2.7 percent for the fourth worker. If the pause time grows, the service rate drops further and the queue can grow even when the arrival rate stays the same.
+
+Question 9. What is the best way to monitor the queue?
+
+Worked answer. Track the arrival rate, the service rate, the backlog size and the average waiting time. If the backlog grows for several minutes in a row, add capacity or reduce the arrival rate
