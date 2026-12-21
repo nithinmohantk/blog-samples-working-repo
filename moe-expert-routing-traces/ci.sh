@@ -2,7 +2,7 @@
 # Builds llama-moe-trace against a llama.cpp tag, traces expert routing for the prompt files on the CPU,
 # and compares generation speed with the router's own choices against random expert ids.
 set -uo pipefail
-TAG="${1:-b13435}"; QUANT="${2:-UD-IQ2_XXS}"; OUT="$GITHUB_WORKSPACE/${3:-out}"; NGEN="${4:-200}"
+TAG="${1:-b13435}"; QUANT="${2:-UD-IQ2_XXS}"; OUT="$GITHUB_WORKSPACE/${3:-out}"; NGEN="${4:-600}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT/logs" "$OUT/text"
 sudo apt-get install -y -qq aria2 >/dev/null 2>&1
@@ -38,9 +38,11 @@ PYTHONPATH="$W/src/gguf-py" python3 "$HERE/tensor_inventory.py" "$OUT/tensor-inv
 # 5. traces, one process per document
 for p in "$HERE"/prompts/*.txt; do
   doc="$(basename "$p" .txt)"
-  MOE_TRACE_OUT="$OUT/trace.csv" MOE_TRACE_DOC="$doc" MOE_TRACE_TEXT="$OUT/text/$doc.txt" \
-    timeout 1500 "$TRACE" -m "$M" -t "$(nproc)" -c 4096 -n "$NGEN" -f "$p" -lm mmap -lzm on > "$OUT/logs/trace-$doc.log" 2>&1
-  echo "$doc exit $?: $(grep -h 'moe-trace:' "$OUT/logs/trace-$doc.log" | tail -1)" | tee -a "$OUT/setup.txt"
+  MOE_TRACE_OUT="$W/trace-$doc.csv" MOE_TRACE_DOC="$doc" MOE_TRACE_TEXT="$OUT/text/$doc.txt" \
+    timeout 1500 "$TRACE" -m "$M" -t "$(nproc)" -c 4096 -b 2048 -ub 2048 -n "$NGEN" -f "$p" -lm mmap -lzm on > "$OUT/logs/trace-$doc.log" 2>&1
+  rc=$?
+  echo "$doc exit $rc: $(grep -h 'moe-trace:' "$OUT/logs/trace-$doc.log" | tail -1)" | tee -a "$OUT/setup.txt"
+  if [ "$rc" = 0 ]; then cat "$W/trace-$doc.csv" >> "$OUT/trace.csv"; else tail -15 "$OUT/logs/trace-$doc.log" | cut -c1-300 > "$OUT/logs/trace-$doc-tail.txt"; fi
   grep -h -E 'moe-trace:|error|n_expert|expert' "$OUT/logs/trace-$doc.log" | cut -c1-240 | head -30 > "$OUT/logs/trace-$doc-lines.txt"
   rm -f "$OUT/logs/trace-$doc.log"
 done

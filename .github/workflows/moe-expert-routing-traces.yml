@@ -37,7 +37,7 @@ jobs:
       - name: Trace expert routing on the CPU
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./moe-expert-routing-traces/ci.sh b13435 UD-IQ2_XXS out 200
+        run: ./moe-expert-routing-traces/ci.sh b13435 UD-IQ2_XXS out 600
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: trace, path: out/ }

@@ -62,7 +62,7 @@ static void flush_layer(trace_state & st, layer_rows & lr, const float * gate, i
         const size_t at = row.find("@G@");
         char buf[32];
         snprintf(buf, sizeof(buf), "%.4f", g);
-        row.replace(at, 3, buf);
+        if (at != std::string::npos) { row.replace(at, 3, buf); }
         fputs(row.c_str(), st.out);
         st.rows++;
     }
@@ -88,6 +88,7 @@ static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
         if (t->type != GGML_TYPE_F32) { return true; }
         lr.n_expert = t->ne[0];
         lr.n_tokens = t->ne[1];
+        if (lr.n_tokens == 0) { return true; }
         lr.probs.resize(lr.n_expert * lr.n_tokens);
         ggml_backend_tensor_get(t, lr.probs.data(), 0, lr.probs.size() * sizeof(float));
         return true;
@@ -100,6 +101,7 @@ static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
 
         const int64_t n_expert = t->ne[0];
         const int64_t n_tokens = t->ne[1];
+        if (n_tokens == 0 || n_expert < st.k) { return true; }
         std::vector<int32_t> ids(n_expert * n_tokens);
         ggml_backend_tensor_get(t, ids.data(), 0, ids.size() * sizeof(int32_t));
         const bool have_probs = lr.n_expert == n_expert && lr.n_tokens == n_tokens;
@@ -117,7 +119,7 @@ static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
             }
 
             std::string row;
-            char buf[64];
+            char buf[256];
             const llama_token tok = pos < (int64_t) st.tokens.size() ? st.tokens[pos] : -1;
             snprintf(buf, sizeof(buf), "%s,%s,%lld,%d,%d,@G@,%.5f",
                      st.doc.c_str(), pos < st.n_prompt ? "prompt" : "gen", (long long) pos, il, tok, mass);
@@ -137,7 +139,7 @@ static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
     if (is_shared) {
         const int64_t n = ggml_nelements(t);
         std::vector<float> gate(n);
-        if (t->type == GGML_TYPE_F32) {
+        if (n > 0 && t->type == GGML_TYPE_F32) {
             ggml_backend_tensor_get(t, gate.data(), 0, n * sizeof(float));
             flush_layer(st, lr, gate.data(), n);
         } else {
@@ -170,13 +172,16 @@ static void set_tokens(llama_batch_ext * batch, const llama_token * tokens, int3
         const llama_pos pos = pos_0 + i;
         llama_batch_ext_set_pos(batch, idx, &pos);
     }
-    llama_batch_ext_set_output_logits(batch, n - 1, true);
+    // every token is an output: otherwise the last layer is computed for the final token only and its trace has gaps
+    for (int32_t i = 0; i < n; ++i) {
+        llama_batch_ext_set_output_logits(batch, i, true);
+    }
 }
 
 int main(int argc, char ** argv) {
     std::setlocale(LC_NUMERIC, "C");
 
-    // MOE_TRACE_OUT: CSV to append to; MOE_TRACE_DOC: label for this run; MOE_TRACE_TEXT: file for the generated text
+    // MOE_TRACE_OUT: CSV to write; MOE_TRACE_DOC: label for this run; MOE_TRACE_TEXT: file for the generated text
     const char * out_path  = getenv("MOE_TRACE_OUT");
     const char * doc_label = getenv("MOE_TRACE_DOC");
     const char * text_path = getenv("MOE_TRACE_TEXT");
@@ -213,7 +218,7 @@ int main(int argc, char ** argv) {
     const int n_expert_used = meta_int(model, ".expert_used_count");
     const int n_shared      = meta_int(model, ".expert_shared_count");
     st.k          = n_expert_used;
-    st.has_shared = n_shared > 0;
+    st.has_shared = true; // the metadata key is missing in some files; rows wait for a gate and are written without one if none comes
     fprintf(stderr, "moe-trace: expert_count=%d expert_used_count=%d expert_shared_count=%d n_layer=%d\n",
             n_expert, n_expert_used, n_shared, llama_model_n_layer(model));
     if (n_expert <= 0 || n_expert_used <= 0) {
@@ -231,7 +236,7 @@ int main(int argc, char ** argv) {
     st.n_prompt = (int64_t) prompt.size();
     st.tokens   = prompt;
 
-    st.out = fopen(out_path, "a");
+    st.out = fopen(out_path, "w");
     if (!st.out) { perror("MOE_TRACE_OUT"); return 2; }
     FILE * text = text_path ? fopen(text_path, "w") : nullptr;
 
