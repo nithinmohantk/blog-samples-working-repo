@@ -64,7 +64,7 @@ def test_comment_lines_are_skipped_in_yaml():
 def test_fixtures_before_and_after(capsys):
     assert relcheck.main([str(HERE / "fixtures/before")]) == 1
     before = capsys.readouterr().out
-    assert "5 files scanned: 9 action, 3 warn, 0 info" in before
+    assert "5 files scanned: 12 action, 0 warn, 0 info" in before
     assert relcheck.main([str(HERE / "fixtures/after")]) == 0
     assert "5 files scanned: 0 action, 0 warn, 0 info" in capsys.readouterr().out
 

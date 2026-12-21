@@ -7,7 +7,7 @@ Checks
   R138-GATE     a feature gate removed in v1.38 is still named (a component given it refuses to start)
   R138-LOCKED   a gate locked on in v1.38 is set to false
   R138-API      an API version removed in v1.38 is referenced
-  R138-IP       an IPv4 address with leading zeros, or an IPv4-mapped IPv6 address (warned now, invalid later)
+  R138-IP       an IPv4 address with leading zeros, or an IPv4-mapped IPv6 address (rejected on create in v1.38)
   R138-ENVFILE  an env-file line with a hash straight after a closing single quote (kubelet now rejects it)
 
 Exit code: 0 nothing at or above --fail-on, 1 at least one finding, 2 nothing could be scanned.
@@ -84,12 +84,12 @@ def scan_text(path: str, text: str) -> list[Finding]:
             for match in _IPV4.finditer(line):
                 if any(len(octet) > 1 and octet.startswith("0") for octet in match.groups()):
                     canonical = ".".join(str(int(octet)) for octet in match.groups())
-                    out.append(Finding("R138-IP", "warn", path, number,
-                                       f"IPv4 address {match.group(0)} has leading zeros. v1.38 warns on it and a later release will reject it.",
+                    out.append(Finding("R138-IP", "action", path, number,
+                                       f"IPv4 address {match.group(0)} has leading zeros. A v1.38 API server rejects it when the object is created.",
                                        f"Write it in canonical form: {canonical}."))
             for match in _MAPPED.finditer(line):
-                out.append(Finding("R138-IP", "warn", path, number,
-                                   f"IPv4-mapped IPv6 address {match.group(0)}. v1.38 warns on it and a later release will reject it.",
+                out.append(Finding("R138-IP", "action", path, number,
+                                   f"IPv4-mapped IPv6 address {match.group(0)}. A v1.38 API server rejects it when the object is created.",
                                    f"Write the plain IPv4 address: {match.group(0).split(':')[-1]}."))
             ip_context -= 1
         if is_env and _ENVFILE.match(line):
