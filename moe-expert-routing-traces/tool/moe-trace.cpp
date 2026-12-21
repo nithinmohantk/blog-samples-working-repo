@@ -27,12 +27,18 @@
 #include <string>
 #include <vector>
 
+struct pending_row {
+    int64_t pos;
+    llama_token tok;
+    std::vector<int32_t> ids;
+};
+
 struct layer_rows {
-    std::vector<float>   probs;   // last probs tensor for this layer
+    std::vector<float>   probs;   // last router probabilities of this layer, [n_expert, n_tokens]
     int64_t              n_expert = 0;
     int64_t              n_tokens = 0;
-    std::vector<std::string> pending; // rows waiting for the shared gate of the same ubatch
-    int64_t              pending_first = 0;
+    std::vector<float>   w_raw;   // probabilities of the selected experts, [k, n_tokens], if the graph has that node
+    std::vector<pending_row> pending; // rows of the current ubatch, written when the layer is complete
     int64_t              seen = 0;    // tokens already traced for this layer in this document
 };
 
@@ -43,8 +49,8 @@ struct trace_state {
     int64_t     n_prompt = 0;
     std::vector<llama_token> tokens; // every token fed so far, by position
     std::map<int, layer_rows> layers;
+    std::map<std::string, bool> reported; // node kinds already described on stderr
     int64_t     rows     = 0;
-    bool        has_shared = false;
 };
 
 static bool starts_with(const char * s, const char * p) { return strncmp(s, p, strlen(p)) == 0; }
@@ -54,84 +60,87 @@ static int layer_of(const char * name) {
     return dash ? atoi(dash + 1) : -1;
 }
 
-static void flush_layer(trace_state & st, layer_rows & lr, const float * gate, int64_t n_gate) {
-    for (size_t i = 0; i < lr.pending.size(); i++) {
-        const float g = (gate && (int64_t) i < n_gate) ? gate[i] : -1.0f;
-        std::string & row = lr.pending[i];
-        // the gate placeholder is the literal "@G@"
-        const size_t at = row.find("@G@");
-        char buf[32];
-        snprintf(buf, sizeof(buf), "%.4f", g);
-        if (at != std::string::npos) { row.replace(at, 3, buf); }
-        fputs(row.c_str(), st.out);
+// writes the rows of one ubatch of one layer
+static void flush_layer(trace_state & st, int il, layer_rows & lr, const float * gate, int64_t n_gate) {
+    const int64_t n = (int64_t) lr.pending.size();
+    const bool have_w     = (int64_t) lr.w_raw.size() == n * st.k;
+    const bool have_probs = !have_w && lr.n_tokens == n && (int64_t) lr.probs.size() == lr.n_expert * n;
+    std::vector<float> w(st.k);
+    for (int64_t j = 0; j < n; j++) {
+        const pending_row & r = lr.pending[j];
+        float mass = 0.0f;
+        for (int e = 0; e < st.k; e++) {
+            w[e] = have_w ? lr.w_raw[j * st.k + e] : have_probs ? lr.probs[j * lr.n_expert + r.ids[e]] : 0.0f;
+            mass += w[e];
+        }
+        fprintf(st.out, "%s,%s,%lld,%d,%d,%.4f,%.5f", st.doc.c_str(), r.pos < st.n_prompt ? "prompt" : "gen",
+                (long long) r.pos, il, r.tok, (gate && j < n_gate) ? gate[j] : -1.0f, mass);
+        for (int e = 0; e < st.k; e++) { fprintf(st.out, ",%d", r.ids[e]); }
+        for (int e = 0; e < st.k; e++) { fprintf(st.out, ",%.5f", mass > 0 ? w[e] / mass : 0.0f); }
+        fputc('\n', st.out);
         st.rows++;
     }
     lr.pending.clear();
+    lr.w_raw.clear();
 }
 
 static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
     auto & st = *(trace_state *) user_data;
     const char * name = t->name;
 
-    const bool is_probs  = starts_with(name, "ffn_moe_probs-");
-    const bool is_sort   = starts_with(name, "ffn_moe_argsort-");
-    const bool is_shared = starts_with(name, "shared_expert_gate_sigmoid-");
+    const bool is_probs   = starts_with(name, "ffn_moe_probs-");
+    const bool is_sort    = starts_with(name, "ffn_moe_argsort-");
+    const bool is_weights = starts_with(name, "ffn_moe_weights-");
+    const bool is_shared  = starts_with(name, "shared_expert_gate_sigmoid-");
 
     if (ask) {
-        return is_probs || is_sort || is_shared;
+        // describe each MoE node of the first layer once, to make a missing node visible in the log
+        if (starts_with(name, "ffn_moe_") && layer_of(name) == 0 && !st.reported[name]) {
+            st.reported[name] = true;
+            fprintf(stderr, "moe-trace: node %s type=%s shape=[%lld,%lld,%lld] op=%s\n", name, ggml_type_name(t->type),
+                    (long long) t->ne[0], (long long) t->ne[1], (long long) t->ne[2], ggml_op_name(t->op));
+        }
+        return is_probs || is_sort || is_weights || is_shared;
     }
 
     const int il = layer_of(name);
     layer_rows & lr = st.layers[il];
 
     if (is_probs) {
-        if (t->type != GGML_TYPE_F32) { return true; }
+        if (t->type != GGML_TYPE_F32 || t->ne[1] == 0) { return true; }
         lr.n_expert = t->ne[0];
         lr.n_tokens = t->ne[1];
-        if (lr.n_tokens == 0) { return true; }
         lr.probs.resize(lr.n_expert * lr.n_tokens);
         ggml_backend_tensor_get(t, lr.probs.data(), 0, lr.probs.size() * sizeof(float));
         return true;
     }
 
     if (is_sort) {
-        if (t->type != GGML_TYPE_I32) { return true; }
-        // rows left over from a ubatch with no shared gate
-        flush_layer(st, lr, nullptr, 0);
-
         const int64_t n_expert = t->ne[0];
         const int64_t n_tokens = t->ne[1];
-        if (n_tokens == 0 || n_expert < st.k) { return true; }
+        if (t->type != GGML_TYPE_I32 || n_tokens == 0 || n_expert < st.k) { return true; }
+        // rows left over from a ubatch with no shared gate
+        flush_layer(st, il, lr, nullptr, 0);
+
         std::vector<int32_t> ids(n_expert * n_tokens);
         ggml_backend_tensor_get(t, ids.data(), 0, ids.size() * sizeof(int32_t));
-        const bool have_probs = lr.n_expert == n_expert && lr.n_tokens == n_tokens;
-
-        lr.pending_first = lr.seen;
         for (int64_t j = 0; j < n_tokens; j++) {
-            const int64_t pos = lr.seen + j;
-            const int32_t * col = ids.data() + j * n_expert;
-
-            float mass = 0.0f;
-            std::vector<float> w(st.k, 0.0f);
-            if (have_probs) {
-                const float * p = lr.probs.data() + j * n_expert;
-                for (int e = 0; e < st.k; e++) { w[e] = p[col[e]]; mass += w[e]; }
-            }
-
-            std::string row;
-            char buf[256];
-            const llama_token tok = pos < (int64_t) st.tokens.size() ? st.tokens[pos] : -1;
-            snprintf(buf, sizeof(buf), "%s,%s,%lld,%d,%d,@G@,%.5f",
-                     st.doc.c_str(), pos < st.n_prompt ? "prompt" : "gen", (long long) pos, il, tok, mass);
-            row += buf;
-            for (int e = 0; e < st.k; e++) { snprintf(buf, sizeof(buf), ",%d", col[e]); row += buf; }
-            for (int e = 0; e < st.k; e++) { snprintf(buf, sizeof(buf), ",%.5f", mass > 0 ? w[e] / mass : 0.0f); row += buf; }
-            row += "\n";
-            lr.pending.push_back(std::move(row));
+            pending_row r;
+            r.pos = lr.seen + j;
+            r.tok = r.pos < (int64_t) st.tokens.size() ? st.tokens[r.pos] : -1;
+            r.ids.assign(ids.begin() + j * n_expert, ids.begin() + j * n_expert + st.k);
+            lr.pending.push_back(std::move(r));
         }
         lr.seen += n_tokens;
-        if (!st.has_shared) {
-            flush_layer(st, lr, nullptr, 0);
+        return true;
+    }
+
+    if (is_weights) {
+        // [1, k, n_tokens]: the router probabilities of the selected experts, before renormalisation
+        const int64_t n = ggml_nelements(t);
+        if (t->type == GGML_TYPE_F32 && n == (int64_t) lr.pending.size() * st.k && ggml_is_contiguous(t)) {
+            lr.w_raw.resize(n);
+            ggml_backend_tensor_get(t, lr.w_raw.data(), 0, n * sizeof(float));
         }
         return true;
     }
@@ -141,9 +150,9 @@ static bool cb_trace(struct ggml_tensor * t, bool ask, void * user_data) {
         std::vector<float> gate(n);
         if (n > 0 && t->type == GGML_TYPE_F32) {
             ggml_backend_tensor_get(t, gate.data(), 0, n * sizeof(float));
-            flush_layer(st, lr, gate.data(), n);
+            flush_layer(st, il, lr, gate.data(), n);
         } else {
-            flush_layer(st, lr, nullptr, 0);
+            flush_layer(st, il, lr, nullptr, 0);
         }
         return true;
     }
@@ -217,8 +226,7 @@ int main(int argc, char ** argv) {
     const int n_expert      = meta_int(model, ".expert_count");
     const int n_expert_used = meta_int(model, ".expert_used_count");
     const int n_shared      = meta_int(model, ".expert_shared_count");
-    st.k          = n_expert_used;
-    st.has_shared = true; // the metadata key is missing in some files; rows wait for a gate and are written without one if none comes
+    st.k = n_expert_used;
     fprintf(stderr, "moe-trace: expert_count=%d expert_used_count=%d expert_shared_count=%d n_layer=%d\n",
             n_expert, n_expert_used, n_shared, llama_model_n_layer(model));
     if (n_expert <= 0 || n_expert_used <= 0) {
@@ -279,7 +287,7 @@ int main(int argc, char ** argv) {
     }
     const double secs = (ggml_time_us() - t0) / 1e6;
 
-    for (auto & kv : st.layers) { flush_layer(st, kv.second, nullptr, 0); }
+    for (auto & kv : st.layers) { flush_layer(st, kv.first, kv.second, nullptr, 0); }
     fclose(st.out);
     if (text) { fclose(text); }
 
