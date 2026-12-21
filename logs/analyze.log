@@ -1,0 +1,111 @@
+{
+ "balance": {
+  "entropy_norm": {
+   "min": 0.8299,
+   "median": 0.90415,
+   "max": 0.9543
+  },
+  "hottest_x_uniform": {
+   "min": 4.08,
+   "median": 7.98,
+   "max": 12.4
+  },
+  "coldest_x_uniform": {
+   "min": 0.0,
+   "median": 0.0,
+   "max": 0.015
+  },
+  "unused_experts": {
+   "min": 0,
+   "median": 5.0,
+   "max": 16
+  },
+  "top10pct_share": {
+   "min": 0.24,
+   "median": 0.3558,
+   "max": 0.5388
+  },
+  "experts_for_half_load": {
+   "min": 22,
+   "median": 43.0,
+   "max": 70
+  }
+ },
+ "locality": {
+  "overlap_with_previous_token": 0.4252,
+  "uniform_random_previous_token": 0.0312,
+  "reused_from_last_8_tokens": 0.7063,
+  "uniform_random_last_8": 0.2243,
+  "reused_from_last_32_tokens": 0.8749,
+  "uniform_random_last_32": 0.6379
+ },
+ "weights": {
+  "top1_share_of_selected": 0.2206,
+  "top2_share_of_selected": 0.3792,
+  "last_share_of_selected": 0.0861,
+  "router_mass_on_selected": 0.101,
+  "router_mass_on_selected_p10": 0.0722,
+  "uniform_mass_on_selected": 0.0312
+ },
+ "domain": {
+  "jsd_between_docs": {
+   "01-prose-architecture|02-code-python": 0.597,
+   "01-prose-architecture|03-code-csharp": 0.5228,
+   "01-prose-architecture|04-fhir-json": 0.5668,
+   "01-prose-architecture|05-reasoning-maths": 0.3484,
+   "01-prose-architecture|06-prose-german": 0.3718,
+   "01-prose-architecture|07-sql-logs": 0.5455,
+   "02-code-python|03-code-csharp": 0.1557,
+   "02-code-python|04-fhir-json": 0.4272,
+   "02-code-python|05-reasoning-maths": 0.5482,
+   "02-code-python|06-prose-german": 0.7196,
+   "02-code-python|07-sql-logs": 0.4145,
+   "03-code-csharp|04-fhir-json": 0.3904,
+   "03-code-csharp|05-reasoning-maths": 0.6058,
+   "03-code-csharp|06-prose-german": 0.6813,
+   "03-code-csharp|07-sql-logs": 0.4094,
+   "04-fhir-json|05-reasoning-maths": 0.5594,
+   "04-fhir-json|06-prose-german": 0.5954,
+   "04-fhir-json|07-sql-logs": 0.3274,
+   "05-reasoning-maths|06-prose-german": 0.5238,
+   "05-reasoning-maths|07-sql-logs": 0.4325,
+   "06-prose-german|07-sql-logs": 0.6518
+  },
+  "jsd_split_half_same_doc": {
+   "01-prose-architecture": 0.0156,
+   "02-code-python": 0.0258,
+   "03-code-csharp": 0.0285,
+   "04-fhir-json": 0.0135,
+   "05-reasoning-maths": 0.0156,
+   "06-prose-german": 0.0156,
+   "07-sql-logs": 0.0104
+  },
+  "jsd_between_docs_mean": 0.495,
+  "jsd_split_half_mean": 0.0179,
+  "jsd_same_group_mean": 0.3454,
+  "jsd_other_group_mean": 0.5417,
+  "groups": {
+   "code": {
+    "token_share": 0.179,
+    "experts_over_2x_fair_share": 0.1474,
+    "experts_over_80pct_of_load": 0.0291
+   },
+   "prose": {
+    "token_share": 0.404,
+    "experts_over_2x_fair_share": 0.1587,
+    "experts_over_80pct_of_load": 0.1644
+   },
+   "structured": {
+    "token_share": 0.417,
+    "experts_over_2x_fair_share": 0.1323,
+    "experts_over_80pct_of_load": 0.1608
+   }
+  },
+  "experts_with_20_or_more_selections": 8698,
+  "jsd_between_groups_by_depth": {
+   "first_third": 0.3941,
+   "middle_third": 0.4573,
+   "last_third": 0.424
+  }
+ }
+}

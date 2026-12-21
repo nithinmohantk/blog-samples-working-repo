@@ -1,0 +1,3 @@
+0.28.721.326 I common_perf_print: prompt eval time =    7318.24 ms /   234 tokens (   31.27 ms per token,    31.97 tokens per second)
+0.28.721.344 I common_perf_print:        eval time =   19685.85 ms /   159 runs   (  123.81 ms per token,     8.08 tokens per second)
+0.28.721.360 I common_perf_print:       total time =   27104.55 ms /   393 tokens

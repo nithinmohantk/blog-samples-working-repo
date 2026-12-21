@@ -1,0 +1,18 @@
+build exit: 0 in 165 s
+download seconds: 123
+ 
+11876524128 Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf
+11520258240 Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf
+               total        used        free      shared  buff/cache   available
+Mem:           15983         949         227          46       15197       15033
+4
+model name	: AMD EPYC 9V74 80-Core Processor
+59256 llama-moe-trace
+01-prose-architecture exit 0: moe-trace: doc=01-prose-architecture prompt_tokens=243 generated=600 rows=33720 moe_layers=40 gen_seconds=100.5
+02-code-python exit 0: moe-trace: doc=02-code-python prompt_tokens=433 generated=166 rows=23960 moe_layers=40 gen_seconds=29.4
+03-code-csharp exit 0: moe-trace: doc=03-code-csharp prompt_tokens=347 generated=186 rows=21320 moe_layers=40 gen_seconds=27.6
+04-fhir-json exit 0: moe-trace: doc=04-fhir-json prompt_tokens=555 generated=600 rows=46200 moe_layers=40 gen_seconds=88.1
+05-reasoning-maths exit 0: moe-trace: doc=05-reasoning-maths prompt_tokens=309 generated=600 rows=36360 moe_layers=40 gen_seconds=96.3
+06-prose-german exit 0: moe-trace: doc=06-prose-german prompt_tokens=204 generated=600 rows=32160 moe_layers=40 gen_seconds=108.0
+07-sql-logs exit 0: moe-trace: doc=07-sql-logs prompt_tokens=880 generated=600 rows=59200 moe_layers=40 gen_seconds=94.1
+trace rows: 252920
