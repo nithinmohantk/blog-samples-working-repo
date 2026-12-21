@@ -1,6 +1,6 @@
 # k8s-138-release-check
 
-Sample code for the dataa.dev article "Kubernetes 1.38 Released: The Preview Checked Against v1.38.0, Removed Feature Gates and Stricter Address Validation".
+Sample code for the dataa.dev article [Kubernetes 1.38 Released: The Preview Checked Against v1.38.0, Removed Feature Gates and Stricter Address Validation](https://www.dataa.dev/2026/12/19/kubernetes-1-38-released-preview-checked-removed-feature-gates-address-validation/).
 
 It follows two earlier samples, [`k8s-138-upgrade-readiness`](../k8s-138-upgrade-readiness) (the November preview scanner) and [`k8s-138-cgroup-driver-readiness`](../k8s-138-cgroup-driver-readiness), and checks what they said against the released v1.38.0.
 
