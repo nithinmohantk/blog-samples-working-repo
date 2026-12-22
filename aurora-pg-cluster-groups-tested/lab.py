@@ -461,7 +461,7 @@ def routed() -> None:
     import psycopg
     p = db("router", database="tenant_a")
     attempt("server-side prepared statement, run 3 times", lambda: [p.execute("select name from customers where id = %s", (i,), prepare=True).fetchone()[0] for i in (1, 2, 3)])
-    attempt("COPY out through the router", lambda: sum(1 for _ in p.cursor().copy("copy customers to stdout")))
+    attempt("COPY out through the router (not verified in the published run)", lambda: _copy_rows(p))
     attempt("pipeline mode", lambda: _pipeline(p))
     for label, sql in (("create router user app_user", f"create user app_user password '{secret('app')}'"),
                        ("create router user orphan (no member user)", f"create user orphan password '{secret('orphan')}'"),
@@ -473,6 +473,11 @@ def routed() -> None:
     attempt("app_user wrong password", lambda: q(db("router", user="app_user", password="wrong-password", database="tenant_a"), "select 1"))
     attempt("orphan: connect and read", lambda: q(db("router", user="orphan", password=secret("orphan"), database="tenant_a"), "select count(*) from customers"))
     attempt("member sees the routed user as", lambda: q(db("router", user="app_user", password=secret("app"), database="tenant_a"), "select session_user, current_user, inet_client_addr() is null"))
+
+
+def _copy_rows(conn) -> int:
+    with conn.cursor().copy("copy customers to stdout") as copy:
+        return sum(1 for _ in copy.rows())
 
 
 def _pipeline(conn) -> str:
