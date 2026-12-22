@@ -385,11 +385,49 @@ def route() -> None:
                         ("map tenant_a a second time, to m2", ("tenant_a", "tenant_a", a2, "cg_tenant_a2")),
                         ("map a router name that differs from the member name", ("tenant_b", "tenant_b_alias", a2, "cg_tenant_b_alias"))):
         attempt(label, lambda args=args: q(admin, ins, args))
-    attempt("data_mappings", lambda: q(admin, "select * from dbclustergroup_sys.data_mappings order by 1"))
-    time.sleep(5)
+    attempt("data_mappings", lambda: q(admin, "select * from dbclustergroup_sys.data_mappings"))
+
+
+def members_users() -> None:
+    """The group admin needs a member user of the same name; also a second database split by schema."""
+    say(f"== users {now()}")
+    for name, schema, marker in (("m1", "s1", "s1 on m1"), ("m2", "s2", "s2 on m2")):
+        admin = db(name)
+        for statement in (f"create role groupadmin login password '{secret('admin')}'", "grant rds_superuser to groupadmin", "create database appdb"):
+            attempt(f"[{name}] {statement.split(' password')[0]}", lambda statement=statement: q(admin, statement))
+        conn = db(name, database="appdb")
+        for statement in (f"create schema if not exists {schema}", f"create table if not exists {schema}.orders (id int primary key, note text)",
+                          f"insert into {schema}.orders values (1, '{marker}') on conflict do nothing", f"grant usage on schema {schema} to app_user", f"grant select on {schema}.orders to app_user"):
+            attempt(f"[{name}/appdb] {statement[:60]}", lambda statement=statement: q(conn, statement))
+    admin = db("router")
+    ins = "insert into dbclustergroup_sys.data_mappings (cluster_db_name, cluster_schema_name, router_db_name, router_schema_name, member_cluster_alias, router_collocation_group) values (%s, %s, %s, %s, %s, %s)"
+    attempt("map schema appdb.s1 to m1", lambda: q(admin, ins, ("appdb", "s1", "appdb", "s1", "pgcg-m1", "cg_s1")))
+    attempt("map schema appdb.s2 to m2", lambda: q(admin, ins, ("appdb", "s2", "appdb", "s2", "pgcg-m2", "cg_s2")))
+    attempt("delete the mapping for the missing database", lambda: q(admin, "delete from dbclustergroup_sys.data_mappings where router_db_name = 'ghost_on_m1'"))
+    attempt("data_mappings", lambda: q(admin, "select router_db_name, router_schema_name, member_cluster_alias, router_collocation_group from dbclustergroup_sys.data_mappings"))
+
+
+def routed() -> None:
+    say(f"== routed {now()}")
+    admin = db("router")
     who = "select current_database(), aurora_db_instance_identifier(), inet_server_port()"
-    for database in ("tenant_a", "tenant_b", "tenant_b_alias", "ghost_on_m1", "ghost_on_m2", "not_mapped"):
+    for database in ("tenant_a", "tenant_b", "appdb"):
         attempt(f"connect to router database {database} as admin, who serves", lambda database=database: q(db("router", database=database), who))
+    try:
+        s_conn = db("router", database="appdb")
+        for label, sql in (("schema s1 through appdb", "select note, aurora_db_instance_identifier() from s1.orders"), ("schema s2 through appdb", "select note, aurora_db_instance_identifier() from s2.orders"),
+                           ("join across the two members", "select a.note, b.note from s1.orders a join s2.orders b using (id)"),
+                           ("statement with no table in appdb", "select current_database()"), ("unqualified table in appdb", "select count(*) from orders"),
+                           ("search_path then unqualified", "set search_path = s2"), ("unqualified after search_path", "select note from orders")):
+            attempt(label, lambda sql=sql: q(s_conn, sql))
+        x = db("router", database="appdb", autocommit=False)
+        attempt("transaction: write on m1", lambda: q(x, "insert into s1.orders values (10, 'txn')"))
+        attempt("transaction: then write on m2", lambda: q(x, "insert into s2.orders values (10, 'txn')"))
+        attempt("transaction: commit", lambda: (x.commit(), "commit returned")[1])
+        attempt("row 10 on m1 afterwards", lambda: q(db("m1", database="appdb"), "select count(*) from s1.orders where id = 10"))
+        attempt("row 10 on m2 afterwards", lambda: q(db("m2", database="appdb"), "select count(*) from s2.orders where id = 10"))
+    except Exception as error:  # noqa: BLE001
+        say(f"appdb checks: {err(error)}")
     a = db("router", database="tenant_a")
     for label, sql in (("read a mapped table", "select * from customers order by id"),
                        ("catalog query in a mapped database", "select count(*) from pg_class where relname = 'customers'"),
@@ -613,7 +651,7 @@ def teardown() -> None:
 
 
 STEPS = {"shape": shape, "net": net, "group": group_step, "members": members, "tunnel": tunnel, "explore": explore,
-         "seed": seed, "route": route, "latency": latency, "passthrough": passthrough, "passcheck": passcheck,
+         "seed": seed, "route": route, "users": members_users, "routed": routed, "latency": latency, "passthrough": passthrough, "passcheck": passcheck,
          "sql": sql, "status": status, "count": lambda: say(counts()), "teardown": teardown}
 
 if __name__ == "__main__":
