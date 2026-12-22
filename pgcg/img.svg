@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient>
+<marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L11,6 L0,11 z" fill="#C7D3E3"/></marker></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="40" y="58" font-size="31" fill="#FFFFFF" font-weight="700" text-anchor="start">Aurora PostgreSQL Cluster Groups:</text><text x="580" y="58" font-size="31" fill="#FF9900" font-weight="700" text-anchor="start">What the Preview Does</text>
+<text x="40" y="88" font-size="16" fill="#A9BBD1" font-weight="400" text-anchor="start">Aurora PostgreSQL 19.0  ·  RDS Database Preview Environment, US East (Ohio)  ·  two members behind one routing endpoint</text>
+<rect x="28" y="110" width="1320" height="270" rx="14" fill="#14243A" stroke="#2B4365" stroke-width="1.5"/>
+<rect x="60" y="190" width="220" height="110" rx="10" fill="#1B2F4B" stroke="#34507A" stroke-width="1.5"/>
+<text x="170" y="232" font-size="19" fill="#FFFFFF" font-weight="700" text-anchor="middle">Application</text>
+<text x="170" y="258" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">one connection</text>
+<text x="170" y="278" font-size="15" fill="#FF9900" font-weight="400" text-anchor="middle">TLS required</text>
+<line x1="287" y1="245" x2="347" y2="245" stroke="#C7D3E3" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="354" y="170" width="300" height="150" rx="10" fill="#2A2247" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="504" y="212" font-size="19" fill="#FFFFFF" font-weight="700" text-anchor="middle">Routing endpoint</text>
+<text x="504" y="238" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">reads each statement</text>
+<text x="504" y="258" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">data mappings by database,</text>
+<text x="504" y="278" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">schema or table</text>
+<text x="504" y="302" font-size="15" fill="#FF9900" font-weight="400" text-anchor="middle">+0.7 ms per statement</text>
+<rect x="760" y="132" width="300" height="100" rx="10" fill="#12314A" stroke="#0073BB" stroke-width="1.5"/>
+<text x="910" y="166" font-size="19" fill="#FFFFFF" font-weight="700" text-anchor="middle">Member cluster 1</text>
+<text x="910" y="192" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">tenant_a</text>
+<text x="910" y="212" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">appdb, schema s1</text>
+<line x1="661" y1="220" x2="753" y2="182" stroke="#C7D3E3" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="760" y="258" width="300" height="100" rx="10" fill="#12314A" stroke="#0073BB" stroke-width="1.5"/>
+<text x="910" y="292" font-size="19" fill="#FFFFFF" font-weight="700" text-anchor="middle">Member cluster 2</text>
+<text x="910" y="318" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">tenant_b</text>
+<text x="910" y="338" font-size="15" fill="#A9BBD1" font-weight="400" text-anchor="middle">appdb, schema s2</text>
+<line x1="661" y1="270" x2="753" y2="308" stroke="#C7D3E3" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="1100" y="132" width="220" height="226" rx="10" fill="#3A1A1A" stroke="#D13212" stroke-width="1.5"/>
+<text x="1210" y="172" font-size="19" fill="#FFFFFF" font-weight="700" text-anchor="middle">Not supported</text>
+<text x="1210" y="204" font-size="15" fill="#F4C7C0" font-weight="400" text-anchor="middle">join across members</text>
+<text x="1210" y="230" font-size="15" fill="#F4C7C0" font-weight="400" text-anchor="middle">transaction across</text>
+<text x="1210" y="256" font-size="15" fill="#F4C7C0" font-weight="400" text-anchor="middle">members: refused,</text>
+<text x="1210" y="282" font-size="15" fill="#F4C7C0" font-weight="400" text-anchor="middle">rolled back</text>
+<text x="1210" y="308" font-size="15" fill="#F4C7C0" font-weight="400" text-anchor="middle">cross-database names</text>
+<rect x="28.0" y="400" width="315.0" height="150" rx="10" fill="#1B2F4B" stroke="#34507A" stroke-width="1.5"/>
+<text x="50.0" y="446" font-size="24" fill="#FF9900" font-weight="700" text-anchor="start">Enrolment</text>
+<text x="50.0" y="484" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">A cluster with instances</text>
+<text x="50.0" y="510" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">cannot join a group</text>
+<rect x="363.0" y="400" width="315.0" height="150" rx="10" fill="#1B2F4B" stroke="#34507A" stroke-width="1.5"/>
+<text x="385.0" y="446" font-size="24" fill="#FF9900" font-weight="700" text-anchor="start">Sessions</text>
+<text x="385.0" y="484" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">One backend per connection;</text>
+<text x="385.0" y="510" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">temp tables, SET, LISTEN work</text>
+<rect x="698.0" y="400" width="315.0" height="150" rx="10" fill="#1B2F4B" stroke="#34507A" stroke-width="1.5"/>
+<text x="720.0" y="446" font-size="24" fill="#FF9900" font-weight="700" text-anchor="start">Users</text>
+<text x="720.0" y="484" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">Router user plus a member</text>
+<text x="720.0" y="510" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">user of the same name</text>
+<rect x="1033.0" y="400" width="315.0" height="150" rx="10" fill="#1B2F4B" stroke="#34507A" stroke-width="1.5"/>
+<text x="1055.0" y="446" font-size="24" fill="#FF9900" font-weight="700" text-anchor="start">Timing</text>
+<text x="1055.0" y="484" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">Group ready in 15 minutes;</text>
+<text x="1055.0" y="510" font-size="16" fill="#FFFFFF" font-weight="400" text-anchor="start">connect +50 ms</text>
+<rect x="28" y="570" width="1320" height="150" rx="14" fill="#14243A" stroke="#2B4365" stroke-width="1.5"/>
+<text x="52" y="606" font-size="17" fill="#A9BBD1" font-weight="700" text-anchor="start">Against the Aurora MySQL preview</text>
+<text x="52" y="646" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="start">TLS at the router</text>
+<text x="52" y="676" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">enforced (MySQL: not confirmed)</text>
+<text x="492" y="646" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="start">Second member in a transaction</text>
+<text x="492" y="676" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">nothing kept (MySQL: first write kept)</text>
+<text x="932" y="646" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="start">Router overhead</text>
+<text x="932" y="676" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">0.7 ms (MySQL: about 2.6 ms)</text>
+<text x="28" y="750" font-size="13" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
