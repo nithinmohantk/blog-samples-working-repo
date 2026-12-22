@@ -1,6 +1,6 @@
 # aurora-pg-cluster-groups-tested
 
-Sample code for the dataa.dev article "Aurora PostgreSQL Database Cluster Groups, Tested: Enrolment Rule, Schema-Level Routing and Session Behaviour" (article pending). It follows [`aurora-mysql-cluster-groups-tested`](../aurora-mysql-cluster-groups-tested).
+Sample code for the dataa.dev article [Aurora PostgreSQL Database Cluster Groups, Tested: Enrolment Rule, Schema-Level Routing and Session Behaviour](https://www.dataa.dev/2026/12/20/aurora-postgresql-database-cluster-groups-tested-enrolment-schema-routing-sessions/). It follows [`aurora-mysql-cluster-groups-tested`](../aurora-mysql-cluster-groups-tested).
 
 `lab.py` builds a throwaway VPC with a small jump host, a database cluster group with routing and two Aurora PostgreSQL 19.0 member clusters in the **RDS Database Preview Environment** (US East (Ohio), API endpoint `rds-preview.us-east-2.amazonaws.com`), runs the checks and removes everything.
 
