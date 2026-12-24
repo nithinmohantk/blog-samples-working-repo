@@ -11,3 +11,11 @@ fastrand = "2"   # used only by the `tool` binary
 
 [dev-dependencies]
 hex = "0.4"      # used by nothing, but a dev-dependency
+
+[[bin]]
+name = "app"
+path = "src/cli/app.rs"
+
+[[bin]]
+name = "tool"
+path = "src/cli/tool.rs"

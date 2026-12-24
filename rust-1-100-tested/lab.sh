@@ -46,16 +46,27 @@ for TC in "$@"; do
   }
   rm -rf .cargo; resolve "no cooldown"
   NEWEST="$(lock_version aws-sdk-s3)"
-  for AGE in "3 days" "30 days" "365 days"; do
+  for AGE in "3 days" "7 days" "14 days" "30 days"; do
     mkdir -p .cargo; printf '[registry]\nglobal-min-publish-age = "%s"\n' "$AGE" > .cargo/config.toml
     resolve "global-min-publish-age = \"$AGE\""
+    echo "  versions held back: $(grep -c 'available: ' "$WORK/res.txt" || true)" >> "$C"; echo >> "$C"
   done
-  printf '[registry]\nglobal-min-publish-age = "30 days"\n' > .cargo/config.toml
+  # the 30 day window again, with the documented escape hatch
+  rm -f Cargo.lock
+  { echo "## 30 days with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow"
+    CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo "+$TC" generate-lockfile > "$WORK/res.txt" 2>&1; echo "exit=$?"
+    grep -v '^ *Locking\|^ *Updating\|^ *Adding' "$WORK/res.txt" | clean | head -12
+    echo "  versions held back: $(grep -c 'available: ' "$WORK/res.txt" || true)"
+    for n in $DIRECT pin-project-lite; do printf '  %-18s %s\n' "$n" "$(lock_version "$n" 2>/dev/null)"; done; echo; } >> "$C" 2>&1
+  # a 3 day window, then ask for the newest S3 crate by exact version
+  printf '[registry]\nglobal-min-publish-age = "3 days"\n' > .cargo/config.toml
   rm -f Cargo.lock; cargo "+$TC" generate-lockfile > /dev/null 2>&1
-  { echo "## with a 30 day cooldown: cargo update aws-sdk-s3 --precise <newest>"
-    cargo "+$TC" update aws-sdk-s3 --precise "$NEWEST" 2>&1 | clean | head -15; echo "exit=${PIPESTATUS[0]}"; echo "  aws-sdk-s3 now $(lock_version aws-sdk-s3)"; echo
+  { echo "## 3 day cooldown: cargo update aws-sdk-s3 --precise <newest>"
+    cargo "+$TC" update aws-sdk-s3 --precise "$NEWEST" > "$WORK/up.txt" 2>&1; echo "exit=$?"; clean < "$WORK/up.txt" | head -14; echo "  aws-sdk-s3 now $(lock_version aws-sdk-s3)"; echo
     echo "## the same with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow"
-    CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo "+$TC" update aws-sdk-s3 --precise "$NEWEST" 2>&1 | clean | head -15; echo "exit=${PIPESTATUS[0]}"; echo "  aws-sdk-s3 now $(lock_version aws-sdk-s3)"; } >> "$C" 2>&1
+    CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo "+$TC" update aws-sdk-s3 --precise "$NEWEST" > "$WORK/up.txt" 2>&1; echo "exit=$?"; clean < "$WORK/up.txt" | head -14; echo "  aws-sdk-s3 now $(lock_version aws-sdk-s3)"; echo
+    echo "## cargo update (no arguments) afterwards, cooldown still configured"
+    cargo "+$TC" update > "$WORK/up.txt" 2>&1; echo "exit=$?"; clean < "$WORK/up.txt" | head -10; echo "  aws-sdk-s3 now $(lock_version aws-sdk-s3)"; } >> "$C" 2>&1
   sed -i "s/$NEWEST/<newest>/g" "$C"; echo "newest aws-sdk-s3 at run time: $NEWEST" >> "$C"
 
   # ---- Cargo: unused dependency lint and target directory layout
@@ -67,10 +78,12 @@ for TC in "$@"; do
     printf '\n[lints.cargo]\nunused_dependencies = "deny"\n' >> Cargo.toml
     echo "## cargo check with [lints.cargo] unused_dependencies = \"deny\""; touch src/lib.rs; cargo "+$TC" check 2>&1 | grep -v '^ *Compiling\|^ *Checking' | clean | head -40; echo "exit=${PIPESTATUS[0]}"; } > "$U" 2>&1
   cargo "+$TC" build > /dev/null 2>&1
-  { echo "## directories under target/debug after cargo build (hashes replaced)"
-    find target/debug -maxdepth 3 -type d | sed -E 's/-[0-9a-f]{16}/-<hash>/g; s#/[0-9a-f]{16}(/|$)#/<hash>\1#g' | sort -u | head -80
-    echo; echo "## files directly under target/debug/deps (first 12, hashes replaced)"
-    ls target/debug/deps 2>/dev/null | sed -E 's/-[0-9a-f]{16}/-<hash>/g' | sort -u | head -12; } > "$D/layout.txt" 2>&1
+  { echo "## entries directly under target/debug after cargo build"
+    ls -A target/debug | sort
+    echo; echo "## directories under target/debug, three levels (hashes replaced, incremental omitted)"
+    find target/debug -maxdepth 3 -type d -not -path '*/incremental/*' | sed -E 's/-[0-9a-f]{16}/-<hash>/g; s#/[0-9a-f]{16}(/|$)#/<hash>\1#g' | sort -u | head -60
+    echo; echo "## everything Cargo keeps for the itoa package (hashes replaced)"
+    find target/debug -path '*itoa*' -not -path '*/incremental/*' | sed -E 's/-[0-9a-f]{16}/-<hash>/g; s#/[0-9a-f]{16}(/|$)#/<hash>\1#g' | sort -u | head -40; } > "$D/layout.txt" 2>&1
   cd "$HERE"; rm -rf "$WORK"
 done
 command -v column >/dev/null && column -t -s $'\t' "$SUMMARY" > "$OUT/summary.txt" || cp "$SUMMARY" "$OUT/summary.txt"
