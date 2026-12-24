@@ -1,0 +1,21 @@
+## cargo check
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+exit=0
+
+## cargo check --bin app
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+exit=0
+
+## cargo check --all-targets
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+exit=0
+
+## cargo check with [lints.cargo] unused_dependencies = "deny"
+warning: Cargo.toml: unused manifest key `lints.cargo` (may be supported in a future version)
+
+this Cargo does not support nightly features, but if you
+switch to nightly channel you can pass
+`-Zcargo-lints` to enable this feature.
+warning: `unused-probe` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+exit=0

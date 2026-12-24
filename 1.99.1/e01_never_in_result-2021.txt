@@ -1,0 +1,29 @@
+## rustc +1.99.1 --edition 2021 e01_never_in_result.rs
+compile exit=1
+error[E0658]: the `!` type is experimental
+ --> experiments/e01_never_in_result.rs:3:40
+  |
+3 | fn unwrap_infallible<T>(res: Result<T, !>) -> T {
+  |                                        ^
+  |
+  = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error[E0658]: the `!` type is experimental
+ --> experiments/e01_never_in_result.rs:8:42
+  |
+8 | fn checksum(bytes: &[u8]) -> Result<u32, !> {
+  |                                          ^
+  |
+  = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error[E0658]: the `!` type is experimental
+  --> experiments/e01_never_in_result.rs:15:82
+   |
+15 |     println!("size_of::<Result<u32, !>>() = {}", std::mem::size_of::<Result<u32, !>>());
+   |                                                                                  ^
+   |
+   = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error: aborting due to 3 previous errors
+
+For more information about this error, try `rustc --explain E0658`.

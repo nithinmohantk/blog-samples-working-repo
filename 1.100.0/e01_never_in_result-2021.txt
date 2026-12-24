@@ -1,0 +1,7 @@
+## rustc +1.100.0 --edition 2021 e01_never_in_result.rs
+compile exit=0
+## run
+run exit=0
+checksum = 3148188116
+size_of::<Result<u32, !>>() = 4
+size_of::<u32>()            = 4

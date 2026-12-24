@@ -1,0 +1,168 @@
+## no cooldown
+exit=0
+lines mentioning publish age: 0
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+## global-min-publish-age = "3 days"
+exit=0
+lines mentioning publish age: 17
+      Adding aws-sdk-dynamodb v1.144.0 (available: v1.145.0, published 19 hours ago)
+      Adding aws-sdk-s3 v1.166.0 (available: v<newest>, published 19 hours ago)
+      Adding aws-sdk-sso v1.126.0 (available: v1.127.0, published 19 hours ago)
+      Adding aws-sdk-ssooidc v1.128.0 (available: v1.129.0, published 19 hours ago)
+      Adding aws-sdk-sts v1.134.0 (available: v1.135.0, published 19 hours ago)
+      Adding aws-sigv4 v1.7.1 (available: v1.7.2, published 19 hours ago)
+      Adding aws-smithy-checksums v0.65.2 (available: v0.65.3, published 40 hours ago)
+      Adding aws-smithy-eventstream v0.61.6 (available: v0.61.7, published 40 hours ago)
+      Adding aws-smithy-http v0.64.3 (available: v0.64.4, published 40 hours ago)
+      Adding aws-smithy-http-client v1.6.1 (available: v1.6.2, published 40 hours ago)
+      Adding aws-smithy-json v0.65.2 (available: v0.65.3, published 40 hours ago)
+      Adding aws-smithy-observability v0.3.1 (available: v0.3.2, published 40 hours ago)
+  aws-config         1.15.0
+  aws-sdk-s3         1.166.0
+  aws-sdk-dynamodb   1.144.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 18
+
+## global-min-publish-age = "7 days"
+exit=0
+lines mentioning publish age: 22
+      Adding aws-sdk-dynamodb v1.144.0 (available: v1.145.0, published 19 hours ago)
+      Adding aws-sdk-s3 v1.166.0 (available: v<newest>, published 19 hours ago)
+      Adding aws-sdk-sso v1.126.0 (available: v1.127.0, published 19 hours ago)
+      Adding aws-sdk-ssooidc v1.128.0 (available: v1.129.0, published 19 hours ago)
+      Adding aws-sdk-sts v1.134.0 (available: v1.135.0, published 19 hours ago)
+      Adding aws-sigv4 v1.7.1 (available: v1.7.2, published 19 hours ago)
+      Adding aws-smithy-checksums v0.65.2 (available: v0.65.3, published 40 hours ago)
+      Adding aws-smithy-eventstream v0.61.6 (available: v0.61.7, published 40 hours ago)
+      Adding aws-smithy-http v0.64.3 (available: v0.64.4, published 40 hours ago)
+      Adding aws-smithy-http-client v1.6.1 (available: v1.6.2, published 40 hours ago)
+      Adding aws-smithy-json v0.65.2 (available: v0.65.3, published 40 hours ago)
+      Adding aws-smithy-observability v0.3.1 (available: v0.3.2, published 40 hours ago)
+  aws-config         1.15.0
+  aws-sdk-s3         1.166.0
+  aws-sdk-dynamodb   1.144.0
+  tokio              1.54.2
+  serde_json         1.0.157
+  packages in lock:  224
+
+  versions held back: 23
+
+## global-min-publish-age = "14 days"
+exit=0
+lines mentioning publish age: 38
+      Adding autocfg v1.5.1 (available: v1.5.2, published 11 days ago)
+      Adding aws-config v1.14.0 (available: v1.15.0, published 10 days ago)
+      Adding aws-credential-types v1.3.2 (available: v1.4.0, published 10 days ago)
+      Adding aws-lc-rs v1.19.0 (available: v1.20.0, published 13 days ago)
+      Adding aws-runtime v1.11.0 (available: v1.12.0, published 10 days ago)
+      Adding aws-sdk-dynamodb v1.143.0 (available: v1.145.0, published 19 hours ago)
+      Adding aws-sdk-s3 v1.165.0 (available: v<newest>, published 19 hours ago)
+      Adding aws-sdk-sso v1.125.0 (available: v1.127.0, published 19 hours ago)
+      Adding aws-sdk-ssooidc v1.127.0 (available: v1.129.0, published 19 hours ago)
+      Adding aws-sdk-sts v1.133.0 (available: v1.135.0, published 19 hours ago)
+      Adding aws-sigv4 v1.7.0 (available: v1.7.2, published 19 hours ago)
+      Adding aws-smithy-checksums v0.65.2 (available: v0.65.3, published 40 hours ago)
+  aws-config         1.14.0
+  aws-sdk-s3         1.165.0
+  aws-sdk-dynamodb   1.143.0
+  tokio              1.54.1
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 39
+
+## global-min-publish-age = "30 days"
+exit=101
+error: failed to select a version for the requirement `pin-project-lite = "^0.2.9"`
+  version 0.2.9 is yanked
+  version 0.2.10 is yanked
+  version 0.2.11 is yanked
+  version 0.2.12 is yanked
+  version 0.2.13 is yanked
+  version 0.2.14 is yanked
+  version 0.2.15 is yanked
+  version 0.2.16 is yanked
+  version 0.2.17 is yanked
+  version 0.2.18 is yanked
+  version 0.2.19 is too new (published 22 days ago, minimum age 30 days)
+location searched: crates.io index
+required by package `aws-smithy-http v0.60.0`
+    ... which satisfies dependency `aws-smithy-http = "^0.60.0"` of package `aws-config v1.0.0`
+    ... which satisfies dependency `aws-config = "^1"` of package `cooldown-probe v0.1.0 (cooldown)`
+help: to preserve the min-publish-age, downgrade the requirement to "0.2.6"
+help: to use too-new packages anyways, re-resolve with `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`
+lines mentioning publish age: 3
+  version 0.2.19 is too new (published 22 days ago, minimum age 30 days)
+    ... which satisfies dependency `aws-config = "^1"` of package `cooldown-probe v0.1.0 (cooldown)`
+help: to preserve the min-publish-age, downgrade the requirement to "0.2.6"
+help: to use too-new packages anyways, re-resolve with `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`
+  aws-config         
+  aws-sdk-s3         
+  aws-sdk-dynamodb   
+  tokio              
+  serde_json         
+  packages in lock:  0
+
+  versions held back: 0
+
+## 30 days with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow
+exit=0
+  versions held back: 1
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  pin-project-lite   0.2.19
+
+## 3 day cooldown: cargo update aws-sdk-s3 --precise <newest>
+exit=101
+    Updating crates.io index
+error: failed to select a version for the requirement `aws-sdk-s3 = "^1"`
+  version <newest> is too new (published 19 hours ago, minimum age 3 days)
+location searched: crates.io index
+required by package `cooldown-probe v0.1.0 (cooldown)`
+help: to use too-new packages anyways, re-resolve with `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`
+  aws-sdk-s3 now 1.166.0
+
+## the same with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow
+exit=0
+    Updating crates.io index
+    Updating aws-sdk-s3 v1.166.0 -> v<newest> (published 19 hours ago, minimum age 3 days)
+    Updating aws-sigv4 v1.7.1 -> v1.7.2 (published 19 hours ago, minimum age 3 days)
+    Updating aws-smithy-checksums v0.65.2 -> v0.65.3 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-eventstream v0.61.6 -> v0.61.7 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-http v0.64.3 -> v0.64.4 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-http-client v1.6.1 -> v1.6.2 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-json v0.65.2 -> v0.65.3 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-observability v0.3.1 -> v0.3.2 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-runtime v1.17.1 -> v1.17.2 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-runtime-api v1.23.0 -> v1.23.1 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-schema v1.3.1 -> v1.4.0 (published 40 hours ago, minimum age 3 days)
+    Updating aws-smithy-types v1.10.0 -> v1.10.1 (published 40 hours ago, minimum age 3 days)
+note: pass `--verbose` to see 6 unchanged dependencies behind latest
+  aws-sdk-s3 now <newest>
+
+## cargo update (no arguments) afterwards, cooldown still configured
+exit=0
+    Updating crates.io index
+     Locking 12 packages to highest compatible versions as of 3 days ago
+ Downgrading aws-sdk-s3 v<newest> -> v1.166.0 (available: v<newest>, published 19 hours ago)
+ Downgrading aws-sigv4 v1.7.2 -> v1.7.1 (available: v1.7.2, published 19 hours ago)
+ Downgrading aws-smithy-checksums v0.65.3 -> v0.65.2 (available: v0.65.3, published 40 hours ago)
+ Downgrading aws-smithy-eventstream v0.61.7 -> v0.61.6 (available: v0.61.7, published 40 hours ago)
+ Downgrading aws-smithy-http v0.64.4 -> v0.64.3 (available: v0.64.4, published 40 hours ago)
+ Downgrading aws-smithy-http-client v1.6.2 -> v1.6.1 (available: v1.6.2, published 40 hours ago)
+ Downgrading aws-smithy-json v0.65.3 -> v0.65.2 (available: v0.65.3, published 40 hours ago)
+ Downgrading aws-smithy-observability v0.3.2 -> v0.3.1 (available: v0.3.2, published 40 hours ago)
+  aws-sdk-s3 now 1.166.0
+newest aws-sdk-s3 at run time: 1.167.0

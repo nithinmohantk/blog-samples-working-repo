@@ -1,0 +1,29 @@
+## rustc +1.99.1 --edition 2021 e12_trim_prefix.rs
+compile exit=1
+error[E0658]: use of unstable library feature `trim_prefix_suffix`
+ --> experiments/e12_trim_prefix.rs:3:47
+  |
+3 |     println!("trim_prefix present: {:?}", key.trim_prefix("tenant-a/"));
+  |                                               ^^^^^^^^^^^
+  |
+  = note: see issue #142312 <https://github.com/rust-lang/rust/issues/142312> for more information
+
+error[E0658]: use of unstable library feature `trim_prefix_suffix`
+ --> experiments/e12_trim_prefix.rs:4:47
+  |
+4 |     println!("trim_prefix absent:  {:?}", key.trim_prefix("tenant-b/"));
+  |                                               ^^^^^^^^^^^
+  |
+  = note: see issue #142312 <https://github.com/rust-lang/rust/issues/142312> for more information
+
+error[E0658]: use of unstable library feature `trim_prefix_suffix`
+ --> experiments/e12_trim_prefix.rs:6:47
+  |
+6 |     println!("trim_suffix present: {:?}", key.trim_suffix(".json"));
+  |                                               ^^^^^^^^^^^
+  |
+  = note: see issue #142312 <https://github.com/rust-lang/rust/issues/142312> for more information
+
+error: aborting due to 3 previous errors
+
+For more information about this error, try `rustc --explain E0658`.

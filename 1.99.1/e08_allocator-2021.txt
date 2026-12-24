@@ -1,0 +1,62 @@
+## rustc +1.99.1 --edition 2021 e08_allocator.rs
+compile exit=1
+error[E0658]: use of unstable library feature `allocator_api`
+ --> experiments/e08_allocator.rs:2:18
+  |
+2 | use std::alloc::{AllocError, Allocator, Layout, System};
+  |                  ^^^^^^^^^^
+  |
+  = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+ --> experiments/e08_allocator.rs:2:30
+  |
+2 | use std::alloc::{AllocError, Allocator, Layout, System};
+  |                              ^^^^^^^^^
+  |
+  = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:14:5
+   |
+14 |     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:22:5
+   |
+22 |     unsafe fn deallocate(&self, ptr: NonNull<u8>, layout: Layout) {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:13:13
+   |
+13 | unsafe impl Allocator for Counting {
+   |             ^^^^^^^^^
+   |
+   = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:14:65
+   |
+14 |     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
+   |                                                                 ^^^^^^^^^^
+   |
+   = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:15:28
+   |
+15 |         let block = System.allocate(layout)?;
+   |                            ^^^^^^^^
+   |
+   = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+
+error[E0658]: use of unstable library feature `allocator_api`
+  --> experiments/e08_allocator.rs:24:25
+   |
+24 |         unsafe { System.deallocate(ptr, layout) }

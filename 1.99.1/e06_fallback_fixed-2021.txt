@@ -1,0 +1,6 @@
+## rustc +1.99.1 --edition 2021 e06_fallback_fixed.rs
+compile exit=0
+## run
+run exit=0
+empty body -> Ok(())
+body '42'  -> Err("expected empty body, got \"42\"")

@@ -1,0 +1,7 @@
+## rustc +1.100.0 --edition 2021 e02_infallible_is_never.rs
+compile exit=0
+## run
+run exit=0
+a = 7, b = 9
+type_name::<Infallible>() = !
+same TypeId = true

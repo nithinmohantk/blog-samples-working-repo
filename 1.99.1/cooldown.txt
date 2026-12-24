@@ -1,0 +1,101 @@
+## no cooldown
+exit=0
+lines mentioning publish age: 0
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+## global-min-publish-age = "3 days"
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+lines mentioning publish age: 1
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 1
+
+## global-min-publish-age = "7 days"
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+lines mentioning publish age: 1
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 1
+
+## global-min-publish-age = "14 days"
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+lines mentioning publish age: 1
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 1
+
+## global-min-publish-age = "30 days"
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+lines mentioning publish age: 1
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  packages in lock:  225
+
+  versions held back: 1
+
+## 30 days with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow
+exit=0
+warning: ignoring `resolver.incompatible-publish-age` without `-Zmin-publish-age`
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+  versions held back: 1
+  aws-config         1.15.0
+  aws-sdk-s3         <newest>
+  aws-sdk-dynamodb   1.145.0
+  tokio              1.55.0
+  serde_json         1.0.157
+  pin-project-lite   0.2.19
+
+## 3 day cooldown: cargo update aws-sdk-s3 --precise <newest>
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+    Updating crates.io index
+note: pass `--verbose` to see 1 unchanged dependencies behind latest
+  aws-sdk-s3 now <newest>
+
+## the same with CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow
+exit=0
+warning: ignoring `resolver.incompatible-publish-age` without `-Zmin-publish-age`
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+    Updating crates.io index
+note: pass `--verbose` to see 1 unchanged dependencies behind latest
+  aws-sdk-s3 now <newest>
+
+## cargo update (no arguments) afterwards, cooldown still configured
+exit=0
+warning: ignoring `registry.global-min-publish-age` without `-Zmin-publish-age`
+    Updating crates.io index
+     Locking 0 packages to highest compatible versions
+note: pass `--verbose` to see 1 unchanged dependencies behind latest
+  aws-sdk-s3 now <newest>
+newest aws-sdk-s3 at run time: 1.167.0

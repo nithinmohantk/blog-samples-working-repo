@@ -1,0 +1,7 @@
+## rustc +1.100.0 --edition 2021 e08_allocator.rs
+compile exit=0
+## run
+run exit=0
+sum = 332833500, boxed[0] = 7
+while alive: allocations = 10, bytes requested = 16608, live blocks = 2
+after drop:  allocations = 10, live blocks = 0

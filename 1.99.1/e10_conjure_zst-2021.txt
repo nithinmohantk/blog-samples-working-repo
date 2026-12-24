@@ -1,0 +1,13 @@
+## rustc +1.99.1 --edition 2021 e10_conjure_zst.rs
+compile exit=1
+error[E0658]: use of unstable library feature `mem_conjure_zst`
+  --> experiments/e10_conjure_zst.rs:25:43
+   |
+25 |     let forged: gate::Unlocked = unsafe { std::mem::conjure_zst() };
+   |                                           ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: see issue #95383 <https://github.com/rust-lang/rust/issues/95383> for more information
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0658`.

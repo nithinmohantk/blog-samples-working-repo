@@ -1,0 +1,8 @@
+## rustc +1.100.0 --edition 2021 e12_trim_prefix.rs
+compile exit=0
+## run
+run exit=0
+trim_prefix present: "orders/2026/12/0001.json"
+trim_prefix absent:  "tenant-a/orders/2026/12/0001.json"
+strip_prefix absent: None
+trim_suffix present: "tenant-a/orders/2026/12/0001"

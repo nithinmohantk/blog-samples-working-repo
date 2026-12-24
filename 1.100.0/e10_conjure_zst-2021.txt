@@ -1,0 +1,8 @@
+## rustc +1.100.0 --edition 2021 e10_conjure_zst.rs
+compile exit=0
+## run
+run exit=0
+with a real token:     1
+second acquire is None: true
+with a conjured token: 2
+size_of::<Unlocked>() = 0

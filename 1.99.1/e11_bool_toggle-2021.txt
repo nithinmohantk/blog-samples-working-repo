@@ -1,0 +1,21 @@
+## rustc +1.99.1 --edition 2021 e11_bool_toggle.rs
+compile exit=1
+error[E0658]: use of unstable library feature `bool_toggle`
+ --> experiments/e11_bool_toggle.rs:3:17
+  |
+3 |     maintenance.toggle();
+  |                 ^^^^^^
+  |
+  = note: see issue #159298 <https://github.com/rust-lang/rust/issues/159298> for more information
+
+error[E0658]: use of unstable library feature `bool_toggle`
+ --> experiments/e11_bool_toggle.rs:5:17
+  |
+5 |     maintenance.toggle();
+  |                 ^^^^^^
+  |
+  = note: see issue #159298 <https://github.com/rust-lang/rust/issues/159298> for more information
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0658`.

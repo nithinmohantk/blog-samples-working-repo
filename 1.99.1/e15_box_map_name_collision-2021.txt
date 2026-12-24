@@ -1,0 +1,18 @@
+## rustc +1.99.1 --edition 2021 e15_box_map_name_collision.rs
+compile exit=0
+warning: a method with this name may be added to the standard library in the future
+ --> experiments/e15_box_map_name_collision.rs:5:29
+  |
+5 |     let doubled: Vec<u32> = Box::map(numbers, |n| n * 2).collect();
+  |                             ^^^^^^^^
+  |
+  = help: call with fully qualified syntax `map(...)` to keep using the current method
+  = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+  = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+  = note: `#[warn(unstable_name_collisions)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: 1 warning emitted
+
+## run
+run exit=0
+[2, 4, 6]

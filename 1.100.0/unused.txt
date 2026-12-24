@@ -1,0 +1,41 @@
+## cargo check
+warning: unused dependency `ryu`
+ --> Cargo.toml:9:1
+  |
+9 | ryu = "1"        # used by nothing
+  | ^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ryu`
+warning: `unused-probe` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+exit=0
+
+## cargo check --bin app
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+exit=0
+
+## cargo check --all-targets
+warning: unused dependency `ryu`
+ --> Cargo.toml:9:1
+  |
+9 | ryu = "1"        # used by nothing
+  | ^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ryu`
+warning: `unused-probe` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+exit=0
+
+## cargo check with [lints.cargo] unused_dependencies = "deny"
+error: unused dependency `ryu`
+ --> Cargo.toml:9:1
+  |
+9 | ryu = "1"        # used by nothing
+  | ^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `deny` in `[lints]`
+help: consider removing the dependency on `ryu`
+error: could not finalize `unused-probe` (manifest) due to 1 previous error
+exit=101

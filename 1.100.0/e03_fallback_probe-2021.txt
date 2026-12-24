@@ -1,0 +1,6 @@
+## rustc +1.100.0 --edition 2021 e03_fallback_probe.rs
+compile exit=0
+## run
+run exit=0
+inferred T = !
+run() = Err("probe never produces a value")

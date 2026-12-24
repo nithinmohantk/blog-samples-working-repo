@@ -1,0 +1,6 @@
+## rustc +1.100.0 --edition 2021 e11_bool_toggle.rs
+compile exit=0
+## run
+run exit=0
+after one toggle: true
+after two toggles: false

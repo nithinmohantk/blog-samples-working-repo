@@ -1,0 +1,62 @@
+## rustc +1.99.1 --edition 2021 e02_infallible_is_never.rs
+compile exit=1
+error[E0658]: the `!` type is experimental
+ --> experiments/e02_infallible_is_never.rs:4:33
+  |
+4 | fn take_never<T>(res: Result<T, !>) -> T {
+  |                                 ^
+  |
+  = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error[E0658]: the `!` type is experimental
+  --> experiments/e02_infallible_is_never.rs:18:42
+   |
+18 |     let b: u8 = take_infallible(Ok::<u8, !>(9));
+   |                                          ^
+   |
+   = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error[E0658]: the `!` type is experimental
+  --> experiments/e02_infallible_is_never.rs:21:97
+   |
+21 |     println!("same TypeId = {}", std::any::TypeId::of::<Infallible>() == std::any::TypeId::of::<!>());
+   |                                                                                                 ^
+   |
+   = note: see issue #35121 <https://github.com/rust-lang/rust/issues/35121> for more information
+
+error[E0308]: mismatched types
+  --> experiments/e02_infallible_is_never.rs:17:28
+   |
+17 |     let a: u8 = take_never(u8::try_from(7u8));
+   |                 ---------- ^^^^^^^^^^^^^^^^^ expected `Result<u8, !>`, found `Result<u8, Infallible>`
+   |                 |
+   |                 arguments to this function are incorrect
+   |
+   = note: expected enum `Result<_, !>`
+              found enum `Result<_, Infallible>`
+note: function defined here
+  --> experiments/e02_infallible_is_never.rs:4:4
+   |
+ 4 | fn take_never<T>(res: Result<T, !>) -> T {
+   |    ^^^^^^^^^^    -----------------
+
+error[E0308]: mismatched types
+  --> experiments/e02_infallible_is_never.rs:18:33
+   |
+18 |     let b: u8 = take_infallible(Ok::<u8, !>(9));
+   |                 --------------- ^^^^^^^^^^^^^^ expected `Result<u8, Infallible>`, found `Result<u8, !>`
+   |                 |
+   |                 arguments to this function are incorrect
+   |
+   = note: expected enum `Result<_, Infallible>`
+              found enum `Result<_, !>`
+note: function defined here
+  --> experiments/e02_infallible_is_never.rs:9:4
+   |
+ 9 | fn take_infallible<T>(res: Result<T, Infallible>) -> T {
+   |    ^^^^^^^^^^^^^^^    --------------------------
+
+error: aborting due to 5 previous errors
+
+Some errors have detailed explanations: E0308, E0658.
+For more information about an error, try `rustc --explain E0308`.

@@ -1,0 +1,38 @@
+## entries directly under target/debug after cargo build
+.cargo-artifact-lock
+.cargo-build-lock
+.cargo-lock
+.fingerprint
+app
+app.d
+build
+deps
+examples
+incremental
+libunused_probe.d
+libunused_probe.rlib
+tool
+tool.d
+
+## directories under target/debug, three levels (hashes replaced, incremental omitted)
+target/debug
+target/debug/.fingerprint
+target/debug/.fingerprint/fastrand-<hash>
+target/debug/.fingerprint/hex-<hash>
+target/debug/.fingerprint/itoa-<hash>
+target/debug/.fingerprint/ryu-<hash>
+target/debug/.fingerprint/unused-probe-<hash>
+target/debug/build
+target/debug/deps
+target/debug/examples
+target/debug/incremental
+
+## everything Cargo keeps for the itoa package (hashes replaced)
+target/debug/.fingerprint/itoa-<hash>
+target/debug/.fingerprint/itoa-<hash>/dep-lib-itoa
+target/debug/.fingerprint/itoa-<hash>/invoked.timestamp
+target/debug/.fingerprint/itoa-<hash>/lib-itoa
+target/debug/.fingerprint/itoa-<hash>/lib-itoa.json
+target/debug/deps/itoa-<hash>.d
+target/debug/deps/libitoa-<hash>.rlib
+target/debug/deps/libitoa-<hash>.rmeta

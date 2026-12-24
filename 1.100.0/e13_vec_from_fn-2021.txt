@@ -1,0 +1,5 @@
+## rustc +1.100.0 --edition 2021 e13_vec_from_fn.rs
+compile exit=0
+## run
+run exit=0
+[0, 1, 4, 9, 16, 25, 36, 49]

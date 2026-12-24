@@ -1,0 +1,45 @@
+## rustc +1.99.1 --edition 2021 e09_drop_guard.rs
+compile exit=1
+error[E0658]: use of unstable library feature `drop_guard`
+ --> experiments/e09_drop_guard.rs:3:5
+  |
+3 | use std::mem::DropGuard;
+  |     ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: see issue #144426 <https://github.com/rust-lang/rust/issues/144426> for more information
+
+error[E0658]: use of unstable library feature `drop_guard`
+ --> experiments/e09_drop_guard.rs:7:21
+  |
+7 |     let mut guard = DropGuard::new(ledger, |ledger| ledger.truncate(before));
+  |                     ^^^^^^^^^
+  |
+  = note: see issue #144426 <https://github.com/rust-lang/rust/issues/144426> for more information
+
+error[E0658]: use of unstable library feature `drop_guard`
+  --> experiments/e09_drop_guard.rs:11:18
+   |
+11 |     let ledger = DropGuard::dismiss(guard);
+   |                  ^^^^^^^^^
+   |
+   = note: see issue #144426 <https://github.com/rust-lang/rust/issues/144426> for more information
+
+error[E0658]: use of unstable library feature `drop_guard`
+ --> experiments/e09_drop_guard.rs:7:21
+  |
+7 |     let mut guard = DropGuard::new(ledger, |ledger| ledger.truncate(before));
+  |                     ^^^^^^^^^^^^^^
+  |
+  = note: see issue #144426 <https://github.com/rust-lang/rust/issues/144426> for more information
+
+error[E0658]: use of unstable library feature `drop_guard`
+  --> experiments/e09_drop_guard.rs:11:18
+   |
+11 |     let ledger = DropGuard::dismiss(guard);
+   |                  ^^^^^^^^^^^^^^^^^^
+   |
+   = note: see issue #144426 <https://github.com/rust-lang/rust/issues/144426> for more information
+
+error: aborting due to 5 previous errors
+
+For more information about this error, try `rustc --explain E0658`.

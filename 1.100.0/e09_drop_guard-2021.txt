@@ -1,0 +1,6 @@
+## rustc +1.100.0 --edition 2021 e09_drop_guard.rs
+compile exit=0
+## run
+run exit=0
+good batch -> Ok(3), ledger = [100, 250, 10, 20, 30]
+bad batch  -> Err("invalid digit found in string"), ledger = [100, 250, 10, 20, 30]

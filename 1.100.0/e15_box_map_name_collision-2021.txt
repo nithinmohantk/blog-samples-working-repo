@@ -1,0 +1,35 @@
+## rustc +1.100.0 --edition 2021 e15_box_map_name_collision.rs
+compile exit=1
+error[E0277]: the size for values of type `dyn Iterator<Item = u32>` cannot be known at compilation time
+ --> experiments/e15_box_map_name_collision.rs:5:38
+  |
+5 |     let doubled: Vec<u32> = Box::map(numbers, |n| n * 2).collect();
+  |                             -------- ^^^^^^^ doesn't have a size known at compile-time
+  |                             |
+  |                             required by a bound introduced by this call
+  |
+  = help: the trait `Sized` is not implemented for `dyn Iterator<Item = u32>`
+note: required by a bound in `Box::<T, A>::map`
+ --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/boxed.rs:727:4
+
+error[E0277]: the size for values of type `dyn Iterator<Item = u32>` cannot be known at compilation time
+ --> experiments/e15_box_map_name_collision.rs:5:48
+  |
+5 |     let doubled: Vec<u32> = Box::map(numbers, |n| n * 2).collect();
+  |                                                ^ doesn't have a size known at compile-time
+  |
+  = help: the trait `Sized` is not implemented for `dyn Iterator<Item = u32>`
+  = note: all function arguments must have a statically known size
+
+error[E0369]: cannot multiply `dyn Iterator<Item = u32>` by `{integer}`
+ --> experiments/e15_box_map_name_collision.rs:5:53
+  |
+5 |     let doubled: Vec<u32> = Box::map(numbers, |n| n * 2).collect();
+  |                                                   - ^ - {integer}
+  |                                                   |
+  |                                                   dyn Iterator<Item = u32>
+
+error: aborting due to 3 previous errors
+
+Some errors have detailed explanations: E0277, E0369.
+For more information about an error, try `rustc --explain E0277`.

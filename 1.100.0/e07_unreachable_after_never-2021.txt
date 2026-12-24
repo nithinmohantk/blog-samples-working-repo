@@ -1,0 +1,5 @@
+## rustc +1.100.0 --edition 2021 e07_unreachable_after_never.rs
+compile exit=0
+## run
+run exit=0
+step() = Err("no value")
