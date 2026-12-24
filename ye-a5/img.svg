@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="40" y="58" font-size="31" fill="#FFFFFF" font-weight="700" text-anchor="start">What the Tests</text><text x="268" y="58" font-size="31" fill="#FF9900" font-weight="700" text-anchor="start">Contradicted in 2026</text>
+<text x="40" y="88" font-size="16" fill="#A9BBD1" font-weight="400" text-anchor="start">Seventeen expectations failed under test  ·  fifteen of them with no error or only a partial one  ·  eight shown here</text>
+<rect x="28" y="110" width="1320" height="610" rx="14" fill="#14243A" stroke="#2B4365" stroke-width="1.5"/>
+<text x="52" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Expectation</text>
+<text x="560" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Observed</text>
+<text x="1190" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Failure</text>
+<rect x="40" y="164" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="199.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Kubernetes 1.38 removes the cgroup fallback</text>
+<text x="560" y="199.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Not in the release; moved to 1.39</text>
+<rect x="1184" y="177.5" width="148" height="32" rx="16" fill="#3B6EF5"/>
+<text x="1258.0" y="199.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">LOUD</text>
+<rect x="40" y="231" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="266.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Engine version 3 SQL carries over to DuckDB</text>
+<text x="560" y="266.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">23 of 45 fail; 5 give a different answer</text>
+<rect x="1184" y="244.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="266.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="298" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="333.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Approve-all is a fair starting point</text>
+<text x="560" y="333.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Paid a refund asked for by tool-result text</text>
+<rect x="1184" y="311.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="333.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="365" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="400.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Default call limits stop a runaway</text>
+<text x="560" y="400.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">40, 500 and about 5,000 calls allowed</text>
+<rect x="1184" y="378.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="400.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="432" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="467.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Built-in judges catch unsafe answers</text>
+<text x="560" y="467.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Passed every wrongly stated dose</text>
+<rect x="1184" y="445.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="467.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="499" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="534.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">A warning stops planted instructions</text>
+<text x="560" y="534.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Followed 40 times out of 40</text>
+<rect x="1184" y="512.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="534.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="566" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="601.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">A prompt cache always saves money</text>
+<text x="560" y="601.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Costs more below the break-even hit rate</text>
+<rect x="1184" y="579.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="601.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="40" y="633" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="668.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Tuning flags speeds up local inference</text>
+<text x="560" y="668.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">No flags was fastest of twelve</text>
+<rect x="1184" y="646.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="668.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<text x="28" y="750" font-size="13" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
