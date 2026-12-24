@@ -116,6 +116,7 @@ Each folder has its own README that says what the code does, how to run it, and 
 | `moe-expert-routing-traces` | [Mixture of Experts in Large Language Models: Routing, 2026 Designs and Measured Expert Use in Qwen4-35B](https://www.dataa.dev/2026/12/21/mixture-of-experts-llm-routing-2026-designs-measured-expert-use-qwen4-35b/) | C++, Python, Bash |
 | `k8s-138-release-check` | [Kubernetes 1.38 Released: The Preview Checked Against v1.38.0, Removed Feature Gates and Stricter Address Validation](https://www.dataa.dev/2026/12/19/kubernetes-1-38-released-preview-checked-removed-feature-gates-address-validation/) | Python, Bash |
 | `aurora-pg-cluster-groups-tested` | [Aurora PostgreSQL Database Cluster Groups, Tested: Enrolment Rule, Schema-Level Routing and Session Behaviour](https://www.dataa.dev/2026/12/20/aurora-postgresql-database-cluster-groups-tested-enrolment-schema-routing-sessions/) | Python |
+| `rust-1-100-tested` | [Rust 1.100, Tested Against 1.99: Never Type Fallback, Cargo Dependency Cooldowns and the New Target Layout](https://www.dataa.dev/2026/12/22/rust-1-100-tested-against-1-99-never-type-fallback-cargo-cooldowns-target-layout/) | Rust |
 
 ## Verification status
 
