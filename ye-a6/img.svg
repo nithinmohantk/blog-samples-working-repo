@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="40" y="58" font-size="31" fill="#FFFFFF" font-weight="700" text-anchor="start">Predictions for 2027:</text><text x="350" y="58" font-size="31" fill="#FF9900" font-weight="700" text-anchor="start">Twelve Checkable Forecasts</text>
+<text x="40" y="88" font-size="16" fill="#A9BBD1" font-weight="400" text-anchor="start">One event each  ·  a date  ·  a confidence  ·  a named check  ·  average confidence 72%</text>
+<rect x="28" y="110" width="1320" height="610" rx="14" fill="#14243A" stroke="#2B4365" stroke-width="1.5"/>
+<text x="52" y="142" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Prediction</text>
+<text x="760" y="142" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">By</text>
+<text x="900" y="142" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Confidence</text>
+<rect x="40" y="152" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="178" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">1  Kubernetes 1.39 drops the cgroup driver fallback</text>
+<text x="760" y="178" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">30 Jun</text>
+<rect x="900" y="164" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="164" width="238" height="16" rx="8" fill="#3B6EF5"/>
+<text x="1256" y="178" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">70%</text>
+<rect x="40" y="198" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="224" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">2  .NET 12 released as long-term support</text>
+<text x="760" y="224" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">30 Nov</text>
+<rect x="900" y="210" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="210" width="323" height="16" rx="8" fill="#1D8102"/>
+<text x="1256" y="224" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">95%</text>
+<rect x="40" y="244" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="270" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">3  Runtime Async on by default in .NET 12</text>
+<text x="760" y="270" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">30 Nov</text>
+<rect x="900" y="256" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="256" width="204" height="16" rx="8" fill="#B7791F"/>
+<text x="1256" y="270" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">60%</text>
+<rect x="40" y="290" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="316" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">4  PostgreSQL 20 generally available</text>
+<text x="760" y="316" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Oct</text>
+<rect x="900" y="302" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="302" width="306" height="16" rx="8" fill="#1D8102"/>
+<text x="1256" y="316" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">90%</text>
+<rect x="40" y="336" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="362" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">5  Aurora PostgreSQL cluster groups generally available</text>
+<text x="760" y="362" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="348" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="348" width="221" height="16" rx="8" fill="#B7791F"/>
+<text x="1256" y="362" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">65%</text>
+<rect x="40" y="382" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="408" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">6  MCP revision with progressive tool discovery</text>
+<text x="760" y="408" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="394" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="394" width="221" height="16" rx="8" fill="#B7791F"/>
+<text x="1256" y="408" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">65%</text>
+<rect x="40" y="428" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="454" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">7  A flagship model released to a restricted group first</text>
+<text x="760" y="454" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="440" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="440" width="289" height="16" rx="8" fill="#3B6EF5"/>
+<text x="1256" y="454" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">85%</text>
+<rect x="40" y="474" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="500" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">8  A model family keeps a 50-fold price spread</text>
+<text x="760" y="500" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="486" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="486" width="255" height="16" rx="8" fill="#3B6EF5"/>
+<text x="1256" y="500" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">75%</text>
+<rect x="40" y="520" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="546" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">9  Built-in judges still pass an unsafe dose answer</text>
+<text x="760" y="546" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">30 Nov</text>
+<rect x="900" y="532" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="532" width="238" height="16" rx="8" fill="#3B6EF5"/>
+<text x="1256" y="546" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">70%</text>
+<rect x="40" y="566" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="592" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">10  Three frameworks reject a text amount by default</text>
+<text x="760" y="592" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="578" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="578" width="187" height="16" rx="8" fill="#B7791F"/>
+<text x="1256" y="592" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">55%</text>
+<rect x="40" y="612" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="638" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">11  EHDS exchange format implementing act adopted</text>
+<text x="760" y="638" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">26 Mar</text>
+<rect x="900" y="624" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="624" width="204" height="16" rx="8" fill="#B7791F"/>
+<text x="1256" y="638" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">60%</text>
+<rect x="40" y="658" width="1296" height="40" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="684" font-size="16" fill="#FFFFFF" font-weight="600" text-anchor="start">12  FHIR R6 final not published in 2027</text>
+<text x="760" y="684" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">31 Dec</text>
+<rect x="900" y="670" width="340" height="16" rx="8" fill="#0C1727"/><rect x="900" y="670" width="238" height="16" rx="8" fill="#3B6EF5"/>
+<text x="1256" y="684" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">70%</text>
+<text x="28" y="750" font-size="13" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
