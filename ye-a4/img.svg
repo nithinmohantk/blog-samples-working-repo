@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1727"/><stop offset="1" stop-color="#12233A"/></linearGradient></defs>
+<rect width="1376" height="768" fill="url(#bg)"/>
+<text x="40" y="58" font-size="31" fill="#FFFFFF" font-weight="700" text-anchor="start">The 2026 AI Predictions,</text><text x="416" y="58" font-size="31" fill="#FF9900" font-weight="700" text-anchor="start">Scored</text>
+<text x="40" y="88" font-size="16" fill="#A9BBD1" font-weight="400" text-anchor="start">Ten forecasts from December 2025  ·  3 hits, 5 partial, 2 misses  ·  5.5 of 10 against 89% stated confidence</text>
+<rect x="28" y="110" width="1320" height="610" rx="14" fill="#14243A" stroke="#2B4365" stroke-width="1.5"/>
+<text x="52" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Prediction</text>
+<text x="420" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Stated</text>
+<text x="520" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">What happened</text>
+<text x="1190" y="146" font-size="15" fill="#A9BBD1" font-weight="700" text-anchor="start">Verdict</text>
+<rect x="40" y="160" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="189.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">1  Agent-first architecture</text>
+<text x="420" y="189.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">95%</text>
+<text x="520" y="189.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Frameworks, hosting and protocols all shipped</text>
+<rect x="1184" y="167.5" width="148" height="32" rx="16" fill="#1D8102"/>
+<text x="1258.0" y="189.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">HIT</text>
+<rect x="40" y="215" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="244.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">2  Cost optimisation built in</text>
+<text x="420" y="244.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">98%</text>
+<text x="520" y="244.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Caching and compaction, not auto-quantisation</text>
+<rect x="1184" y="222.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="244.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTIAL</text>
+<rect x="40" y="270" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="299.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">3  Observability non-negotiable</text>
+<text x="420" y="299.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">99%</text>
+<text x="520" y="299.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Telemetry yes; judges passed unsafe answers</text>
+<rect x="1184" y="277.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="299.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTIAL</text>
+<rect x="40" y="325" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="354.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">4  Edge AI mainstream</text>
+<text x="420" y="354.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">85%</text>
+<text x="520" y="354.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Local inference yes; hybrid routing no</text>
+<rect x="1184" y="332.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="354.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTIAL</text>
+<rect x="40" y="380" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="409.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">5  AI security a discipline</text>
+<text x="420" y="409.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">90%</text>
+<text x="520" y="409.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Gated releases, red teams, agent policy</text>
+<rect x="1184" y="387.5" width="148" height="32" rx="16" fill="#1D8102"/>
+<text x="1258.0" y="409.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">HIT</text>
+<rect x="40" y="435" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="464.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">6  Multi-modal by default</text>
+<text x="420" y="464.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">80%</text>
+<text x="520" y="464.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Models yes; applications mostly text and tools</text>
+<rect x="1184" y="442.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="464.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTIAL</text>
+<rect x="40" y="490" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="519.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">7  Governance tools mature</text>
+<text x="420" y="519.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">95%</text>
+<text x="520" y="519.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Mostly preview; EU dates postponed</text>
+<rect x="1184" y="497.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="519.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">MISS</text>
+<rect x="40" y="545" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="574.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">8  Specialised models dominate</text>
+<text x="420" y="574.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">75%</text>
+<text x="520" y="574.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">General families stayed the default</text>
+<rect x="1184" y="552.5" width="148" height="32" rx="16" fill="#D13212"/>
+<text x="1258.0" y="574.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">MISS</text>
+<rect x="40" y="600" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="629.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">9  AI-powered development tools</text>
+<text x="420" y="629.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">90%</text>
+<text x="520" y="629.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Coding agents ordinary; optimiser needs a gate</text>
+<rect x="1184" y="607.5" width="148" height="32" rx="16" fill="#1D8102"/>
+<text x="1258.0" y="629.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">HIT</text>
+<rect x="40" y="655" width="1296" height="47" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
+<text x="52" y="684.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">10  Real-time AI standard</text>
+<text x="420" y="684.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">85%</text>
+<text x="520" y="684.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Streaming yes; sub-100 ms no</text>
+<rect x="1184" y="662.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="684.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTIAL</text>
+<text x="28" y="750" font-size="13" fill="#C7D3E3">© ThingXCloud Technologies Ltd, Creative Commons</text></svg>
