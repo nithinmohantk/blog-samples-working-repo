@@ -1,0 +1,13 @@
+[package]
+name = "unused-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+itoa = "1"       # used by the library
+ryu = "1"        # used by nothing
+fastrand = "2"   # used only by the `tool` binary
+
+[dev-dependencies]
+hex = "0.4"      # used by nothing, but a dev-dependency

@@ -1,0 +1,43 @@
+name: Rust 1.100 tested
+
+on:
+  push:
+    paths:
+      - "rust-1-100-tested/**"
+      - ".github/workflows/rust-1-100-tested.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to publish the result files to a results branch
+
+concurrency:
+  group: rust-1-100-tested-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchains
+        id: tc
+        run: |
+          rustup set profile minimal
+          if rustup toolchain install 1.99.1; then echo "old=1.99.1" >> "$GITHUB_OUTPUT"; else rustup toolchain install 1.99.0; echo "old=1.99.0" >> "$GITHUB_OUTPUT"; fi
+          rustup toolchain install 1.100.0
+          rustup toolchain list
+      - name: Run the lab
+        run: ./rust-1-100-tested/lab.sh "$GITHUB_WORKSPACE/out" "${{ steps.tc.outputs.old }}" 1.100.0
+      - name: Publish the results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out && cd out
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; uname -srm; } > run.txt
+          git init -q -b ci-results-rust-1-100-tested
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results-rust-1-100-tested

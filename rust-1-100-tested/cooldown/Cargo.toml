@@ -1,0 +1,13 @@
+[package]
+name = "cooldown-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Crates that publish often, so a short cooldown has something to hold back.
+[dependencies]
+aws-config = "1"
+aws-sdk-s3 = "1"
+aws-sdk-dynamodb = "1"
+tokio = { version = "1", features = ["rt"] }
+serde_json = "1"

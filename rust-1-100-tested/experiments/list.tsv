@@ -1,0 +1,16 @@
+e01_never_in_result	2021
+e02_infallible_is_never	2021
+e03_fallback_probe	2021
+e03_fallback_probe	2024
+e04_fallback_selects_impl	2021
+e04_fallback_selects_impl	2024
+e05_fallback_selects_impl_allowed	2021
+e06_fallback_fixed	2021
+e07_unreachable_after_never	2021
+e08_allocator	2021
+e09_drop_guard	2021
+e10_conjure_zst	2021
+e11_bool_toggle	2021
+e12_trim_prefix	2021
+e13_vec_from_fn	2021
+e14_box_map	2021
