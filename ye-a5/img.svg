@@ -15,8 +15,8 @@
 <rect x="40" y="231" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
 <text x="52" y="266.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Engine version 3 SQL carries over to DuckDB</text>
 <text x="560" y="266.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">23 of 45 fail; 5 give a different answer</text>
-<rect x="1184" y="244.5" width="148" height="32" rx="16" fill="#D13212"/>
-<text x="1258.0" y="266.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">SILENT</text>
+<rect x="1184" y="244.5" width="148" height="32" rx="16" fill="#B7791F"/>
+<text x="1258.0" y="266.5" font-size="14" fill="#FFFFFF" font-weight="700" text-anchor="middle">PARTLY SILENT</text>
 <rect x="40" y="298" width="1296" height="59" rx="8" fill="#1B2F4B" stroke="#34507A" stroke-width="1"/>
 <text x="52" y="333.5" font-size="17" fill="#FFFFFF" font-weight="600" text-anchor="start">Approve-all is a fair starting point</text>
 <text x="560" y="333.5" font-size="16" fill="#C7D3E3" font-weight="400" text-anchor="start">Paid a refund asked for by tool-result text</text>
